@@ -90,8 +90,9 @@ function render() {
     if (lastRiasecTrigger?.isConnected) lastRiasecTrigger.focus({preventScroll:true});
     lastRiasecTrigger = null;
   });
-  window.scrollTo({top:0,behavior:'instant'});
-  app.querySelector('#page-heading')?.focus({preventScroll:true});
+  const anchor = ['overview','types','guide','results-preview','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
+  if (anchor) { requestAnimationFrame(() => anchor.scrollIntoView({block:'start',behavior:'instant'})); }
+  else { window.scrollTo({top:0,behavior:'instant'}); app.querySelector('#page-heading')?.focus({preventScroll:true}); }
 }
 let lastRiasecTrigger = null;
 function openRiasecType(code, trigger) {
@@ -112,6 +113,20 @@ function openRiasecType(code, trigger) {
 }
 
 app.addEventListener('click', event => {
+  const toggle = event.target.closest('[data-action="toggle-menu"]');
+  if (toggle) {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    app.querySelector('#cf-main-nav')?.classList.toggle('is-open', open);
+    return;
+  }
+  if (event.target.closest('#cf-main-nav a')) {
+    const menu = app.querySelector('[data-action="toggle-menu"]');
+    menu?.setAttribute('aria-expanded','false');
+    menu?.setAttribute('aria-label','메뉴 열기');
+    app.querySelector('#cf-main-nav')?.classList.remove('is-open');
+  }
   const typeTrigger = event.target.closest('button[data-action="open-riasec"]');
   if (typeTrigger && parseRoute(location.hash).page === 'home') {
     openRiasecType(typeTrigger.dataset.type, typeTrigger);
@@ -172,7 +187,13 @@ app.addEventListener('animationend', event => {
   }
 });
 
-app.addEventListener('keydown', event => handleHomeTabKey(event, app));
+app.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    const menu = app.querySelector('[data-action="toggle-menu"][aria-expanded="true"]');
+    if (menu) {menu.click(); menu.focus();}
+  }
+  handleHomeTabKey(event, app);
+});
 
 document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault();

@@ -36,8 +36,8 @@ export function renderHome() {
  return `<div class="lab-home cf-editorial">
  <section class="lab-hero" aria-labelledby="page-heading">
    <div class="lab-hero-main">
-     <h1 id="page-heading" tabindex="-1">내가 좋아하는 일은 뭘까?<br><span>나에게 맞는 진로를 찾아보세요.</span></h1>
-     <p class="lab-hero-description">흥미·적성·가치관을 함께 살펴보는 C-Finder 진로검사</p>
+     <p class="cf-hero-kicker">중·고등학생용 통합 진로검사</p><h1 id="page-heading" tabindex="-1">나를 발견하고,<br><span>나의 길을 찾다.</span></h1>
+     <p class="lab-hero-description">흥미·적성·가치관을 하나로. 10분 이내에 나만의 진로 프로파일을 확인하세요.</p>
    </div>
    <div class="cf-hero-letter cf-hero-visual">
      <span class="cf-hero-glow" aria-hidden="true"></span><span class="cf-impact-orb cf-impact-one" aria-hidden="true"></span><span class="cf-impact-orb cf-impact-two" aria-hidden="true"></span><span class="cf-impact-orb cf-impact-three" aria-hidden="true"></span>
@@ -49,16 +49,25 @@ export function renderHome() {
        <span class="cf-hero-reaction" role="status" aria-live="polite" aria-atomic="true"></span>
      </button>
    </div>
-   <div class="lab-hero-actions"><a class="btn btn-primary lab-main-cta" href="./about/#contact">도입 문의 <span aria-hidden="true">→</span></a></div>
+   <div class="lab-hero-actions"><a class="btn btn-primary lab-main-cta" href="./about/#contact">검사 구매 및 도입 문의</a><a class="btn btn-outline cf-hero-secondary" href="#report">결과지 예시 보기</a></div><dl class="cf-hero-facts"><div><dt>검사 대상</dt><dd>중·고등학생</dd></div><div><dt>검사 시간</dt><dd>10분 이내</dd></div><div><dt>검사 및 결과지</dt><dd>3,000원 <small>/ 학생 1인</small></dd></div></dl>
  </section>
 
- <section class="cf-discovery" aria-labelledby="cf-discovery-title"><h2 id="cf-discovery-title" class="lab-section-heading">나를 발견하는 세 가지 단서</h2><p>좋아하는 일, 잘할 수 있다고 느끼는 일, 중요하게 생각하는 가치를 함께 살펴보세요.</p><div class="cf-discovery-grid"><article><span>INTEREST</span><h3>흥미</h3><p>어떤 활동을 할 때 즐겁고 더 알아보고 싶은지 살펴봐요.</p></article><article><span>APTITUDE</span><h3>적성</h3><p>내가 자신감을 느끼는 활동과 스스로 생각하는 강점을 찾아봐요.</p></article><article><span>VALUES</span><h3>가치관</h3><p>미래의 일과 생활에서 무엇을 중요하게 생각하는지 알아봐요.</p></article></div></section>
- <section class="lab-types" aria-labelledby="lab-types-title">
-   <div class="lab-section-headline"><div><h2 id="lab-types-title" class="lab-section-heading">진로 유형 살펴보기</h2><p>Holland RIASEC 6유형</p></div><a href="#report">유형 결과 예시 →</a></div>
+ <section id="overview" class="cf-discovery" aria-labelledby="cf-discovery-title"><h2 id="cf-discovery-title" class="lab-section-heading">나를 발견하는 세 가지 단서</h2><p>좋아하는 일, 잘할 수 있다고 느끼는 일, 중요하게 생각하는 가치를 함께 살펴보세요.</p><div class="cf-discovery-grid"><article><span>INTEREST</span><h3>흥미</h3><p>어떤 활동을 할 때 즐겁고 더 알아보고 싶은지 살펴봐요.</p></article><article><span>APTITUDE</span><h3>적성</h3><p>내가 자신감을 느끼는 활동과 스스로 생각하는 강점을 찾아봐요.</p></article><article><span>VALUES</span><h3>가치관</h3><p>미래의 일과 생활에서 무엇을 중요하게 생각하는지 알아봐요.</p></article></div></section>
+ <section id="types" class="lab-types" aria-labelledby="lab-types-title">
+   <div class="lab-section-headline"><div><h2 id="lab-types-title" class="lab-section-heading">진로 유형 살펴보기</h2><p>Holland RIASEC 6가지 기본 유형</p></div><a href="#report">유형 결과 예시 →</a></div>
    <div class="lab-type-grid">${TYPES.map(typeCard).join('')}</div>
    ${typeDialog()}
  </section>
- <section class="lab-process" aria-labelledby="lab-process-title">
+ <section id="results-preview" class="lab-result-section" aria-labelledby="lab-result-title">
+   <div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">결과 화면 예시</h2><p>고등학생용 샘플 보고서</p></div><a href="#report">상세 결과 보기 →</a></div>
+   <div class="lab-result-card">
+     <div class="lab-result-profile"><div class="cf-result-letters">${letterArt('E', 'result')}${letterArt('S', 'result')}</div><span class="lab-type-badge">ES</span><h3>설득하는 조력가</h3><p>${e(SAMPLE_REPORT.typeDescription)}</p><div class="lab-result-description"><strong>추천 직업</strong><span>여행기획자 · 연예인 매니저 · 캐스팅디렉터 외</span></div></div>
+     <div class="lab-result-bars"><h4>상위 요인</h4><div class="lab-score-row"><span>흥미</span><strong>사무·회계</strong><em>5</em></div><div class="lab-score-row"><span>적성</span><strong>언어이해력</strong><em>5</em></div><div class="lab-score-row"><span>가치관</span><strong>사회적 인정</strong><em>12</em></div><small>각 영역의 점수 척도는 서로 다릅니다.</small></div>
+     <div class="lab-radar"><h4>RIASEC 점수</h4><div class="lab-riasec-list">${riasecRows()}</div></div>
+   </div>
+   
+ </section>
+ <section id="guide" class="lab-process" aria-labelledby="lab-process-title">
    <div class="lab-section-headline lab-process-heading">
      <div><h2 id="lab-process-title" class="lab-section-heading">검사 이용 방법</h2><p>학교급별 검사 및 결과지 제공에 관한 사항은 도입 문의를 통해 안내받으실 수 있습니다.</p></div>
      <a href="./about/#contact">도입 문의 →</a>
@@ -70,20 +79,11 @@ export function renderHome() {
    </ol>
    
  </section>
- <section class="lab-result-section" aria-labelledby="lab-result-title">
-   <div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">결과 화면 예시</h2><p>고등학생용 샘플 보고서</p></div><a href="#report">상세 결과 보기 →</a></div>
-   <div class="lab-result-card">
-     <div class="lab-result-profile"><div class="cf-result-letters">${letterArt('E', 'result')}${letterArt('S', 'result')}</div><span class="lab-type-badge">ES</span><h3>설득하는 조력가</h3><p>${e(SAMPLE_REPORT.typeDescription)}</p><div class="lab-result-description"><strong>추천 직업</strong><span>여행기획자 · 연예인 매니저 · 캐스팅디렉터 외</span></div></div>
-     <div class="lab-result-bars"><h4>상위 요인</h4><div class="lab-score-row"><span>흥미</span><strong>사무·회계</strong><em>5</em></div><div class="lab-score-row"><span>적성</span><strong>언어이해력</strong><em>5</em></div><div class="lab-score-row"><span>가치관</span><strong>사회적 인정</strong><em>12</em></div><small>각 영역의 점수 척도는 서로 다릅니다.</small></div>
-     <div class="lab-radar"><h4>RIASEC 점수</h4><div class="lab-riasec-list">${riasecRows()}</div></div>
-   </div>
-   
- </section>
  <section class="lab-bottom-cta" aria-labelledby="lab-cta-title">
    <div class="lab-cta-heading"><div><h2 id="lab-cta-title">검사 구매 및 도입 문의</h2><p>학생 1인당 3,000원 · 검사 및 결과지 제공</p></div><a class="btn btn-primary" href="./about/#contact">도입 문의 <span aria-hidden="true">→</span></a></div>
    <div class="lab-audience-grid" aria-label="검사 대상"><div><strong>중학생용</strong><span>관심 분야와 적성 탐색</span></div><div><strong>고등학생용</strong><span>진로 유형과 직업 탐색</span></div></div>
  </section>
- <section class="lab-faq" aria-labelledby="lab-faq-title">
+ <section id="faq" class="lab-faq" aria-labelledby="lab-faq-title">
    <div class="lab-faq-intro"><h2 id="lab-faq-title" class="lab-section-heading">자주 묻는 질문</h2><p>검사 이용부터 결과 확인, 학교 도입까지 안내합니다.</p><a href="./about/#contact">학교 도입 문의하기</a></div>
    <div class="lab-faq-list">
      <details><summary>누가 검사할 수 있나요?</summary><div class="lab-faq-answer"><p>C-Finder는 중학생과 고등학생의 진로 탐색을 위해 개발된 검사입니다. 학교급에 맞게 문항을 별도로 구성했습니다.</p></div></details>
