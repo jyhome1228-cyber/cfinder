@@ -22,19 +22,7 @@ function header(route, tenant) {
   </div></header>`;
 }
 
-function footer(tenant) {
-  return `<footer class="site-footer"><div class="footer-inner">
-    <div class="footer-top cf-footer-grid">
-      <a class="footer-brand" href="#home" aria-label="C-Finder 메인으로"><img src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><p class="cf-footer-tagline">나를 발견하고, 나의 길을 찾다.<br>흥미·적성·가치관 통합 진로검사</p>
-      <nav class="footer-nav" aria-label="하단 메뉴"><div><strong>C-Finder</strong><a href="#overview">검사 소개</a><a href="#types">진로 유형</a><a href="#report">결과지 예시</a></div><div><strong>학교 및 기관</strong><a href="#programs">연계 프로그램</a><a href="#guide">이용 안내</a><a href="./about/#contact">구매 및 도입 문의</a><a href="#research">개발 배경</a></div><div><strong>고객 지원</strong><a href="#faq">자주 묻는 질문</a><a href="mailto:sajagaonda@gmail.com">이메일 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></div></nav>
-    </div>
-    <div class="footer-bottom"><div>
-      <div class="footer-information"><span>운영 사자가온다(주)</span><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">사자가온다 홈페이지</a></div>
-      
-      <p class="footer-notice">© 사자가온다(주)${tenant.isPreview ? ` · ${e(tenant.organizationName)} 화면 예시` : ''}</p>
-    </div></div>
-  </div></footer>`;
-}
+function footer() { return `<footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="#home" aria-label="C-Finder 홈"><img src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="./#overview">검사 소개</a><a href="./#report">결과지 예시</a><a href="./about/#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer>`; }
 
 function report() {
   return renderSampleReport();

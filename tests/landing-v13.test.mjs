@@ -18,3 +18,5 @@ test('D05–D06: original ES assets and three linked PDF pages',()=>{for(const h
 test('D07–D08: research and education use editorial layouts and preserve program names',()=>{for(const h of [home,about]){for(const c of ['cf-research-story','cf-research-timeline','cf-education-flow','cf-education-tools','cf-camp-list','MY A.I 진로캠프','대입은 전략이다','AI직업카드','AI학과카드'])assert.ok(h.includes(c),c);assert.doesNotMatch(h,/class="cf-research-grid"|class="cf-program-flow"/);}});
 
 test('D09–D10 guide and price',()=>{for(const h of [home,about]){assert.ok(h.includes('cf-use-guide'));assert.ok(h.includes('3,000원'));assert.ok(h.includes('검사 및 개인별 결과지 제공'));}assert.ok(home.includes('class="cf-purchase"'));});
+
+test('UX01–02: concise actions and operator footer',()=>{const views=read('assets/ui/views.js');for(const h of [home,about]){assert.doesNotMatch(h,/나를 이해하는 세 가지 단서|실제 개인 점수와 무관한 구성 예시|C-Finder가 살피는 것/);}for(const h of [views,about]){assert.ok(h.includes('cf-company-footer'));assert.ok(h.includes('720-88-01853'));assert.ok(h.includes('위든타워 201호'));assert.ok(h.includes('sajagaonda@gmail.com'));}assert.match(about,/메일 앱에서 전송을 완료해 주세요/);});
