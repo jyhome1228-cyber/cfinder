@@ -12,3 +12,5 @@ test('actual PDF asset and fallback links',()=>{const pdf=readFileSync(new URL('
 test('navigation section IDs and real inquiry destination',()=>{for(const id of ['overview','types','results-preview','programs','research','guide','faq'])assert.ok(home.includes('id="'+id+'"'),id);assert.match(about,/id="contact"/);assert.match(about,/id="inquiry-form"/);assert.match(about,/메일 앱에서 전송을 완료해 주세요/);});
 
 test('integrated infographic and six original character gallery cards',()=>{for(const h of [home,about]){assert.ok(h.includes('cf-integration-diagram'));assert.ok(h.includes('cf-integration-result'));assert.doesNotMatch(h,/class="cf-analysis-domains"/);}assert.ok(home.includes('cf-character-gallery'));assert.equal((home.match(/cf-letter--gallery/g)||[]).length,6);});
+
+test('D05–D06: original ES assets and three linked PDF pages',()=>{for(const h of [home,about]){assert.ok(h.includes('cf-pair-layout'));assert.ok(h.includes('138점'));assert.ok(h.includes('127점'));assert.equal((h.match(/data-pdf-page="[123]"/g)||[]).length,3);for(let i=1;i<=3;i++)assert.ok(h.includes('cfinder-sample-high-v1-261123.pdf#page='+i));}});
