@@ -57,7 +57,7 @@ function render() {
     if (lastRiasecTrigger?.isConnected) lastRiasecTrigger.focus({preventScroll:true});
     lastRiasecTrigger = null;
   });
-  const anchor = ['overview','types','guide','results-preview','programs','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
+  const anchor = ['overview','types','guide','results-preview','programs','research','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
   if (anchor) { requestAnimationFrame(() => anchor.scrollIntoView({block:'start',behavior:'instant'})); }
   else { window.scrollTo({top:0,behavior:'instant'}); app.querySelector('#page-heading')?.focus({preventScroll:true}); }
 }
