@@ -2,7 +2,7 @@ import { renderHome } from './home.js';
 import { renderSampleReport } from './sample-report.js';
 import { escapeHtml as e } from './html.js';
 
-const PAGE_TITLES = {home:'진로검사 소개',report:'결과지 미리보기',institutions:'기관 도입'};
+const PAGE_TITLES = {home:'진로검사 소개',report:'결과지 미리보기',};
 
 export function pageTitle(page) { return PAGE_TITLES[page] || PAGE_TITLES.home; }
 
@@ -25,7 +25,7 @@ function header(route, tenant) {
 function footer(tenant) {
   return `<footer class="site-footer"><div class="footer-inner">
     <div class="footer-top cf-footer-grid">
-      <a class="footer-brand" href="#home" aria-label="C-Finder 메인으로"><img src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><p class="cf-footer-tagline">나를 이해하는 첫걸음, C-Finder.<br>흥미와 강점, 나만의 가치를 발견하세요.</p>
+      <a class="footer-brand" href="#home" aria-label="C-Finder 메인으로"><img src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><p class="cf-footer-tagline">나를 발견하고, 나의 길을 찾다.<br>흥미·적성·가치관 통합 진로검사</p>
       <nav class="footer-nav" aria-label="하단 메뉴"><div><strong>C-Finder</strong><a href="#overview">검사 소개</a><a href="#types">진로 유형</a><a href="#report">결과지 예시</a></div><div><strong>학교 및 기관</strong><a href="#programs">연계 프로그램</a><a href="#guide">이용 안내</a><a href="./about/#contact">구매 및 도입 문의</a><a href="#research">개발 배경</a></div><div><strong>고객 지원</strong><a href="#faq">자주 묻는 질문</a><a href="mailto:sajagaonda@gmail.com">이메일 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></div></nav>
     </div>
     <div class="footer-bottom"><div>
@@ -40,22 +40,8 @@ function report() {
   return renderSampleReport();
 }
 
-function institutions({ tenant }) {
-  const previewUrl = `${location.pathname}?org=sample#home`;
-  const publicUrl = `${location.pathname}#home`;
-  return `<div class="institution-hero"><section class="page-intro institution-intro"><h1 id="page-heading" tabindex="-1">기관용 검사 화면</h1><p class="page-description">기관명·색상·안내 문구를 적용하는 화면 예시입니다.</p><a class="btn btn-primary" href="${e(tenant.isPreview ? publicUrl : previewUrl)}">${tenant.isPreview ? 'C-Finder 기본 화면 보기' : '기관용 화면 체험하기'}</a></section>
-      <div class="institution-brand-sheet" aria-label="기관별 브랜드 설정 예시"><div class="brand-sheet-label"><span>기관 화면 설정</span><span>적용 예시</span></div>
-        <div class="brand-sheet-row"><span class="brand-sheet-swatch" aria-hidden="true"></span><div><strong>C-Finder</strong></div></div>
-        <div class="brand-sheet-row is-organization"><span class="brand-sheet-swatch" aria-hidden="true"></span><div><strong>샘플 진로교육센터</strong></div></div>
-        
-      </div>
-    </div>
-    <div class="institution-grid"><section class="institution-card"><h2>공통 검사 흐름</h2><p>기관별 설정에도 검사 진행 방식은 같습니다.</p><ul class="feature-list"><li>다니는 학교에 맞는 검사 선택</li><li>흥미 · 적성 · 가치관 문항 응답</li><li>응답 검토와 결과 확인</li><li>모바일과 PC에서 같은 흐름</li></ul></section><section class="institution-card"><h2>기관별 설정</h2><p>기관명·색상·안내 문구를 변경할 수 있습니다.</p><ul class="feature-list"><li>기관 이름과 브랜드 색상</li><li>학생에게 전하는 안내 문구</li><li>기관별 검사 시작 주소</li></ul></section></div>
-    <section class="institution-next"><div><h2>기관 운영 항목</h2><a class="text-link" href="./about/#contact">기관 도입 문의하기</a></div><dl><div><dt>학생 참여 방식</dt><dd>기관에서 학생에게 검사를 안내하고 참여시키는 방법</dd></div><div><dt>결과 열람 범위</dt><dd>학생과 담당자가 각각 확인할 수 있는 정보</dd></div><div><dt>기관 운영 화면</dt><dd>검사 진행 현황과 기관 보고서의 구성</dd></div></dl></section>`;
-}
-
 export function renderView(route, context) {
-  const views = {home:renderHome,report,institutions};
+  const views = {home:renderHome,report};
   const content = (views[route.page] || renderHome)(context);
   return header(route, context.tenant)
     + `<main id="main" class="shell shell-${route.page}" tabindex="-1">${content}</main>`

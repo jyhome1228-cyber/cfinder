@@ -1,14 +1,17 @@
 {
-  "name": "cfinder-assessment",
+  "name": "cfinder-landing",
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "C-Finder assessment-first B2C and institution preview scaffold",
+  "description": "C-Finder public promotional landing page",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
-    "test": "node --test"
+    "test": "node --test tests/landing-v13.test.mjs",
+    "test:legacy": "node --test"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

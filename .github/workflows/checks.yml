@@ -16,7 +16,7 @@ jobs:
           node-version: '22'
       - name: Validate source and assets
         run: npm run check
-      - name: Run assessment and report tests
+      - name: Run current landing tests
         run: npm test
 
   browser:
@@ -31,16 +31,18 @@ jobs:
           node-version: '22'
       - name: Install browser test runner
         run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Start C-Finder locally
         run: |
           npm run start -- --port 8000 > /tmp/cfinder-server.log 2>&1 &
           sleep 3
-      - name: Run 49-question browser test and export PDF
-        run: node scripts/qa5-browser.mjs
+      - name: Run landing browser QA
+        run: node scripts/qa-landing-v13.mjs
       - name: Store QA screenshots and PDF
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qa5-browser-artifacts
+          name: landing-v13-artifacts
           path: qa-artifacts/
           if-no-files-found: ignore

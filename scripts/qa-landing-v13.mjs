@@ -1,0 +1,22 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+const base='http://127.0.0.1:8000/';
+await mkdir('qa-artifacts',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ for(const width of [360,390,768,1280,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'#home');await page.locator('#page-heading').waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home overflow '+width);
+  if(width<=760){await page.locator('.cf-menu-toggle').click();assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'true');}
+  await page.locator('#cf-main-nav a[href="#types"]').click();await page.waitForURL(/#types$/);
+  for(const code of ['R','I','A','S','E','C']){await page.locator('[data-action="open-riasec"][data-type="'+code+'"]').click();const d=page.locator('#cf-riasec-dialog');await d.waitFor({state:'visible'});assert.equal(await d.locator('[data-riasec-jobs] li').count(),5);await d.locator('[data-action="close-riasec"]').first().click();await d.waitFor({state:'hidden'});}
+  await page.goto(base+'#start');await page.waitForURL(/#home$/);assert.equal(await page.locator('[data-question]').count(),0);
+  await page.goto(base+'#report');await page.locator('.cf-pdf-viewer').waitFor();const pdf=await page.request.get(base+'assets/reports/cfinder-sample-high-v1-261123.pdf');assert.equal(pdf.status(),200);assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
+  await page.goto(base+'about/#contact');await page.locator('#inquiry-form').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'about overflow '+width);
+  await page.locator('#inquiry-role').selectOption({label:'교사'});await page.locator('#inquiry-name').fill('QA 테스트');await page.locator('#inquiry-phone').fill('01000000000');await page.locator('#inquiry-email').fill('qa@example.com');await page.locator('#inquiry-consent').check();await page.locator('.form-submit').click();await page.locator('#inquiry-draft').waitFor({state:'visible'});assert.match(await page.locator('#draft-mailto').getAttribute('href'),/^mailto:sajagaonda@gmail.com/);assert.deepEqual(errors,[]);await page.screenshot({path:'qa-artifacts/about-'+width+'.png',fullPage:true});await context.close();
+ }
+ console.log('Landing browser QA passed at five viewport widths');
+}finally{await browser.close();}

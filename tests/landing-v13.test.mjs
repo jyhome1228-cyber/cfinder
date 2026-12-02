@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { renderHome,TYPES } from '../assets/ui/home.js';
+import { renderSampleReport } from '../assets/ui/sample-report.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const home=renderHome(), report=renderSampleReport(), about=read('about/index.html'), app=read('assets/app.js');
+test('official public facts and analysis counts',()=>{for(const h of [home,about]){for(const word of ['10분 이내','3,000','홀랜드의 성격유형(RIASEC)','개인이 선호하거나 관심을 가지는 활동 및 직업 영역','자신이 잘한다고 생각하거나 능력을 발휘할 수 있는 영역','개인의 직업 선택과 행동을 결정하는 신념과 기준','<strong>27</strong>','<strong>13</strong>','<strong>9</strong>','49개','MY A.I 진로캠프','대입은 전략이다','AI직업카드','AI학과카드','다른 사람을 설득하고 이끌어 함께 목표를 달성하고 돕는 사람'])assert.ok(h.includes(word),word);}});
+test('six official types and five related jobs per type',()=>{assert.deepEqual(TYPES.map(t=>t.code),['R','I','A','S','E','C']);for(const t of TYPES){assert.ok(t.trait);assert.ok(t.activity);assert.equal(t.jobs.length,5);}assert.equal((home.match(/data-action="open-riasec"/g)||[]).length,6);assert.ok(app.includes('jobs.replaceChildren'));});
+test('retired assessment has no entry or runtime imports',()=>{for(const h of [home,report,about,read('assets/ui/views.js')])assert.doesNotMatch(h,/href="(?:\.\.\/)?#start"|대학생용|49항목 비공식|data-action="select-grade"/);assert.doesNotMatch(app,/import .*core\/assessment|import .*core\/storage|window\.print\(/);assert.ok(app.includes("!['home','report'].includes(route.page)"));});
+test('actual PDF asset and fallback links',()=>{const pdf=readFileSync(new URL('../assets/reports/cfinder-sample-high-v1-261123.pdf',import.meta.url));assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert.equal(pdf.length,402530);assert.match(report,/<object[^>]+application\/pdf/);assert.match(report,/download=/);assert.match(report,/개인 식별정보 익명화/);});
+test('navigation section IDs and real inquiry destination',()=>{for(const id of ['overview','types','results-preview','programs','research','guide','faq'])assert.ok(home.includes('id="'+id+'"'),id);assert.match(about,/id="contact"/);assert.match(about,/id="inquiry-form"/);assert.match(about,/메일 앱에서 전송을 완료해 주세요/);});

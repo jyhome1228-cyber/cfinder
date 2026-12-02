@@ -42,12 +42,12 @@ if (introLoader) {
   }
 }
 
-const tenant = resolveTenant(location.search);
+const tenant = resolveTenant('');
 applyTenantTheme(tenant);
 document.querySelector('meta[name="theme-color"]').content = tenant.primaryColor;
 function render() {
   let route = parseRoute(location.hash);
-  if (!['home','report','institutions'].includes(route.page)) {
+  if (!['home','report'].includes(route.page)) {
     history.replaceState(null, '', location.pathname + location.search + '#home');
     route = {page:'home'};
   }
