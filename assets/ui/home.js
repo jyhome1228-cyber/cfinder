@@ -1,4 +1,3 @@
-import { SAMPLE_REPORT } from './sample-report.js';
 import { letterArt } from './letter-art.js';
 import { escapeHtml as e } from './html.js';
 // Official type descriptions from the client's latest revision request.
@@ -98,9 +97,7 @@ function typeDialog() {
     </div>
   </dialog>`;
 }
-function riasecRows() {
- return SAMPLE_REPORT.riasec.map(([code,score,name])=>`<div class="lab-riasec-row"><span>${code} <small>${e(name)}</small></span><strong>${score}</strong></div>`).join('');
-}
+
 export function renderHome() {
  return `<div class="lab-home cf-editorial">
  <section class="lab-hero" aria-labelledby="page-heading">
@@ -128,15 +125,8 @@ export function renderHome() {
    ${typeDialog()}
  <section class="cf-combination" aria-labelledby="cf-combination-title"><h3 id="cf-combination-title">기본 유형에서 최종 진로 유형으로</h3><p>C-Finder는 흥미·적성·가치관을 종합적으로 분석하여 RIASEC 6가지 유형별 점수를 산출합니다. 이 중 가장 높은 점수를 받은 두 가지 유형을 순서대로 조합하여 개인의 진로 특성을 나타내는 최종 진로 유형을 제공합니다.</p><div class="cf-combination-example"><p class="cf-combination-label">고등학생용 결과지 예시</p><div class="cf-combination-flow"><div class="cf-combination-input"><div><span>1순위</span><strong>E · 진취형</strong><small>138점</small></div><span class="cf-combination-plus" aria-hidden="true">+</span><div><span>2순위</span><strong>S · 사회형</strong><small>127점</small></div></div><span class="cf-combination-arrow" aria-hidden="true">→</span><div class="cf-combination-result"><span>최종 진로 유형</span><strong>ES · 설득하는 조력가</strong><p>다른 사람을 설득하고 이끌어 함께 목표를 달성하고 돕는 사람</p></div></div></div></section>
  </section>
- <section id="results-preview" class="lab-result-section" aria-labelledby="lab-result-title">
-   <div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">결과 화면 예시</h2><p>고등학생용 샘플 보고서</p></div><a href="#report">상세 결과 보기 →</a></div>
-   <div class="lab-result-card">
-     <div class="lab-result-profile"><div class="cf-result-letters">${letterArt('E', 'result')}${letterArt('S', 'result')}</div><span class="lab-type-badge">ES</span><h3>설득하는 조력가</h3><p>${e(SAMPLE_REPORT.typeDescription)}</p><div class="lab-result-description"><strong>추천 직업</strong><span>여행기획자 · 연예인 매니저 · 캐스팅디렉터 외</span></div></div>
-     <div class="lab-result-bars"><h4>상위 요인</h4><div class="lab-score-row"><span>흥미</span><strong>사무·회계</strong><em>5</em></div><div class="lab-score-row"><span>적성</span><strong>언어이해력</strong><em>5</em></div><div class="lab-score-row"><span>가치관</span><strong>사회적 인정</strong><em>12</em></div><small>각 영역의 점수 척도는 서로 다릅니다.</small></div>
-     <div class="lab-radar"><h4>RIASEC 점수</h4><div class="lab-riasec-list">${riasecRows()}</div></div>
-   </div>
-   
- </section>
+ <section id="results-preview" class="lab-result-section cf-pdf-summary" aria-labelledby="lab-result-title"><div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">실제 결과지 예시</h2><p>고등학생용 종합 분석 보고서 · 공개용 샘플</p></div></div><div class="cf-pdf-summary-body"><div><h3>검사가 끝나면 이런 결과를 받아요</h3><p>흥미·적성·가치관 영역별 세부 점수, 주요 요인 및 경향성, 최종 진로 유형과 추천 직업을 확인할 수 있습니다.</p><div class="cf-pdf-actions"><a class="cf-program-btn" href="#report">전체 결과지 미리보기</a><a class="cf-program-btn cf-program-outline" href="./assets/reports/cfinder-sample-high-v1-261123.pdf" download="C-Finder_샘플결과지_v1_261123.pdf">PDF 다운로드</a></div></div><ol><li>통합 진로 프로파일 및 흥미 분석</li><li>최상위 흥미 분야 및 적성 분석</li><li>가치관 분석 및 최종 진로 유형</li></ol></div></section>
+ <section id="programs" class="cf-programs" aria-labelledby="cf-programs-title"><div class="cf-program-heading"><p class="cf-program-eyebrow">CAREER EDUCATION</p><h2 id="cf-programs-title">자기 이해에서 진로 탐색까지</h2><p>C-Finder 진단검사 결과 해석 강의 및 연계 교육프로그램 운영이 가능합니다.</p></div><ol class="cf-program-flow"><li><span>01</span><strong>진단검사</strong><p>개인별 진로 프로파일 제공</p></li><li><span>02</span><strong>결과 해석</strong><p>검사 결과 해석 및 자기 이해 활동</p></li><li><span>03</span><strong>직업·학과 탐색</strong><p>AI직업카드·AI학과카드 활용</p></li><li><span>04</span><strong>진로·진학 멘토링</strong><p>개인별 진로 특성을 고려한 맞춤형 탐색 및 피드백</p></li></ol><div class="cf-program-tools"><article><h3>AI직업카드</h3><p>검사 결과를 바탕으로 직업을 탐색하는 연계 교육 콘텐츠</p></article><article><h3>AI학과카드</h3><p>흥미·적성·가치관을 바탕으로 학과를 탐색하는 연계 교육 콘텐츠</p></article></div><h3 class="cf-program-school-title">학교급별 맞춤형 진로캠프</h3><div class="cf-program-camps"><article><span>중등</span><h3>MY A.I 진로캠프</h3><p>중학생 대상 진로교육 프로그램</p></article><article><span>고등</span><h3>대입은 전략이다</h3><p>고등학생 대상 진로·진학 교육프로그램</p></article></div><div class="cf-program-contact"><p>자세한 교육프로그램 구성 및 운영에 관한 사항은 도입 문의를 통해 안내받으실 수 있습니다.</p><a class="cf-program-btn" href="./about/#contact">프로그램 도입 문의</a></div></section>
  <section id="guide" class="lab-process" aria-labelledby="lab-process-title">
    <div class="lab-section-headline lab-process-heading">
      <div><h2 id="lab-process-title" class="lab-section-heading">검사 이용 방법</h2><p>학교급별 검사 및 결과지 제공에 관한 사항은 도입 문의를 통해 안내받으실 수 있습니다.</p></div>

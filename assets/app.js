@@ -41,38 +41,6 @@ if (introLoader) {
     });
   }
 }
-let reportMotionObserver = null;
-let prePrintOpenDetails = [];
-function setupReportMotion() {
-  reportMotionObserver?.disconnect();
-  reportMotionObserver = null;
-  if (parseRoute(location.hash).page !== 'report') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-  const sections = [...app.querySelectorAll('.sr-section')];
-  reportMotionObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('sr-in-view');
-      reportMotionObserver?.unobserve(entry.target);
-    }
-  }, { threshold: 0.1, rootMargin: '0px 0px 30px 0px' });
-  sections.forEach(section => {
-    section.classList.add('sr-motion-ready');
-    reportMotionObserver.observe(section);
-  });
-}
-function expandPrintableReport() {
-  if (parseRoute(location.hash).page !== 'report') return;
-  prePrintOpenDetails = [...app.querySelectorAll('.sr-page details:not([open])')];
-  prePrintOpenDetails.forEach(details => { details.open = true; });
-  app.querySelectorAll('.sr-section').forEach(section => section.classList.add('sr-in-view'));
-}
-function restorePrintableReport() {
-  prePrintOpenDetails.forEach(details => { if (details.isConnected) details.open = false; });
-  prePrintOpenDetails = [];
-}
-window.addEventListener('beforeprint', expandPrintableReport);
-window.addEventListener('afterprint', restorePrintableReport);
 
 const tenant = resolveTenant(location.search);
 applyTenantTheme(tenant);
@@ -85,12 +53,11 @@ function render() {
   }
   document.title = 'C-Finder | ' + pageTitle(route.page);
   app.innerHTML = renderView(route, {tenant});
-  setupReportMotion();
   app.querySelector('#cf-riasec-dialog')?.addEventListener('close', () => {
     if (lastRiasecTrigger?.isConnected) lastRiasecTrigger.focus({preventScroll:true});
     lastRiasecTrigger = null;
   });
-  const anchor = ['overview','types','guide','results-preview','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
+  const anchor = ['overview','types','guide','results-preview','programs','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
   if (anchor) { requestAnimationFrame(() => anchor.scrollIntoView({block:'start',behavior:'instant'})); }
   else { window.scrollTo({top:0,behavior:'instant'}); app.querySelector('#page-heading')?.focus({preventScroll:true}); }
 }
@@ -165,22 +132,6 @@ app.addEventListener('click', event => {
     // Restart a short reaction each time, including on touch and keyboard activation.
     void character.offsetWidth;
     character.classList.add('is-reacting');
-    return;
-  }
-  const printButton = event.target.closest('button[data-action="print-sample-report"]');
-  if (printButton && parseRoute(location.hash).page === 'report') {
-    window.print();
-    return;
-  }
-  const reportJump = event.target.closest('button[data-sr-scroll]');
-  if (reportJump && parseRoute(location.hash).page === 'report') {
-    const target = app.querySelector('#' + reportJump.dataset.srScroll);
-    if (!target) return;
-    app.querySelectorAll('button[data-sr-scroll]').forEach(button => {
-      if (button === reportJump) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    });
-    target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     return;
   }
   const button = event.target.closest('button[data-action]');
