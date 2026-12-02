@@ -8,7 +8,7 @@ try{
  for(const width of [360,390,768,1280,1440]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'#home');await page.locator('#page-heading').waitFor();
+  await page.goto(base+'#home');await page.locator('#page-heading').waitFor();const notice=page.locator('#cf-maintenance-notice');await notice.waitFor({state:'visible'});await notice.getByRole('button',{name:'확인'}).click();await notice.waitFor({state:'hidden'});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home overflow '+width);
   if(width<=760){await page.locator('.cf-menu-toggle').click();assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'true');}
   await page.locator('#cf-main-nav a[href="#types"]').click();await page.waitForURL(/#types$/);
