@@ -1,17 +1,86 @@
 import { SAMPLE_REPORT } from './sample-report.js';
 import { letterArt } from './letter-art.js';
 import { escapeHtml as e } from './html.js';
-// Verified against C-Finder 홍보페이지 기획서.docx, S4:
-// 6 basic Holland categories and the intended clickable type introduction.
-// Exact 6-category descriptive sentences are in C-finder_결과지 데이터.xlsx,
-// which is not available in the current source workspace. Never invent them.
+// Official type descriptions from the client's latest revision request.
 export const TYPES = Object.freeze([
-  {code:'R',name:'현실형'},
-  {code:'I',name:'탐구형'},
-  {code:'A',name:'예술형'},
-  {code:'S',name:'사회형'},
-  {code:'E',name:'진취형'},
-  {code:'C',name:'관습형'}
+  {
+    "code": "R",
+    "name": "현실형",
+    "trait": "직접 몸으로 체험하며 눈에 보이는 결과물을 만들어내는 과정을 선호하는 유형",
+    "activity": "직접 몸을 움직이고 도구나 기계를 다루는 활동: 기계 조작 및 설계, 신체 활동, 사물 정비 및 수리, 동식물 재배, 현장 실무 수행",
+    "jobs": [
+      "자동차정비원",
+      "전기·전자공학시험원",
+      "조경원",
+      "공예원",
+      "드론 전문가"
+    ]
+  },
+  {
+    "code": "I",
+    "name": "탐구형",
+    "trait": "궁금한 원리를 논리적으로 분석하며 새로운 지식을 찾아가는 과정을 선호하는 유형",
+    "activity": "지적 호기심을 바탕으로 깊이 생각하고 분석하는 활동: 학술적 연구 및 조사, 데이터 분석 및 통계 처리, 실험 및 관찰, 이론 수립 및 검증 활동",
+    "jobs": [
+      "인공지능연구원",
+      "생물학연구원",
+      "정보보호전문가",
+      "천문학연구원",
+      "의사"
+    ]
+  },
+  {
+    "code": "A",
+    "name": "예술형",
+    "trait": "자유롭게 상상하며 자신만의 생각을 독창적인 방식으로 표현하는 활동을 선호하는 유형",
+    "activity": "자유롭고 창의적인 아이디어를 예술이나 결과물로 표현하는 활동: 예술적 창작(미술/음악/문학), 아이디어 기획 및 연출, 감정 표현 및 디자인 작업",
+    "jobs": [
+      "웹툰작가",
+      "패션디자이너",
+      "영화감독",
+      "작곡가",
+      "사진작가"
+    ]
+  },
+  {
+    "code": "S",
+    "name": "사회형",
+    "trait": "타인의 마음에 공감하며 서로 돕고 함께 성장하는 활동을 선호하는 유형",
+    "activity": "사람들과 어울리며 타인을 가르치고 도와주는 활동: 상담 및 심리 지지, 교육 서비스 제공, 봉사활동 및 사회 공헌, 정서적 소통과 중재 활동",
+    "jobs": [
+      "교사",
+      "사회복지사",
+      "상담전문가",
+      "간호사",
+      "언어치료사"
+    ]
+  },
+  {
+    "code": "E",
+    "name": "진취형",
+    "trait": "주도적으로 목표를 세우고 사람들과 함께 성취를 이루는 과정을 선호하는 유형",
+    "activity": "사람들을 이끌고 목표를 달성하기 위해 설득하고 관리하는 활동: 프로젝트 관리 및 경영, 전략적 협상 및 설득, 의사 결정 주도, 경제적·사회적 영향력 확보 활동",
+    "jobs": [
+      "창업가",
+      "마케팅전문가",
+      "상품기획자",
+      "경영기획사무원",
+      "외교관"
+    ]
+  },
+  {
+    "code": "C",
+    "name": "관습형",
+    "trait": "정해진 규칙에 따라 정보를 정확하게 분류하고 관리하는 방식을 선호하는 유형",
+    "activity": "정해진 규칙과 원칙에 따라 자료를 정리하고 점검하는 활동: 자료의 체계적 기록 및 분류, 문서 검토 및 보고서 작성, 회계 및 예산 관리, 데이터 처리 지원",
+    "jobs": [
+      "회계사",
+      "세무사",
+      "은행원",
+      "기록물관리사",
+      "데이터베이스운영·관리자"
+    ]
+  }
 ]);
 function typeCard(type) {
   return `<button class="lab-type cf-type-trigger" type="button" data-action="open-riasec" data-type="${type.code}" aria-haspopup="dialog" aria-controls="cf-riasec-dialog" aria-label="${e(type.name)} 유형 소개 보기">
@@ -22,9 +91,9 @@ function typeDialog() {
   return `<dialog id="cf-riasec-dialog" class="cf-riasec-dialog" aria-labelledby="cf-riasec-title" aria-describedby="cf-riasec-description">
     <div class="cf-riasec-modal">
       <div class="cf-riasec-modal-bar"><span>HOLLAND RIASEC · 6유형</span><button type="button" data-action="close-riasec" class="cf-riasec-close" aria-label="유형 소개 닫기">×</button></div>
-      <div class="cf-riasec-modal-top"><div class="cf-riasec-modal-art" data-riasec-art aria-hidden="true"></div><div class="cf-riasec-modal-heading"><span data-riasec-focus></span><h2 id="cf-riasec-title"></h2><p id="cf-riasec-description">C-Finder는 Holland 직업흥미 이론(RIASEC 6유형)에 기반합니다.</p></div></div>
+      <div class="cf-riasec-modal-top"><div class="cf-riasec-modal-art" data-riasec-art aria-hidden="true"></div><div class="cf-riasec-modal-heading"><span data-riasec-focus></span><h2 id="cf-riasec-title"></h2><span class="cf-riasec-trait-label">핵심 성향</span><p id="cf-riasec-description"></p></div></div>
       
-      <div class="cf-riasec-type-index" aria-label="RIASEC 여섯 유형">${TYPES.map(type=>`<button type="button" data-action="switch-riasec" data-type="${type.code}" aria-label="${e(type.name)} 유형 보기"><span>${type.code}</span> ${e(type.name)}</button>`).join('')}</div>
+      <div class="cf-riasec-modal-body"><section><h3>선호 활동</h3><p data-riasec-activity></p></section><section class="cf-riasec-explore"><h3>관련 직업</h3><ul class="cf-riasec-job-list" data-riasec-jobs></ul></section></div><div class="cf-riasec-type-index" aria-label="RIASEC 여섯 유형">${TYPES.map(type=>`<button type="button" data-action="switch-riasec" data-type="${type.code}" aria-label="${e(type.name)} 유형 보기"><span>${type.code}</span> ${e(type.name)}</button>`).join('')}</div>
       <div class="cf-riasec-modal-foot"><button type="button" data-action="close-riasec" class="cf-riasec-dismiss">닫기</button></div>
     </div>
   </dialog>`;
@@ -54,9 +123,10 @@ export function renderHome() {
 
  <section id="overview" class="cf-discovery cf-official-overview" aria-labelledby="cf-discovery-title"><div class="cf-official-copy"><h2 id="cf-discovery-title" class="lab-section-heading">나를 이해하는 세 가지 단서</h2><p>C-Finder는 홀랜드의 성격유형(RIASEC) 이론을 바탕으로 진로 탐색의 핵심인 흥미, 적성, 가치관을 하나의 검사로 통합하여 나만의 진로 프로파일을 제시하는 단축형 진로검사입니다.</p><p>10분 이내의 간편한 검사를 통해 자신의 진로 특성을 파악하고, RIASEC 유형과 세부 분석 결과를 바탕으로 나만의 진로 방향을 탐색할 수 있습니다.</p></div><div class="cf-analysis" aria-label="흥미 27개, 적성 13개, 가치관 9개 하위 요인을 통합하여 개인별 진로 프로파일 제공"><div class="cf-analysis-domains"><article class="cf-analysis-card cf-analysis-interest"><div class="cf-analysis-top"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='24' cy='24' r='15'/><path d='m24 12 3 9 9 3-9 3-3 9-3-9-9-3 9-3z'/></svg><span>INTEREST</span></div><h3>흥미</h3><p>개인이 선호하거나 관심을 가지는 활동 및 직업 영역</p><div class="cf-analysis-count"><strong>27</strong><span>개 하위 요인</span></div></article><article class="cf-analysis-card cf-analysis-aptitude"><div class="cf-analysis-top"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M8 35 19 24l8 8L40 12M29 12h11v11'/></svg><span>APTITUDE</span></div><h3>적성</h3><p>자신이 잘한다고 생각하거나 능력을 발휘할 수 있는 영역</p><div class="cf-analysis-count"><strong>13</strong><span>개 하위 요인</span></div></article><article class="cf-analysis-card cf-analysis-values"><div class="cf-analysis-top"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='m24 7 16 17-16 17L8 24Z'/><path d='m18 24 4 4 9-10'/></svg><span>VALUES</span></div><h3>가치관</h3><p>개인의 직업 선택과 행동을 결정하는 신념과 기준</p><div class="cf-analysis-count"><strong>9</strong><span>개 하위 요인</span></div></article></div><div class="cf-analysis-connector" aria-hidden="true"><i></i><i></i><i></i><b></b></div><div class="cf-analysis-output"><div><span>통합 분석</span><strong>개인별 진로 프로파일</strong></div><div class="cf-analysis-total"><strong>49개</strong><span>하위 요인</span></div></div><p class="cf-analysis-note">세 가지 영역을 종합적으로 살펴봄으로써 자신에 대한 이해를 높이고, 나에게 맞는 진로 방향을 탐색할 수 있습니다. 49개는 결과지의 하위 요인 수이며 검사 문항 수와는 다릅니다.</p></div><div class="cf-official-features" aria-label="C-Finder 주요 특징"><article><h3>학교급별 맞춤 검사</h3><p>중학생·고등학생별 맞춤 문항 구성</p></article><article><h3>10분 이내</h3><p>단축형(Short-form) 진로검사</p></article><article><h3>개인별 진로 프로파일</h3><p>흥미·적성·가치관 통합 분석</p></article><article><h3>최종 진로 유형</h3><p>RIASEC 유형 및 추천 직업 안내</p></article></div></section>
  <section id="types" class="lab-types" aria-labelledby="lab-types-title">
-   <div class="lab-section-headline"><div><h2 id="lab-types-title" class="lab-section-heading">진로 유형 살펴보기</h2><p>Holland RIASEC 6가지 기본 유형</p></div><a href="#report">유형 결과 예시 →</a></div>
+   <div class="lab-section-headline"><div><h2 id="lab-types-title" class="lab-section-heading">진로 유형 살펴보기</h2><p>Holland RIASEC 6가지 기본 유형 · 유형별 핵심 성향과 선호 활동, 관련 직업</p></div><a href="#report">유형 결과 예시 →</a></div>
    <div class="lab-type-grid">${TYPES.map(typeCard).join('')}</div>
    ${typeDialog()}
+ <section class="cf-combination" aria-labelledby="cf-combination-title"><h3 id="cf-combination-title">기본 유형에서 최종 진로 유형으로</h3><p>C-Finder는 흥미·적성·가치관을 종합적으로 분석하여 RIASEC 6가지 유형별 점수를 산출합니다. 이 중 가장 높은 점수를 받은 두 가지 유형을 순서대로 조합하여 개인의 진로 특성을 나타내는 최종 진로 유형을 제공합니다.</p><div class="cf-combination-example"><p class="cf-combination-label">고등학생용 결과지 예시</p><div class="cf-combination-flow"><div class="cf-combination-input"><div><span>1순위</span><strong>E · 진취형</strong><small>138점</small></div><span class="cf-combination-plus" aria-hidden="true">+</span><div><span>2순위</span><strong>S · 사회형</strong><small>127점</small></div></div><span class="cf-combination-arrow" aria-hidden="true">→</span><div class="cf-combination-result"><span>최종 진로 유형</span><strong>ES · 설득하는 조력가</strong><p>다른 사람을 설득하고 이끌어 함께 목표를 달성하고 돕는 사람</p></div></div></div></section>
  </section>
  <section id="results-preview" class="lab-result-section" aria-labelledby="lab-result-title">
    <div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">결과 화면 예시</h2><p>고등학생용 샘플 보고서</p></div><a href="#report">상세 결과 보기 →</a></div>

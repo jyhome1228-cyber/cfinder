@@ -106,6 +106,15 @@ function openRiasecType(code, trigger) {
   dialog.querySelector('[data-riasec-art]').innerHTML = letterArt(type.code, 'modal', true);
   dialog.querySelector('[data-riasec-focus]').textContent = `RIASEC ${type.code}`;
   dialog.querySelector('#cf-riasec-title').textContent = type.name;
+  dialog.querySelector('#cf-riasec-description').textContent = type.trait;
+  dialog.querySelector('[data-riasec-activity]').textContent = type.activity;
+  const jobs = dialog.querySelector('[data-riasec-jobs]');
+  jobs.replaceChildren(...type.jobs.map(job => {
+    const item = document.createElement('li');
+    item.textContent = job;
+    return item;
+  }));
+  dialog.scrollTop = 0;
   dialog.querySelectorAll('[data-action="switch-riasec"]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.type === type.code));
   });

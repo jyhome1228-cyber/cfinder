@@ -50,7 +50,7 @@
 @media(prefers-reduced-motion:reduce){.cf-editorial .cf-type-trigger{transition:none!important;transform:none!important}}
 @media print{.cf-riasec-dialog{display:none!important}}
 
-/* Source-verified RIASEC reference: six names only, no invented traits/activities. */
+/* Source-verified RIASEC reference */
 .cf-editorial .cf-type-trigger .cf-type-card-description{font-size:.82rem;color:#5476b0}
 .cf-riasec-source-message{font-size:.88rem;color:#637792;line-height:1.75;border:1px solid #e3eaf5;border-radius:9px;padding:15px 18px;background:#f7faff;word-break:keep-all}
 .cf-riasec-type-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:17px}
@@ -61,3 +61,28 @@
 .cf-riasec-type-index button:focus-visible{outline:3px solid #1957ef;outline-offset:2px}
 @media(max-width:650px){.cf-riasec-type-index{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-riasec-source-message{font-size:.81rem;padding:13px}}
 @media(prefers-reduced-motion:reduce){.cf-riasec-type-index button{transition:none}}
+
+/* V06–07 official type descriptions and combination */
+.cf-riasec-modal-heading .cf-riasec-trait-label{font-size:13px;color:#202020;margin:0 0 5px}
+.cf-riasec-modal-heading>p,.cf-riasec-modal-body p{color:#202020;font-size:15px;line-height:1.75;word-break:keep-all;margin:0}
+.cf-riasec-modal-body{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.cf-riasec-modal-body h3{color:#171717;font-size:16px;margin:0 0 12px}
+.cf-riasec-modal-body .cf-riasec-job-list{display:flex;flex-wrap:wrap;gap:8px}
+.cf-riasec-modal-body .cf-riasec-job-list li{border:1px solid #dce5f6;border-radius:6px;padding:6px 9px;background:white;color:#202020;line-height:1.45;font-size:14px}
+.cf-riasec-modal-body .cf-riasec-job-list li::before{content:none}
+.cf-riasec-modal-foot{justify-content:flex-end}
+.cf-combination{margin:32px 0 0;padding:28px;border:1px solid #dce5f6;border-radius:12px;background:#fff;color:#171717;word-break:keep-all}
+.cf-combination h3{font-size:clamp(20px,2.4vw,26px);line-height:1.4;margin:0 0 12px;letter-spacing:-.035em;color:#171717}
+.cf-combination>p{font-size:16px;line-height:1.8;margin:0 0 24px;color:#252a34}
+.cf-combination-label{font-size:13px;font-weight:650;color:#1957ef;margin:0 0 12px}
+.cf-combination-flow{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:14px;align-items:center}
+.cf-combination-input{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:8px;align-items:center}
+.cf-combination-input>div{background:#f5f8ff;border:1px solid #dce5f6;border-radius:8px;min-width:0;padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+.cf-combination-input span,.cf-combination-result>span{font-size:13px;font-weight:600}
+.cf-combination-input strong{font-size:18px;color:#1957ef;line-height:1.4}
+.cf-combination-input small{font-size:14px;color:#252a34}
+.cf-combination-plus,.cf-combination-arrow{text-align:center;color:#1957ef;font-size:22px;font-weight:700}
+.cf-combination-result{display:flex;flex-direction:column;gap:8px;min-width:0;padding:20px;background:#1957ef;color:#fff;border-radius:8px}
+.cf-combination-result strong{font-size:20px;line-height:1.4;color:#fff}
+.cf-combination-result p{font-size:15px;color:#fff;line-height:1.65;margin:0}
+@media(max-width:760px){.cf-combination{padding:18px;margin-top:22px}.cf-combination-flow{grid-template-columns:1fr;gap:10px}.cf-combination-arrow{transform:rotate(90deg);line-height:24px}.cf-combination-input>div{padding:14px 10px}.cf-combination-input strong{font-size:16px}.cf-combination-result{padding:18px}.cf-combination>p{font-size:15px}.cf-riasec-modal-body{grid-template-columns:1fr}.cf-riasec-modal-heading>p,.cf-riasec-modal-body p{font-size:14px}}
