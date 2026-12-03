@@ -1,5 +1,7 @@
 // Temporary announcement; disable here when the revision is finished.
-const enabled = true;
+import {loadPublicSettings} from './config/site-settings.js';
+const settings=await loadPublicSettings();
+const enabled=settings.maintenanceEnabled;
 const key = 'cfinder:maintenance-notice:20261202';
 const dialog = document.getElementById('cf-maintenance-notice');
 let seen = false;
