@@ -2,7 +2,10 @@ import {adminConfig} from './config.js';
 import {MENU,METRICS,metricValue,validAdminSession,endpoint} from './model.js';
 import {listPath,validList,renderRecords,renderDetail,consultationPayload} from './inquiries.js';
 import {analyticsPath,validAnalytics,renderAnalytics} from './analytics.js';
+import {eventsPath,validEvents,renderEvents} from './events.js';
+import {validContent,contentPayload,renderContent} from './content.js';
 const root=document.getElementById('admin-root');
+let eventState={period:'week',data:null,loading:false,error:''},contentState={data:null,loading:false,error:''},extraRevision=0;
 let analyticsState={period:'week',data:null,loading:false,error:''},analyticsRevision=0;
 let recordState={filters:{},data:null,loading:false,error:''},recordRevision=0,recordTrigger=null;
 let session=null,csrf='',metrics=null,active='dashboard',busy=false;
@@ -16,6 +19,7 @@ async function request(path,options={}) {
  return response.json();
 }
 function login(message=''){
+ extraRevision++;eventState={period:'week',data:null,loading:false,error:''};contentState={data:null,loading:false,error:''};
  analyticsRevision++;analyticsState={period:'week',data:null,loading:false,error:''};
  recordRevision++;recordState={filters:{},data:null,loading:false,error:''};
  const configured=Boolean(adminConfig.apiBase);
@@ -26,7 +30,7 @@ function isRecordPage(){return ['inquiries','customers','consultations'].include
 function dashboard(){
  if(!validAdminSession(session)){login();return;}
  const title=MENU.find(([id])=>id===active)?.[1]||'대시보드';
- root.innerHTML='<div class="admin-frame"><aside><a href="../">'+logo+'</a><nav aria-label="관리자 메뉴">'+MENU.map(([id,label])=>'<button data-menu="'+id+'" '+(id===active?'aria-current="page"':'')+'>'+label+'</button>').join('')+'</nav></aside><div class="admin-main"><header><strong>C-Finder 관리자</strong><div><span>'+esc(session.user.email)+'</span><button data-action="logout">로그아웃</button></div></header><section class="admin-content"><h1>'+title+'</h1>'+(active==='dashboard'?'<div class="metrics">'+METRICS.map(([id,label,unit])=>'<article><p>'+label+'</p><strong>'+metricValue(metrics?.[id])+'</strong><span>'+unit+'</span></article>').join('')+'</div><section class="panel"><h2>방문자 추이</h2><p>통계 연동 전에는 수치를 표시하지 않습니다.</p></section><section class="panel"><h2>최근 도입 문의</h2><p>문의 데이터 연동 예정</p></section>':isRecordPage()?renderRecords(recordKind(),recordState):active==='analytics'?renderAnalytics(analyticsState):'<section class="panel"><h2>'+title+'</h2><p>해당 기능은 데이터 연동 후 사용할 수 있습니다.</p></section>')+'</section></div></div>';
+ root.innerHTML='<div class="admin-frame"><aside><a href="../">'+logo+'</a><nav aria-label="관리자 메뉴">'+MENU.map(([id,label])=>'<button data-menu="'+id+'" '+(id===active?'aria-current="page"':'')+'>'+label+'</button>').join('')+'</nav></aside><div class="admin-main"><header><strong>C-Finder 관리자</strong><div><span>'+esc(session.user.email)+'</span><button data-action="logout">로그아웃</button></div></header><section class="admin-content"><h1>'+title+'</h1>'+(active==='dashboard'?'<div class="metrics">'+METRICS.map(([id,label,unit])=>'<article><p>'+label+'</p><strong>'+metricValue(metrics?.[id])+'</strong><span>'+unit+'</span></article>').join('')+'</div><section class="panel"><h2>방문자 추이</h2><p>통계 연동 전에는 수치를 표시하지 않습니다.</p></section><section class="panel"><h2>최근 도입 문의</h2><p>문의 데이터 연동 예정</p></section>':isRecordPage()?renderRecords(recordKind(),recordState):active==='analytics'?renderAnalytics(analyticsState):active==='events'?renderEvents(eventState):active==='content'?renderContent(contentState):'<section class="panel"><h2>'+title+'</h2><p>해당 기능은 데이터 연동 후 사용할 수 있습니다.</p></section>')+'</section></div></div>';
 }
 async function loadRecords(filters={}){
  if(!validAdminSession(session)||!isRecordPage())return;
@@ -66,8 +70,33 @@ async function saveConsultation(form){
  const closeRefresh=()=>{if(validAdminSession(session)&&isRecordPage())loadRecords(recordState.filters);};dialog.addEventListener('close',closeRefresh,{once:true});
  }catch(error){if(status.isConnected)status.textContent=error.message;}finally{if(button.isConnected)button.disabled=false;}
 }
+async function loadExtra(kind,period='week'){
+ if(!validAdminSession(session)||active!==kind||!['events','content'].includes(kind))return;
+ const revision=++extraRevision;
+ const set=state=>{if(kind==='events')eventState={period,...state};else contentState=state;};
+ set({data:null,loading:true,error:''});dashboard();
+ try{const data=await request(kind==='events'?eventsPath(period):'admin/content');if(!(kind==='events'?validEvents(data):validContent(data)))throw Error('데이터 형식을 확인해 주세요.');if(revision!==extraRevision||active!==kind||!validAdminSession(session))return;set({data,loading:false,error:''});}
+ catch(error){if(revision!==extraRevision||active!==kind||!validAdminSession(session))return;set({data:null,loading:false,error:error.message});}
+ dashboard();
+}
+async function saveContent(form){
+ if(!validAdminSession(session)||active!=='content')return;
+ const button=form.querySelector('button[type="submit"]'),status=form.querySelector('[data-content-status]'),revision=extraRevision;
+ if(button.disabled)return;if(!csrf){status.textContent='보안 인증을 다시 확인해 주세요.';return;}
+ button.disabled=true;status.textContent='저장 중입니다.';
+ try{
+ const payload=contentPayload(form.dataset.key,String(new FormData(form).get('draft')),form.dataset.version);
+ const row=await request('admin/content/'+encodeURIComponent(form.dataset.key)+'/draft',{method:'PUT',body:JSON.stringify(payload)});
+ if(!validAdminSession(session)||active!=='content'||revision!==extraRevision||!form.isConnected)return;
+ if(!validContent({items:[row]})||row.key!==form.dataset.key||row.draft!==payload.draft)throw Error('저장 결과를 확인하지 못했습니다.');
+ form.dataset.version=row.version;form.querySelector('textarea').value=row.draft;
+ if(contentState.data)contentState.data.items=contentState.data.items.map(r=>r.key===row.key?row:r);
+ status.textContent='초안을 저장했습니다. 공개된 홈페이지에는 반영되지 않습니다.';
+ }catch(error){if(status.isConnected)status.textContent=error.message;}finally{if(button.isConnected)button.disabled=false;}
+}
 async function loadMetrics(){try{metrics=await request('admin/metrics');}catch{metrics=null;}if(validAdminSession(session))dashboard();}
 root.addEventListener('submit',async event=>{
+ if(event.target.matches('[data-content-form]')){event.preventDefault();await saveContent(event.target);return;}
  if(event.target.matches('[data-consultation-form]')){event.preventDefault();await saveConsultation(event.target);return;}
  if(event.target.matches('[data-record-filter]')){event.preventDefault();const data=new FormData(event.target);await loadRecords({q:String(data.get('q')||''),role:String(data.get('role')||''),status:String(data.get('status')||'')});return;}
  if(event.target.id!=='login-form')return;event.preventDefault();if(busy||!adminConfig.apiBase)return;
@@ -76,7 +105,9 @@ root.addEventListener('submit',async event=>{
  catch(error){session=null;login(error.message);}finally{busy=false;}
 });
 root.addEventListener('click',async event=>{
- const menu=event.target.closest('[data-menu]');if(menu&&validAdminSession(session)){recordRevision++;analyticsRevision++;active=menu.dataset.menu;if(isRecordPage()){await loadRecords(active==='consultations'?{status:'consulting'}:{});}else if(active==='analytics'){await loadAnalytics();}else{dashboard();}return;}
+ const menu=event.target.closest('[data-menu]');if(menu&&validAdminSession(session)){recordRevision++;analyticsRevision++;extraRevision++;active=menu.dataset.menu;if(isRecordPage()){await loadRecords(active==='consultations'?{status:'consulting'}:{});}else if(active==='analytics'){await loadAnalytics();}else if(['events','content'].includes(active)){await loadExtra(active);}else{dashboard();}return;}
+ const eventPeriod=event.target.closest('[data-events-period]');if(eventPeriod){await loadExtra('events',eventPeriod.dataset.eventsPeriod);return;}
+ if(event.target.closest('[data-content-refresh]')){await loadExtra('content');return;}
  const period=event.target.closest('[data-analytics-period]');if(period){await loadAnalytics(period.dataset.analyticsPeriod);return;}
  const record=event.target.closest('[data-record-id]');if(record){await openRecord(record.dataset.recordId,record);return;}
  const control=event.target.closest('[data-record-action]');if(control){const action=control.dataset.recordAction;if(action==='close'){control.closest('dialog')?.close();return;}if(action==='reset')await loadRecords();else if(action==='first')await loadRecords({...recordState.filters,cursor:''});else if(action==='next'&&recordState.data?.nextCursor)await loadRecords({...recordState.filters,cursor:recordState.data.nextCursor});else if(action==='refresh')await loadRecords(recordState.filters);return;}
