@@ -133,15 +133,13 @@ export function renderHome() {
  <section id="faq" class="lab-faq" aria-labelledby="lab-faq-title">
    <div class="lab-faq-intro"><h2 id="lab-faq-title" class="lab-section-heading">자주 묻는 질문</h2><a href="./about/#contact">도입 문의</a></div>
    <div class="lab-faq-list">
-     <details><summary>누가 검사할 수 있나요?</summary><div class="lab-faq-answer"><p>C-Finder는 중학생과 고등학생의 진로 탐색을 위해 개발된 검사입니다. 학교급에 맞게 문항을 별도로 구성했습니다.</p></div></details>
-     <details><summary>검사에는 얼마나 시간이 걸리나요?</summary><div class="lab-faq-answer"><p>C-Finder는 흥미·적성·가치관을 통합하여 10분 이내의 간편한 진로 탐색을 목표로 개발된 단축형(Short-form) 진로검사입니다. 중학생용과 고등학생용이 별도로 구성됩니다.</p></div></details>
-     <details><summary>어떤 내용을 검사하나요?</summary><div class="lab-faq-answer"><p>흥미는 개인이 선호하거나 관심을 가지는 활동 및 직업 영역, 적성은 자신이 잘한다고 생각하거나 능력을 발휘할 수 있는 영역, 가치관은 개인의 직업 선택과 행동을 결정하는 신념과 기준입니다.</p><p>제공된 고등학생용 샘플 보고서에는 흥미 27개, 적성 13개, 가치관 9개 하위 요인의 점수와 해석이 포함돼 있습니다.</p></div></details>
-     <details><summary>검사를 마치면 어떤 결과를 볼 수 있나요?</summary><div class="lab-faq-answer"><p>정식 결과지 예시에는 학생의 통합 진로 프로파일, 흥미·적성·가치관 분석, Holland RIASEC 기반 최종 진로 유형, 유형의 특징 및 추천 직업이 담겨 있습니다.</p><p><a href="#report">샘플 결과지</a>에서 보고서 구성을 확인할 수 있습니다.</p></div></details>
-     
-     <details><summary>학교에서 한 학급이 함께 이용할 수 있나요?</summary><div class="lab-faq-answer"><p>학교 도입을 검토할 때 대상 학년과 학급 수, 예상 학생 수, PC·태블릿·모바일 이용 환경, 희망 일정을 함께 확인합니다.</p><p>학급별 검사 링크 발급, 담당교사 관리 화면, 결과 열람 방식 등 실제 운영 기능은 도입 조건에 따라 협의가 필요합니다.</p></div></details>
-     <details><summary>학생 결과는 누가 확인할 수 있나요?</summary><div class="lab-faq-answer"><p>학생·교사·학부모가 각각 어떤 결과를 열람하고 공유할 수 있는지는 학교의 운영 방식과 개인정보 처리 기준에 따라 정해야 합니다.</p></div></details>
-     <details><summary>학교 도입 비용과 신청 방법은 어떻게 되나요?</summary><div class="lab-faq-answer"><p>학교급, 참여 인원, 이용 목적, 희망 일정 등을 알려주시면 도입 방식과 비용을 확인할 수 있습니다. 검사 및 결과지 제공 비용은 학생 1인당 3,000원입니다.</p><p>학교급과 참여 인원, 희망 일정은 <a href="./about/#contact">도입 문의</a>를 통해 협의하실 수 있습니다.</p></div></details>
-   </div>
+<details><summary>누가 검사할 수 있나요?</summary><div class="lab-faq-answer"><p>중학생과 고등학생이 대상입니다. 학교급에 맞는 문항으로 구성되어 있습니다.</p></div></details>
+<details><summary>검사 시간은 얼마나 걸리나요?</summary><div class="lab-faq-answer"><p>10분 이내의 단축형 진로검사입니다.</p></div></details>
+<details><summary>어떤 내용을 검사하나요?</summary><div class="lab-faq-answer"><p>흥미·적성·가치관을 통합 분석합니다. <a href="#overview">검사 소개</a>에서 자세한 내용을 확인할 수 있습니다.</p></div></details>
+<details><summary>어떤 결과지를 받나요?</summary><div class="lab-faq-answer"><p>개인별 진로 프로파일, 영역별 세부 분석, 최종 진로 유형 및 추천 직업을 제공합니다. <a href="#results-preview">결과지 보기</a></p></div></details>
+<details><summary>검사 비용은 얼마인가요?</summary><div class="lab-faq-answer"><p>학생 1인당 3,000원이며 검사 및 결과지가 포함됩니다.</p></div></details>
+<details><summary>학교나 개인은 어떻게 신청하나요?</summary><div class="lab-faq-answer"><p>학교·기관 도입 및 개인 이용 방법은 <a href="./about/#contact">도입 문의</a>를 통해 확인할 수 있습니다.</p></div></details>
+</div>
  </section>
  </div>`;
 }

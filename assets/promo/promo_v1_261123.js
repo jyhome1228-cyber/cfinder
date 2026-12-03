@@ -35,35 +35,64 @@ const subject = '[C-Finder] 검사 도입 문의';
 const recipient = 'sajagaonda@gmail.com';
 let draftText = '';
 
-function updateConsent() { prepareButton.disabled = !consent.checked; }
-consent.addEventListener('change', updateConsent);
-window.addEventListener('pageshow', updateConsent);
-updateConsent();
-
-// Trim required text before native validation. Spaces alone are not a name or contact number.
-['name', 'phone', 'email'].forEach(name => {
-  const field = inquiryForm.elements.namedItem(name);
-  field.addEventListener('input', () => field.setCustomValidity(''));
-  field.addEventListener('change', () => { field.value = field.value.trim(); });
-});
-
+// Validate locally, with visible Korean messages. No form data is sent or persisted.
+const errorSummary = document.querySelector('#inquiry-errors');
+inquiryForm.noValidate = true;
+prepareButton.disabled = false;
+const fields = ['role','name','email','phone','count','consent'];
+const fieldMessages = {
+ role: '문의 구분을 선택해 주세요.',
+ name: '이름을 입력해 주세요.',
+ email: '올바른 이메일 주소를 입력해 주세요.',
+ phone: '연락처는 숫자 7자리 이상으로 입력해 주세요.',
+ count: '예상 인원은 1~100,000명 사이의 정수로 입력해 주세요.',
+ consent: '문의 정보 제공에 동의해 주세요.'
+};
+function fieldError(name) {
+ const field = inquiryForm.elements.namedItem(name);
+ if(name==='consent') return field.checked?'':fieldMessages[name];
+ const value=field.value.trim();
+ if(name==='role'||name==='name') return value?'':fieldMessages[name];
+ if(name==='email') return value&&field.validity.valid?'':fieldMessages[name];
+ if(name==='phone') return !value||(/^[+\d\s()-]+$/.test(value)&&value.replace(/\D/g,'').length>=7&&value.length<=30)?'':fieldMessages[name];
+ if(name==='count') return !field.validity.badInput&&(!value||(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=100000))?'':fieldMessages[name];
+ return '';
+}
+function markField(name,message){
+ const field=inquiryForm.elements.namedItem(name);
+ const id='inquiry-error-'+name;
+ let note=document.getElementById(id);
+ if(!note){note=document.createElement('p');note.id=id;note.className='cf-field-error';(field.closest('.field')||field.closest('.consent-area')).append(note);}
+ note.textContent=message;note.hidden=!message;
+ field.setAttribute('aria-invalid',String(Boolean(message)));
+ const ids=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!==id);
+ if(message)ids.push(id);
+ if(ids.length)field.setAttribute('aria-describedby',ids.join(' '));else field.removeAttribute('aria-describedby');
+}
+function updateErrorSummary(){
+ const remaining=fields.filter(name=>inquiryForm.elements.namedItem(name).getAttribute('aria-invalid')==='true');
+ errorSummary.hidden=!remaining.length;
+ errorSummary.textContent=remaining.length?'입력 내용을 확인해 주세요. ('+remaining.length+'개 항목)':'';
+}
+for(const name of fields){
+ const field=inquiryForm.elements.namedItem(name);
+ const update=()=>{if(field.getAttribute('aria-invalid')==='true'){markField(name,fieldError(name));updateErrorSummary();}};
+ field.addEventListener('input',update);field.addEventListener('change',update);
+}
 inquiryForm.addEventListener('submit', event => {
-  event.preventDefault();
-  for (const name of ['name', 'phone', 'email']) {
-    const field = inquiryForm.elements.namedItem(name);
-    field.value = field.value.trim();
-  }
-  const phoneField = inquiryForm.elements.namedItem('phone');
-  const validPhone = /^[+\d\s()-]+$/.test(phoneField.value) && phoneField.value.replace(/\D/g, '').length >= 7;
-  phoneField.setCustomValidity(validPhone ? '' : '연락 가능한 전화번호를 숫자 7자리 이상으로 입력해 주세요.');
-  if (!inquiryForm.reportValidity() || !consent.checked) return;
+ event.preventDefault();
+ for(const name of ['name','phone','email']){const field=inquiryForm.elements.namedItem(name);field.value=field.value.trim();}
+ const invalid=[];
+ for(const name of fields){const message=fieldError(name);markField(name,message);if(message)invalid.push(name);}
+ updateErrorSummary();
+ if(invalid.length){inquiryForm.elements.namedItem(invalid[0]).focus();return;}
   const data = new FormData(inquiryForm);
   const value = name => String(data.get(name) || '').trim();
   draftText = [
     'C-Finder 검사 도입에 관해 문의드립니다.', '',
     `구분: ${value('role')}`, `이름: ${value('name')}`,
     `소속 학교·기관: ${value('school') || '미입력'}`,
-    `연락처: ${value('phone')}`, `이메일: ${value('email')}`,
+    `연락처: ${value('phone') || '미입력'}`, `이메일: ${value('email')}`,
     `대상 학교급: ${value('grade') || '미정'}`,
     `예상 인원: ${value('count') ? `${value('count')}명` : '미정'}`,
     '', '문의 내용', value('message') || '신청 및 이용 방법을 안내해 주세요.'
@@ -86,14 +115,14 @@ document.querySelector('#edit-inquiry').addEventListener('click', () => {
 document.querySelector('#copy-draft').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(`받는 사람: ${recipient}\n제목: ${subject}\n\n${draftText}`);
-    copyStatus.textContent = '문의 내용을 복사했습니다. 사용하시는 메일에 붙여넣어 주세요.';
+    copyStatus.textContent = '복사했습니다. 메일에 붙여넣어 전송해 주세요.';
   } catch {
     const selection = window.getSelection();
     const range = document.createRange();
     range.selectNodeContents(draftBody);
     selection.removeAllRanges();
     selection.addRange(range);
-    copyStatus.textContent = '자동 복사를 사용할 수 없어 내용을 선택했습니다. 복사한 뒤 메일에 붙여넣어 주세요.';
+    copyStatus.textContent = '자동 복사가 지원되지 않습니다. 선택된 내용을 복사해 주세요.';
   }
 });
 document.querySelector('#draft-mailto').addEventListener('click', () => track('inquiry_mail_app_opened'));
