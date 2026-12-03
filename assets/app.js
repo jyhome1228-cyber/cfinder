@@ -66,10 +66,9 @@ function openRiasecType(code, trigger) {
   const type = TYPES.find(item => item.code === code);
   const dialog = app.querySelector('#cf-riasec-dialog');
   if (!type || !dialog || typeof dialog.showModal !== 'function') return;
-  if (!dialog.open) {
-    lastRiasecTrigger = trigger;
-    dialog.showModal();
-  }
+  const opening = !dialog.open;
+  if (opening) lastRiasecTrigger = trigger;
+  dialog.dataset.currentType = code;
   dialog.querySelector('[data-riasec-art]').innerHTML = letterArt(type.code, 'modal', true);
   dialog.querySelector('[data-riasec-focus]').textContent = `RIASEC ${type.code}`;
   dialog.querySelector('#cf-riasec-title').textContent = type.name;
@@ -85,7 +84,8 @@ function openRiasecType(code, trigger) {
   dialog.querySelectorAll('[data-action="switch-riasec"]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.type === type.code));
   });
-  dialog.querySelector('[data-action="close-riasec"]')?.focus();
+  if (opening) { dialog.showModal(); dialog.querySelector('#cf-riasec-title')?.focus({preventScroll:true}); }
+  else dialog.querySelector('[data-action="switch-riasec"][aria-pressed="true"]')?.focus({preventScroll:true});
 }
 
 app.addEventListener('click', event => {
@@ -111,6 +111,13 @@ app.addEventListener('click', event => {
   const typeSwitch = event.target.closest('button[data-action="switch-riasec"]');
   if (typeSwitch && app.querySelector('#cf-riasec-dialog')?.open) {
     openRiasecType(typeSwitch.dataset.type, lastRiasecTrigger);
+    return;
+  }
+  const step = event.target.closest('[data-action="step-riasec"]');
+  if (step) {
+    const dialog=app.querySelector('#cf-riasec-dialog');
+    const index=TYPES.findIndex(t=>t.code===dialog?.dataset.currentType);
+    if (dialog?.open && index>=0) openRiasecType(TYPES[(index+Number(step.dataset.step)+TYPES.length)%TYPES.length].code,lastRiasecTrigger);
     return;
   }
   const typeDismiss = event.target.closest('button[data-action="close-riasec"]');

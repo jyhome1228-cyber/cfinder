@@ -90,10 +90,10 @@ function typeDialog() {
   return `<dialog id="cf-riasec-dialog" class="cf-riasec-dialog" aria-labelledby="cf-riasec-title" aria-describedby="cf-riasec-description">
     <div class="cf-riasec-modal">
       <div class="cf-riasec-modal-bar"><span>RIASEC 기본 유형</span><button type="button" data-action="close-riasec" class="cf-riasec-close" aria-label="유형 소개 닫기">×</button></div>
-      <div class="cf-riasec-modal-top"><div class="cf-riasec-modal-art" data-riasec-art aria-hidden="true"></div><div class="cf-riasec-modal-heading"><span data-riasec-focus></span><h2 id="cf-riasec-title"></h2><span class="cf-riasec-trait-label">핵심 성향</span><p id="cf-riasec-description"></p></div></div>
+      <div class="cf-riasec-type-index" aria-label="RIASEC 여섯 유형">${TYPES.map(type=>`<button type="button" data-action="switch-riasec" data-type="${type.code}" aria-label="${e(type.name)} 유형 보기"><span>${type.code}</span> ${e(type.name)}</button>`).join('')}</div><div class="cf-riasec-modal-top"><div class="cf-riasec-modal-art" data-riasec-art aria-hidden="true"></div><div class="cf-riasec-modal-heading"><span data-riasec-focus></span><h2 id="cf-riasec-title" tabindex="-1"></h2><span class="cf-riasec-trait-label">핵심 성향</span><p id="cf-riasec-description"></p></div></div>
       
-      <div class="cf-riasec-modal-body"><section><h3>선호 활동</h3><p data-riasec-activity></p></section><section class="cf-riasec-explore"><h3>관련 직업</h3><ul class="cf-riasec-job-list" data-riasec-jobs></ul></section></div><div class="cf-riasec-type-index" aria-label="RIASEC 여섯 유형">${TYPES.map(type=>`<button type="button" data-action="switch-riasec" data-type="${type.code}" aria-label="${e(type.name)} 유형 보기"><span>${type.code}</span> ${e(type.name)}</button>`).join('')}</div>
-      <div class="cf-riasec-modal-foot"><button type="button" data-action="close-riasec" class="cf-riasec-dismiss">닫기</button></div>
+      <div class="cf-riasec-modal-body"><section><h3>선호 활동</h3><p data-riasec-activity></p></section><section class="cf-riasec-explore"><h3>관련 직업</h3><ul class="cf-riasec-job-list" data-riasec-jobs></ul></section></div>
+      <div class="cf-riasec-modal-foot"><button type="button" class="cf-type-prev" data-action="step-riasec" data-step="-1">이전 유형</button><button type="button" class="cf-type-next" data-action="step-riasec" data-step="1">다음 유형</button><button type="button" data-action="close-riasec" class="cf-riasec-dismiss">닫기</button></div>
     </div>
   </dialog>`;
 }
