@@ -8,7 +8,7 @@
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
-    "test": "node --test tests/landing-v13.test.mjs",
+    "test": "node --test tests/landing-v13.test.mjs tests/admin.test.mjs",
     "test:legacy": "node --test"
   },
   "engines": {
