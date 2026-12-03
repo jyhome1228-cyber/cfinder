@@ -148,3 +148,23 @@
 /* UX07–08: visible validation and concise inquiry guidance */
 #inquiry-form .cf-form-hint{font-size:14px;line-height:1.6;color:#242424;margin:0 0 18px}#inquiry-form .cf-form-errors{padding:10px 12px;border-left:3px solid #b42318;background:#fff6f5;color:#9b2017;font-size:14px;margin:0 0 14px}#inquiry-form .cf-field-error{font-size:13px;line-height:1.5;color:#9b2017;margin:5px 0 0}#inquiry-form [aria-invalid="true"]:not([type="checkbox"]){border-color:#b42318;outline-offset:2px}#inquiry-form [hidden],#inquiry-draft[hidden],#inquiry-form[hidden]{display:none!important}#inquiry-form .field label{line-height:1.5}#inquiry-form .form-submit{min-height:48px}#inquiry-form .consent{align-items:flex-start}#inquiry-form .consent input{flex:0 0 auto}#inquiry-draft .draft-instruction{line-height:1.65}#inquiry-draft .draft-actions{flex-wrap:wrap}.lab-faq-answer a,.faq-list a{color:#1957ef;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){#inquiry-form input:not([type="checkbox"]),#inquiry-form select,#inquiry-form textarea{font-size:16px}#inquiry-draft .draft-actions>.button{flex:1 1 140px}}
+
+/* UX09–12: shared responsive frame and mobile menu */
+:root{--cf-frame-gutter:48px;--cf-frame-width:1440px}
+body .site-header .header-inner,body .shell,body .cf-company-footer-inner,body .container{width:100%;max-width:var(--cf-frame-width);padding-inline:var(--cf-frame-gutter);margin-inline:auto;box-sizing:border-box}
+body .site-header .header-inner{min-height:76px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px}
+body .site-header .brand-wordmark{width:152px;height:auto;max-width:100%}
+body .site-header .main-nav,body .site-header .promo-nav{gap:clamp(16px,2vw,30px)}
+body .site-header nav a[aria-current="location"]{color:#1957ef;font-weight:700}
+body .site-header .cf-menu-toggle,body .site-header .menu-toggle{display:none}
+body .site-header .cf-menu-lines{display:flex;flex-direction:column;gap:5px;align-items:center}
+body .site-header .cf-menu-lines i{width:19px;height:2px;background:#191919;display:block;transition:transform .15s}
+body .site-header .cf-menu-toggle[aria-expanded="true"] i:first-child{transform:translateY(3.5px) rotate(45deg)}
+body .site-header .cf-menu-toggle[aria-expanded="true"] i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+body :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #1957ef;outline-offset:3px}
+body .shell section[id],body main section[id]{scroll-margin-top:96px}
+body .cf-adoption-links{padding-block:20px 36px}
+@media(max-width:1100px){:root{--cf-frame-gutter:32px}}
+@media(max-width:950px){:root{--cf-frame-gutter:24px}body .site-header .header-inner{min-height:68px;padding-block:0;gap:12px}body .site-header .brand-wordmark{width:132px}body .site-header .cf-menu-toggle,body .site-header .menu-toggle{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;margin-left:auto;border:1px solid #dce3ef;border-radius:6px;background:white;cursor:pointer}body .site-header .main-nav,body .site-header .promo-nav{display:none;position:absolute;top:100%;left:0;right:0;width:100%;margin:0;padding:12px var(--cf-frame-gutter) 18px;background:white;border-bottom:1px solid #dce3ef;box-shadow:0 10px 20px #1324400d;flex-direction:column;align-items:stretch;gap:0;max-height:calc(100dvh - 70px);overflow:auto;box-sizing:border-box}body .site-header nav.is-open{display:flex}body .site-header nav a{min-height:46px;justify-content:flex-start;padding:10px 0;font-size:15px;white-space:normal}body .site-header nav :is(.cf-nav-cta,.service-link){justify-content:center;margin-top:8px;min-height:46px}body .shell section[id],body main section[id]{scroll-margin-top:84px}}
+@media(max-width:480px){:root{--cf-frame-gutter:16px}body .cf-company-footer-inner{padding-inline:var(--cf-frame-gutter)}body .cf-adoption-hero{padding-block:30px 20px}}
+@media(prefers-reduced-motion:reduce){body .site-header .cf-menu-lines i{transition:none}}

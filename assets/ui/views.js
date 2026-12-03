@@ -18,7 +18,7 @@ function header(route, tenant) {
         : '<img class="brand-wordmark" src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38">'}
       
     </a>
-    <button class="cf-menu-toggle" type="button" aria-expanded="false" aria-controls="cf-main-nav" data-action="toggle-menu" aria-label="메뉴 열기">메뉴 <span aria-hidden="true">☰</span></button><nav id="cf-main-nav" class="main-nav" aria-label="주 메뉴"><a href="#overview">검사 소개</a><a href="#types">진로 유형</a><a href="#report" ${route.page === 'report' ? 'aria-current="page"' : ''}>결과지 예시</a><a href="#programs">연계 프로그램</a><a href="#research">개발 배경</a><a class="cf-nav-cta" href="./about/#contact">도입 문의</a></nav>
+    <button class="cf-menu-toggle" type="button" aria-expanded="false" aria-controls="cf-main-nav" data-action="toggle-menu" aria-label="메뉴 열기"><span class="cf-menu-lines" aria-hidden="true"><i></i><i></i></span></button><nav id="cf-main-nav" class="main-nav" aria-label="주 메뉴"><a href="#overview">검사 소개</a><a href="#types">진로 유형</a><a href="#report" ${route.page === 'report' ? 'aria-current="page"' : ''}>결과지 예시</a><a href="#programs">연계 프로그램</a><a href="#research">개발 배경</a><a class="cf-nav-cta" href="./about/#contact">도입 문의</a></nav>
   </div></header>`;
 }
 

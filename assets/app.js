@@ -45,6 +45,8 @@ if (introLoader) {
 const tenant = resolveTenant('');
 applyTenantTheme(tenant);
 document.querySelector('meta[name="theme-color"]').content = tenant.primaryColor;
+let renderedPage;
+function setMenu(open){const button=app.querySelector('[data-action="toggle-menu"]');if(!button)return;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');app.querySelector('#cf-main-nav')?.classList.toggle('is-open',open);}
 function render() {
   let route = parseRoute(location.hash);
   if (!['home','report'].includes(route.page)) {
@@ -52,13 +54,18 @@ function render() {
     route = {page:'home'};
   }
   document.title = 'C-Finder | ' + pageTitle(route.page);
+  if(renderedPage!==route.page){
   app.innerHTML = renderView(route, {tenant});
+  renderedPage=route.page;
   app.querySelector('#cf-riasec-dialog')?.addEventListener('close', () => {
     if (lastRiasecTrigger?.isConnected) lastRiasecTrigger.focus({preventScroll:true});
     lastRiasecTrigger = null;
   });
+  }
+  setMenu(false);
+  for(const link of app.querySelectorAll('#cf-main-nav a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current',route.page==='report'?'page':'location');else link.removeAttribute('aria-current');}
   const anchor = ['overview','types','guide','results-preview','programs','research','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
-  if (anchor) { requestAnimationFrame(() => anchor.scrollIntoView({block:'start',behavior:'instant'})); }
+  if (anchor) { requestAnimationFrame(() => {anchor.scrollIntoView({block:'start',behavior:'instant'});const heading=anchor.querySelector('h2,h3');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}); }
   else { window.scrollTo({top:0,behavior:'instant'}); app.querySelector('#page-heading')?.focus({preventScroll:true}); }
 }
 let lastRiasecTrigger = null;
@@ -92,16 +99,11 @@ app.addEventListener('click', event => {
   const toggle = event.target.closest('[data-action="toggle-menu"]');
   if (toggle) {
     const open = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-    app.querySelector('#cf-main-nav')?.classList.toggle('is-open', open);
+    setMenu(open);
     return;
   }
   if (event.target.closest('#cf-main-nav a')) {
-    const menu = app.querySelector('[data-action="toggle-menu"]');
-    menu?.setAttribute('aria-expanded','false');
-    menu?.setAttribute('aria-label','메뉴 열기');
-    app.querySelector('#cf-main-nav')?.classList.remove('is-open');
+    setMenu(false);
   }
   const typeTrigger = event.target.closest('button[data-action="open-riasec"]');
   if (typeTrigger && parseRoute(location.hash).page === 'home') {
@@ -169,5 +171,7 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   main?.scrollIntoView({ block: 'start' });
 });
 
+document.addEventListener('click',event=>{if(!event.target.closest('.site-header'))setMenu(false);});
+window.matchMedia('(min-width: 951px)').addEventListener('change',()=>setMenu(false));
 window.addEventListener('hashchange', render);
 render();

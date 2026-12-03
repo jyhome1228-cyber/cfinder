@@ -14,7 +14,11 @@ document.addEventListener('keydown', event => {
     menuButton.focus();
   }
 });
-window.matchMedia('(min-width: 951px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
+window.matchMedia('(min-width: 951px)').addEventListener('change',()=>setMenu(false));
+document.addEventListener('click',event=>{if(!event.target.closest('.site-header'))setMenu(false);});
+function markCurrent(){for(const link of navigation.querySelectorAll('a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}}
+window.addEventListener('hashchange',()=>{setMenu(false);markCurrent();});
+markCurrent();
 
 // Integration hook only. No analytics provider is loaded without an approved configuration.
 // Event detail intentionally excludes form values, the URL, and query parameters.
