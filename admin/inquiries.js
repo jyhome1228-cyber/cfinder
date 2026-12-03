@@ -28,5 +28,11 @@ export function renderDetail(kind,row){
  const fields=[['구분',row.role],['이름',row.name],['학교·기관',row.school],['이메일',row.email],['연락처',row.phone]];
  if(kind==='inquiries')fields.push(['접수일',formatDate(row.createdAt)],['대상 학교급',row.grade],['예상 인원',row.count],['상태',STATUSES[row.status]||'—'],['문의 내용',row.message]);
  else fields.push(['문의 수',row.inquiryCount],['최근 문의',formatDate(row.lastInquiryAt)]);
- return '<div class="record-detail"><div class="record-detail-head"><h2>'+ (kind==='inquiries'?'문의 상세':'고객 상세')+'</h2><button data-record-action="close">닫기</button></div><dl>'+fields.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v??'—')+'</dd></div>').join('')+'</dl></div>';
+ return '<div class="record-detail"><div class="record-detail-head"><h2>'+ (kind==='inquiries'?'문의 상세':'고객 상세')+'</h2><button data-record-action="close">닫기</button></div><dl>'+fields.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v??'—')+'</dd></div>') .join('')+'</dl>'+(kind==='inquiries'?renderConsultation(row):'')+'</div>';
+}
+
+export function consultationPayload(status,note,version){if(!Object.hasOwn(STATUSES,status))throw Error('상담 상태를 선택해 주세요.');const memo=String(note??'').trim();if(memo.length>1000)throw Error('상담 메모는 1,000자 이내로 입력해 주세요.');if(typeof version!=='string'||!version)throw Error('최신 문의 정보를 다시 조회해 주세요.');return {status,note:memo,expectedUpdatedAt:version};}
+export function renderConsultation(row){
+ const history=Array.isArray(row.history)?row.history:null;
+ return '<section class="consultation-panel"><h3>상담 관리</h3><form data-consultation-form data-id="'+esc(row.id)+'" data-version="'+esc(row.updatedAt)+'"><label>상담 상태<select name="status">'+Object.entries(STATUSES).map(([k,v])=>'<option value="'+k+'" '+(row.status===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>상담 메모<textarea name="note" maxlength="1000" rows="3" placeholder="상담 내용을 기록해 주세요."></textarea></label><button type="submit" '+(!row.updatedAt?'disabled':'')+'>상담 내용 저장</button><p role="status" data-consultation-status></p></form><h3>상담 이력</h3>'+(history===null?'<p>상담 이력이 연결되지 않았습니다.</p>':history.length?'<ol class="consultation-history">'+history.map(h=>'<li><strong>'+esc(STATUSES[h.status]||'—')+'</strong><small>'+esc(formatDate(h.createdAt))+'</small><p>'+esc(h.note||'')+'</p></li>').join('')+'</ol>':'<p>등록된 상담 이력이 없습니다.</p>')+'</section>';
 }
