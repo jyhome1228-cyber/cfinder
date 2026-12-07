@@ -22,9 +22,13 @@
 
 ![C-Finder 메인 페이지](docs/previews/diagnosis-entry-desktop.jpg)
 
+## 관리자 서버
+
+조직 계정 로그인·사이트 설정·문의 CSV는 별도 Node.js 서비스에서 실행합니다. 설치, PostgreSQL 권한, 인증 서비스 연결 방법은 [관리자 서버 실행 안내](docs/admin-backend.md)에서 확인할 수 있습니다.
+
 ## 실행
 
-Node.js 22 이상에서 실행합니다. 설치할 패키지나 빌드 과정은 없습니다.
+Node.js 22 이상에서 실행합니다. 정적 홍보페이지는 별도 패키지 설치 없이 실행할 수 있습니다.
 
 ```bash
 npm start
@@ -35,6 +39,7 @@ npm start
 호스트와 포트를 지정하려면 `npm run dev -- --host 127.0.0.1 --port 4173`을 사용합니다.
 
 ```bash
+npm ci
 npm run check
 npm test
 ```

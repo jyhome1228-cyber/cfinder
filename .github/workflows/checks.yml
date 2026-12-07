@@ -14,9 +14,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install pinned dependencies
+        run: npm ci
       - name: Validate source and assets
         run: npm run check
-      - name: Run current landing tests
+      - name: Run landing and private admin tests
         run: npm test
 
   browser:
@@ -39,6 +41,8 @@ jobs:
           sleep 3
       - name: Run landing browser QA
         run: node scripts/qa-landing-v13.mjs
+      - name: Run private admin browser flow
+        run: node scripts/qa-private-admin.mjs
       - name: Store QA screenshots and PDF
         if: always()
         uses: actions/upload-artifact@v4

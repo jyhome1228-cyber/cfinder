@@ -14,3 +14,32 @@ test('content drafts protect official fields and escape untrusted data',()=>{ass
 import {validSettings,settingsPayload,csvCell,exportCsv,exportPayload,renderAccount} from '../admin/operations.js';import {DEFAULT_SETTINGS,publicSettingsEndpoint,safeExternalUrl} from '../assets/config/site-settings.js';
 test('settings require version and HTTPS, default maintenance stays active',()=>{assert.equal(publicSettingsEndpoint,'');assert.equal(DEFAULT_SETTINGS.maintenanceEnabled,true);assert.ok(validSettings({...DEFAULT_SETTINGS,version:'v1'}));assert.throws(()=>safeExternalUrl('javascript:alert(1)'));assert.throws(()=>safeExternalUrl('https://a:b@example.com'));assert.throws(()=>settingsPayload(DEFAULT_SETTINGS,''));assert.equal(settingsPayload(DEFAULT_SETTINGS,'v').expectedVersion,'v');});
 test('CSV neutralizes formula cells and omits contact by default',()=>{assert.equal(csvCell('=1+1'),'"\'=1+1"');assert.equal(csvCell('a"b'),'"a""b"');const rows=[{name:'=cmd',email:'private@example.com',phone:'010',message:'private memo',status:'new'}];const csv=exportCsv(rows);assert.ok(csv.startsWith('\uFEFF'));assert.doesNotMatch(csv,/private@example.com|private memo/);assert.match(exportCsv(rows,true),/private@example.com/);assert.throws(()=>exportPayload('2026-12-03','2026-01-01',false));assert.doesNotMatch(renderAccount({user:{email:'<script>x</script>'}}),/<script>/);});
+
+test('export dates must be valid calendar days with at most 366 days inclusive', () => {
+  for (const [from, to] of [
+    ['2024-02-29', '2024-02-29'],
+    ['2024-01-01', '2024-12-31'],
+    ['2025-01-01', '2026-01-01']
+  ]) {
+    assert.deepEqual(exportPayload(from, to, false), {from, to, includeContact: false});
+  }
+
+  for (const [from, to] of [
+    ['2024-01-01', '2025-01-01'],
+    ['2026-02-29', '2026-03-01'],
+    ['2024-02-01', '2024-02-30'],
+    ['2026-02-01', '2026-01-31'],
+    ['0000-01-01', '0000-01-01'],
+    [['2026-01-01'], '2026-01-01']
+  ]) {
+    assert.throws(() => exportPayload(from, to, true));
+  }
+});
+
+test('export contacts require an explicit boolean', () => {
+  const day = '2026-12-07';
+  assert.equal(exportPayload(day, day, true).includeContact, true);
+  for (const value of ['true', 'false', 1, null, undefined]) {
+    assert.throws(() => exportPayload(day, day, value));
+  }
+});

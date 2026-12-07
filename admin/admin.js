@@ -6,11 +6,15 @@ import {eventsPath,validEvents,renderEvents} from './events.js';
 import {validContent,contentPayload,renderContent} from './content.js';
 import {validSettings,settingsPayload,renderSettings,renderExport,exportPayload,exportCsv,renderAccount} from './operations.js';
 const root=document.getElementById('admin-root');
+const menuItems = Array.isArray(adminConfig.sections)
+  ? MENU.filter(([id]) => adminConfig.sections.includes(id))
+  : MENU;
+const initialSection = menuItems[0]?.[0];
 let opsState={data:null,loading:false,error:''},opsRevision=0,authEpoch=0;
 let eventState={period:'week',data:null,loading:false,error:''},contentState={data:null,loading:false,error:''},extraRevision=0;
 let analyticsState={period:'week',data:null,loading:false,error:''},analyticsRevision=0;
 let recordState={filters:{},data:null,loading:false,error:''},recordRevision=0,recordTrigger=null;
-let session=null,csrf='',metrics=null,active='dashboard',busy=false;
+let session=null,csrf='',metrics=null,active=initialSection,busy=false;
 const logo='<img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38">';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function request(path,options={}) {
@@ -18,27 +22,52 @@ async function request(path,options={}) {
  const method=(options.method||'GET').toUpperCase();
  if(!['GET','HEAD'].includes(method)&&path!=='auth/login'&&!csrf)throw Error('보안 인증을 다시 확인해 주세요.');
  const headers={'Accept':'application/json',...(options.body?{'Content-Type':'application/json'}:{}),...(csrf?{'X-CSRF-Token':csrf}:{})};
- const response=await fetch(endpoint(adminConfig.apiBase,path),{credentials:'include',cache:'no-store',redirect:'error',...options,headers});
+ let response;
+ try {
+   response=await fetch(endpoint(adminConfig.apiBase,path),{credentials:'include',cache:'no-store',redirect:'error',...options,headers});
+ } catch {
+   throw Error('서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+ }
  if(epoch!==authEpoch)throw Error('세션이 변경되었습니다.');
- if(response.status===401||response.status===403){session=null;csrf='';metrics=null;login('관리자 권한을 확인해 주세요.');throw Error('관리자 권한을 확인해 주세요.');}
+ if(path==='auth/session' && response.status===401) return null;
+ if(response.status===401||response.status===403){
+   const message = response.status===403 ? '이 계정의 관리자 권한을 확인해 주세요.'
+     : path==='auth/login' ? '이메일과 비밀번호를 확인해 주세요.' : '로그인이 만료되었습니다. 다시 로그인해 주세요.';
+   if(path!=='auth/session' && path!=='auth/login') login(message);
+   throw Error(message);
+ }
+ if(response.status===400){
+   if(path==='admin/settings') throw Error('입력한 주소를 확인해 주세요. 허용된 도메인의 HTTPS 주소만 저장할 수 있습니다.');
+   if(path==='admin/export/inquiries') throw Error('조회 기간을 확인한 뒤 다시 시도해 주세요.');
+   throw Error('입력한 내용을 확인해 주세요.');
+ }
+ if(path==='admin/export/inquiries' && response.status===422) throw Error('조회 결과가 10,000건을 넘습니다. 기간을 줄여 다시 다운로드해 주세요.');
  if(response.status===409)throw Error('다른 변경 사항이 있습니다. 다시 조회해 주세요.');
  if(!response.ok)throw Error('서버에 연결하지 못했습니다.');
- return response.json();
+ const data = response.status===204 ? null : await response.json();
+ if(epoch!==authEpoch)throw Error('세션이 변경되었습니다.');
+ return data;
 }
 function login(message=''){
- authEpoch++;opsRevision++;opsState={data:null,loading:false,error:''};active='dashboard';
+ authEpoch++;opsRevision++;opsState={data:null,loading:false,error:''};active=initialSection;
+ session=null;csrf='';metrics=null;
  extraRevision++;eventState={period:'week',data:null,loading:false,error:''};contentState={data:null,loading:false,error:''};
  analyticsRevision++;analyticsState={period:'week',data:null,loading:false,error:''};
  recordRevision++;recordState={filters:{},data:null,loading:false,error:''};
  const configured=Boolean(adminConfig.apiBase);
- root.innerHTML='<section class="login">'+logo+'<h1>관리자 로그인</h1><p>승인된 관리자 계정으로 로그인해 주세요.</p><form id="login-form"><label for="email">이메일</label><input id="email" type="email" autocomplete="username" required '+(configured?'':'disabled')+'><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required '+(configured?'':'disabled')+'><button type="submit" '+(configured?'':'disabled')+'>로그인</button><p class="status" role="status">'+esc(message||(!configured?'인증 서비스 연결 전입니다. 관리자 로그인은 아직 사용할 수 없습니다.':''))+'</p></form><a href="../">홈페이지로 돌아가기</a></section>';
+ const status = esc(message || (!configured ? '인증 서비스 연결 전입니다. 관리자 로그인은 아직 사용할 수 없습니다.' : ''));
+ const statusLine = status ? '<p class="status" role="status">'+status+'</p>' : '';
+ const form = configured && adminConfig.loginMode==='oidc'
+   ? '<form id="oidc-login-form" method="post" action="'+esc(endpoint(adminConfig.apiBase,'auth/login'))+'"><button type="submit">조직 계정으로 로그인</button>'+statusLine+'</form>'
+   : '<form id="login-form"><label for="email">이메일</label><input id="email" type="email" autocomplete="username" required '+(configured?'':'disabled')+'><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required '+(configured?'':'disabled')+'><button type="submit" '+(configured?'':'disabled')+'>로그인</button>'+statusLine+'</form>';
+ root.innerHTML='<section class="login">'+logo+'<h1>관리자 로그인</h1><p>승인된 관리자 계정으로 로그인해 주세요.</p>'+form+'<a href="../">홈페이지로 돌아가기</a></section>';
 }
 function recordKind(){return active==='consultations'?'inquiries':active;}
 function isRecordPage(){return ['inquiries','customers','consultations'].includes(active);}
 function dashboard(){
  if(!validAdminSession(session)){login();return;}
- const title=MENU.find(([id])=>id===active)?.[1]||'대시보드';
- root.innerHTML='<div class="admin-frame"><aside><a href="../">'+logo+'</a><nav aria-label="관리자 메뉴">'+MENU.map(([id,label])=>'<button data-menu="'+id+'" '+(id===active?'aria-current="page"':'')+'>'+label+'</button>').join('')+'</nav></aside><div class="admin-main"><header><strong>C-Finder 관리자</strong><div><span>'+esc(session.user.email)+'</span><button data-action="logout">로그아웃</button></div></header><section class="admin-content"><h1>'+title+'</h1>'+(active==='dashboard'?'<div class="metrics">'+METRICS.map(([id,label,unit])=>'<article><p>'+label+'</p><strong>'+metricValue(metrics?.[id])+'</strong><span>'+unit+'</span></article>').join('')+'</div><section class="panel"><h2>방문자 추이</h2><p>통계 연동 전에는 수치를 표시하지 않습니다.</p></section><section class="panel"><h2>최근 도입 문의</h2><p>문의 데이터 연동 예정</p></section>':isRecordPage()?renderRecords(recordKind(),recordState):active==='analytics'?renderAnalytics(analyticsState):active==='events'?renderEvents(eventState):active==='content'?renderContent(contentState):active==='settings'?renderSettings(opsState):active==='export'?renderExport():active==='accounts'?renderAccount(session):'<section class="panel"><h2>'+title+'</h2><p>해당 기능은 데이터 연동 후 사용할 수 있습니다.</p></section>')+'</section></div></div>';
+ const title=menuItems.find(([id])=>id===active)?.[1]||'대시보드';
+ root.innerHTML='<div class="admin-frame"><aside><a href="../">'+logo+'</a><nav aria-label="관리자 메뉴">'+menuItems.map(([id,label])=>'<button data-menu="'+id+'" '+(id===active?'aria-current="page"':'')+'>'+label+'</button>').join('')+'</nav></aside><div class="admin-main"><header><strong>C-Finder 관리자</strong><div><span>'+esc(session.user.email)+'</span><button data-action="logout">로그아웃</button></div></header><section class="admin-content"><h1>'+title+'</h1>'+(active==='dashboard'?'<div class="metrics">'+METRICS.map(([id,label,unit])=>'<article><p>'+label+'</p><strong>'+metricValue(metrics?.[id])+'</strong><span>'+unit+'</span></article>').join('')+'</div><section class="panel"><h2>방문자 추이</h2><p>통계 연동 전에는 수치를 표시하지 않습니다.</p></section><section class="panel"><h2>최근 도입 문의</h2><p>문의 데이터 연동 예정</p></section>':isRecordPage()?renderRecords(recordKind(),recordState):active==='analytics'?renderAnalytics(analyticsState):active==='events'?renderEvents(eventState):active==='content'?renderContent(contentState):active==='settings'?renderSettings(opsState):active==='export'?renderExport():active==='accounts'?renderAccount(session):'<section class="panel"><h2>'+title+'</h2><p>해당 기능은 데이터 연동 후 사용할 수 있습니다.</p></section>')+'</section></div></div>';
 }
 async function loadRecords(filters={}){
  if(!validAdminSession(session)||!isRecordPage())return;
@@ -133,19 +162,69 @@ root.addEventListener('submit',async event=>{
  if(event.target.matches('[data-record-filter]')){event.preventDefault();const data=new FormData(event.target);await loadRecords({q:String(data.get('q')||''),role:String(data.get('role')||''),status:String(data.get('status')||'')});return;}
  if(event.target.id!=='login-form')return;event.preventDefault();if(busy||!adminConfig.apiBase)return;
  busy=true;const form=event.target;const button=form.querySelector('button');button.disabled=true;
- try{const data=await request('auth/login',{method:'POST',body:JSON.stringify({email:form.querySelector('#email').value.trim(),password:form.querySelector('#password').value})});if(!validAdminSession(data))throw Error('관리자 권한이 없습니다.');session=data;csrf=data.csrfToken||'';dashboard();await loadMetrics();}
+ try{const data=await request('auth/login',{method:'POST',body:JSON.stringify({email:form.querySelector('#email').value.trim(),password:form.querySelector('#password').value})});await enterSession(data);}
  catch(error){session=null;login(error.message);}finally{busy=false;}
 });
 root.addEventListener('click',async event=>{
- const menu=event.target.closest('[data-menu]');if(menu&&validAdminSession(session)){recordRevision++;analyticsRevision++;extraRevision++;opsRevision++;active=menu.dataset.menu;if(isRecordPage()){await loadRecords(active==='consultations'?{status:'consulting'}:{});}else if(active==='analytics'){await loadAnalytics();}else if(['events','content'].includes(active)){await loadExtra(active);}else if(active==='settings'){await loadSettings();}else{dashboard();}return;}
+ const menu=event.target.closest('[data-menu]');
+ if(menu){await openSection(menu.dataset.menu);return;}
  if(event.target.closest('[data-ops-refresh]')){await loadSettings();return;}
  const eventPeriod=event.target.closest('[data-events-period]');if(eventPeriod){await loadExtra('events',eventPeriod.dataset.eventsPeriod);return;}
  if(event.target.closest('[data-content-refresh]')){await loadExtra('content');return;}
  const period=event.target.closest('[data-analytics-period]');if(period){await loadAnalytics(period.dataset.analyticsPeriod);return;}
  const record=event.target.closest('[data-record-id]');if(record){await openRecord(record.dataset.recordId,record);return;}
  const control=event.target.closest('[data-record-action]');if(control){const action=control.dataset.recordAction;if(action==='close'){control.closest('dialog')?.close();return;}if(action==='reset')await loadRecords();else if(action==='first')await loadRecords({...recordState.filters,cursor:''});else if(action==='next'&&recordState.data?.nextCursor)await loadRecords({...recordState.filters,cursor:recordState.data.nextCursor});else if(action==='refresh')await loadRecords(recordState.filters);return;}
- if(event.target.closest('[data-action="logout"]')){try{await request('auth/logout',{method:'POST'});}catch{login('서버 로그아웃을 확인하지 못했습니다. 브라우저를 닫고 다시 시도해 주세요.');session=null;csrf='';metrics=null;return;}session=null;csrf='';metrics=null;login('로그아웃되었습니다.');}
+ if(event.target.closest('[data-action="logout"]')){
+   try {await request('auth/logout',{method:'POST'});login('로그아웃되었습니다.');}
+   catch {if(session) login('서버 로그아웃을 확인하지 못했습니다. 브라우저를 닫고 다시 시도해 주세요.');}
+ }
 });
-window.addEventListener('pageshow',event=>{if(event.persisted){session=null;csrf='';metrics=null;login();init();}});
-async function init(){if(!adminConfig.apiBase){login();return;}try{const data=await request('auth/session');if(!validAdminSession(data)){login();return;}session=data;csrf=data.csrfToken||'';dashboard();await loadMetrics();}catch{login();}}
+async function openSection(id) {
+  if (!validAdminSession(session) || !menuItems.some(([key]) => key === id)) return;
+  recordRevision++;
+  analyticsRevision++;
+  extraRevision++;
+  opsRevision++;
+  active = id;
+  if (isRecordPage()) await loadRecords(active === 'consultations' ? {status:'consulting'} : {});
+  else if (active === 'analytics') await loadAnalytics();
+  else if (['events','content'].includes(active)) await loadExtra(active);
+  else if (active === 'settings') await loadSettings();
+  else dashboard();
+}
+
+async function enterSession(data) {
+  if (!validAdminSession(data)) throw Error('이 계정의 관리자 권한을 확인해 주세요.');
+  if (!initialSection) throw Error('이 계정에서 사용할 수 있는 관리자 메뉴가 없습니다.');
+  session = data;
+  csrf = data.csrfToken || '';
+  await openSection(initialSection);
+  if (initialSection === 'dashboard') await loadMetrics();
+}
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    login();
+    init();
+  }
+});
+
+async function init() {
+  if (!adminConfig.apiBase) {login(); return;}
+  const url = new URL(window.location.href);
+  if (adminConfig.loginMode === 'oidc' && url.searchParams.get('login') === 'failed') {
+    url.searchParams.delete('login');
+    history.replaceState(history.state, '', url);
+    login('로그인하지 못했습니다. 승인된 조직 계정으로 다시 시도해 주세요.');
+    return;
+  }
+  const epoch = authEpoch;
+  try {
+    const data = await request('auth/session');
+    if (!data) {login(); return;}
+    await enterSession(data);
+  } catch (error) {
+    if (epoch === authEpoch) login(error.message);
+  }
+}
 init();

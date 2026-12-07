@@ -7,5 +7,25 @@ const cols=[['createdAt','접수일'],['role','구분'],['name','이름'],['scho
 export function csvCell(value){let s=String(value??'');if(/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 export function exportCsv(items,includeContact=false){if(!Array.isArray(items)||items.length>10000)throw Error('내보내기 범위를 줄여 주세요.');const columns=includeContact?[...cols,['email','이메일'],['phone','연락처']]:cols;return '\uFEFF'+[columns.map(c=>csvCell(c[1])).join(','),...items.map(row=>columns.map(([k])=>csvCell(k==='status'?STATUSES[row[k]]||'':k==='createdAt'?formatDate(row[k]):row[k])).join(','))].join('\r\n');}
 export function renderExport(){return '<section class="panel"><h2>문의 내역 다운로드</h2><form class="content-editor" data-export-form><label>시작일<input type="date" name="from" required></label><label>종료일<input type="date" name="to" required></label><label class="check-line"><input type="checkbox" name="contact"> 연락처·이메일 포함 (업무상 필요한 경우만)</label><p>Excel에서 열 수 있는 UTF-8 CSV입니다. 상담 메모와 문의 본문은 내보내지 않습니다.</p><button type="submit">CSV 다운로드</button><p role="status" data-ops-status></p></form></section>';}
-export function exportPayload(from,to,contact){if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to||!Number.isFinite(Date.parse(from))||!Number.isFinite(Date.parse(to))||(Date.parse(to)-Date.parse(from))/86400000>366)throw Error('조회 기간을 1년 이내로 선택해 주세요.');return {from,to,includeContact:contact===true};}
+function calendarDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) {
+    throw Error('날짜를 확인해 주세요.');
+  }
+  const date = new Date(value + 'T00:00:00.000Z');
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw Error('날짜를 확인해 주세요.');
+  }
+  return date.getTime() / 86_400_000;
+}
+
+export function exportPayload(from, to, includeContact) {
+  const days = calendarDay(to) - calendarDay(from) + 1;
+  if (days < 1 || days > 366) {
+    throw Error('시작일과 종료일을 포함해 최대 366일까지 선택해 주세요.');
+  }
+  if (typeof includeContact !== 'boolean') {
+    throw Error('연락처 포함 여부를 확인해 주세요.');
+  }
+  return {from, to, includeContact};
+}
 export function renderAccount(session){return '<section class="panel"><h2>현재 관리자 계정</h2><p>'+esc(session.user.email)+'</p><p>권한: 관리자</p></section><section class="panel"><h2>보안 설정</h2><p>관리자 추가·삭제, 비밀번호 변경, 다중 인증은 인증 서비스에서 관리합니다. 비밀번호를 이 페이지에 저장하지 않습니다.</p><button data-action="logout">로그아웃</button></section>';}

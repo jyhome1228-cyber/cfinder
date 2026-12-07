@@ -8,10 +8,18 @@
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "check": "node scripts/check.mjs",
-    "test": "node --test tests/landing-v13.test.mjs tests/admin.test.mjs",
-    "test:legacy": "node --test"
+    "test": "node --test tests/landing-v13.test.mjs tests/admin.test.mjs tests/backend-*.test.mjs",
+    "test:legacy": "node --test",
+    "start:admin": "node backend/server.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "openid-client": "6.9.1",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1"
   }
 }
