@@ -34,7 +34,7 @@ nav button{color:#38445a;font-weight:550}
 #list .row:last-child{padding-bottom:0}
 @media(min-width:761px){nav{position:sticky;top:20px}#list .row{display:grid;grid-template-columns:1fr auto}#list .row>div:first-child{display:grid;grid-template-columns:minmax(130px,38%) 1fr;align-items:center}}
 @media(max-width:760px){nav{flex-wrap:nowrap;overflow-x:auto;padding:6px}nav button{white-space:nowrap}#list .row>div:last-child{width:100%;justify-content:space-between}.notice{padding:10px 16px}.box{padding:18px}header img{width:112px}}
-</style>
+#editor textarea{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:9px;padding:14px;resize:vertical}#proof{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8ff;padding:18px;border-radius:10px}#editor img{width:100%;max-height:240px;object-fit:contain}#editor input{display:block;width:100%}#editor a{overflow-wrap:anywhere}</style>
 <header><img width="132" src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder"><a href="./">관리자 홈</a></header>
 <div class="notice"><b>미리보기</b> 예시 데이터입니다. 새로고침하면 변경 사항이 초기화됩니다.</div>
 <main><nav aria-label="관리 메뉴"></nav><section><div id="panel"></div><p id="feedback" role="status"></p></section></main>
@@ -48,6 +48,23 @@ function list(){
  const matches=rows.map(([school,program,status],i)=>(filter<0||status===filter)&&(school+program).toLowerCase().includes(query.trim().toLowerCase())?'<div class="line row"><div><b>'+school+'</b><small>'+program+'</small></div><div><span data-state="'+['new','consulting','confirmed','closed'][status]+'">'+states[status]+'</span> <button data-row="'+i+'" aria-label="'+school+' 문의 상세">상세 보기</button></div></div>':'').join('');
  $('#list').innerHTML=matches||'<p>조건에 맞는 문의가 없습니다.</p>';
 }
+const copies=['C-Finder 진단 결과를 중학교의 직업 탐색과 고등학교의 계열 선택에 활용합니다.','','',''];
+const media=Array.from({length:4},()=>({}));let tab=0;
+function editor(){
+ const box=$('#editor');if(!box)return;
+ box.innerHTML='<h2>홍보 자료 편집</h2><small>이 화면에서만 확인할 수 있습니다. 새로고침 전에 문안을 내려받아 주세요. 선택한 파일은 서버로 전송되지 않습니다.</small><label>편집할 항목<select id="topic"><option>중학교 진로캠프</option><option>고등학교 진로캠프</option><option>학교 협력 소개</option><option>공지사항</option></select></label><label>소개 문구<textarea rows="4" maxlength="4000"></textarea></label><div id="files"></div><h2>미리보기</h2><p id="proof"></p><div id="assets"></div><button class="primary" id="save-copy">전체 문안 내려받기</button>';
+ const topic=$('#topic'),area=box.querySelector('textarea');
+ topic.selectedIndex=tab;topic.onchange=()=>{tab=topic.selectedIndex;editor()};
+ area.value=copies[tab];area.oninput=()=>{copies[tab]=area.value;$('#proof').textContent=area.value||'소개 문구를 입력해 주세요.'};area.oninput();
+ for(const key of tab<2?['캠프 사진','교구 사진','운영계획안 PDF']:[]){
+  const pdf=key.endsWith('PDF'),label=document.createElement('label'),input=document.createElement('input');
+  label.textContent=key;input.type='file';input.accept=pdf?'application/pdf':'image/jpeg,image/png,image/webp';label.append(input);$('#files').append(label);
+  const old=media[tab][key];
+  input.onchange=()=>{const f=input.files[0];if(!f)return;if(!input.accept.split(',').includes(f.type)||f.size>20971520){input.value='';alert('지원 형식과 20MB 용량 제한을 확인해 주세요.');return}if(old)URL.revokeObjectURL(old.url);media[tab][key]={name:f.name,url:URL.createObjectURL(f)};editor()};
+  if(old){const el=document.createElement(pdf?'a':'img');if(pdf){el.href=old.url;el.textContent=old.name;el.target='_blank';el.rel='noopener'}else{el.src=old.url;el.alt=key}const del=document.createElement('button');del.textContent=key+' 제거';del.onclick=()=>{URL.revokeObjectURL(old.url);delete media[tab][key];editor()};$('#assets').append(el,del)}
+ }
+ $('#save-copy').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([copies.map((v,i)=>topic.options[i].text+'\n'+v).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='cfinder-drafts.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+}
 function draw(){
  $('#feedback').textContent='';
  $('nav').innerHTML=labels.map((x,i)=>'<button data-page="'+i+'" aria-pressed="'+(page===i)+'">'+x+'</button>').join('');
@@ -56,10 +73,10 @@ function draw(){
  html+=page===0?'<div class="stats">'+['전체 문의',...states.slice(0,3)].map((x,i)=>'<button data-filter="'+(i-1)+'">'+x+'<strong>'+rows.filter(r=>!i||r[2]===i-1).length+'건</strong></button>').join('')+'</div>':'';
  html+='<div class="box"><h2>학교별 문의</h2>'+(page===1?'<div class="line"><input type="search" aria-label="학교 또는 프로그램 검색" placeholder="학교 또는 프로그램 검색"><select id="filter" aria-label="상담 상태 필터"><option value="-1">전체 상태</option>'+options+'</select></div>':'')+'<div id="list"></div></div>';
  }
- if(page===2)html+='<div class="box"><h2>홍보페이지 자료 현황</h2><small>12월 8일 기준 · 자료 업로드는 연결 전입니다.</small>'+[['검사 개발 배경','아주대학교 로고 및 공동개발 문구 반영','research'],['학교 협력','업무협약 5개교 반영','research'],['중등·고등 캠프','운영계획안 PDF, 교구 사진, 기사 링크 필요','programs'],['샘플 결과지','고등학생용 PDF 제공','results-preview']].map(([a,b,c])=>'<div class="line row"><div><b>'+a+'</b><small>'+b+'</small></div><a href="../#'+c+'">페이지 확인</a></div>').join('')+'</div>';
+ if(page===2)html+='<div class="box" id="editor"></div><div class="box"><h2>홍보페이지 자료 현황</h2><small>12월 8일 기준 · 자료 업로드는 연결 전입니다.</small>'+[['검사 개발 배경','아주대학교 로고 및 공동개발 문구 반영','research'],['학교 협력','업무협약 5개교 반영','research'],['중등·고등 캠프','운영계획안 PDF, 교구 사진, 기사 링크 필요','programs'],['샘플 결과지','고등학생용 PDF 제공','results-preview']].map(([a,b,c])=>'<div class="line row"><div><b>'+a+'</b><small>'+b+'</small></div><a href="../#'+c+'">페이지 확인</a></div>').join('')+'</div>';
  if(page===3)html+='<div class="box"><h2>홈페이지 수정 안내</h2><label><input type="checkbox" id="notice" '+(notice?'checked':'')+'> 접속 시 안내 팝업 표시</label><button id="apply">미리보기에 적용</button><p id="sample">'+(notice?'현재 홈페이지를 수정하고 있습니다.':'팝업 숨김')+'</p><small>실제 홈페이지 설정과 운영 계정은 서버 연결 후 관리할 수 있습니다.</small></div>';
  if(page===4)html+='<div class="box"><h2>문의 목록</h2><p>예시 학교명, 프로그램, 상담 상태를 CSV로 내려받습니다.</p><button id="csv">예시 CSV 다운로드</button></div>';
- $('#panel').innerHTML=html;
+ $('#panel').innerHTML=html;editor();
  if(page<2)list();
  if(page===1){$('input').value=query;$('input').oninput=e=>{query=e.target.value;list()};$('#filter').value=filter;$('#filter').onchange=e=>{filter=+e.target.value;list()}}
 }
@@ -73,4 +90,5 @@ document.addEventListener('click',e=>{
 $('dialog').onclose=()=>{if($('dialog').returnValue==='save'){rows[selected][2]=+$('#stage').value;draw();$('#feedback').textContent='예시 상담 상태를 변경했습니다.'}};
 draw();
 </script></html>
+
 
