@@ -20,7 +20,7 @@ for (const path of files) {
   if (check.status !== 0) throw new Error(check.stderr || `Syntax check failed: ${path}`);
   const content = await readFile(path, 'utf8');
   for (const match of content.matchAll(/\bfrom\s+['"](\.\.?\/[^'"]+)['"]/g)) {
-    await access(resolve(dirname(path), match[1]));
+    await access(resolve(dirname(path), match[1].split(/[?#]/, 1)[0]));
   }
 }
 const htmlFiles = allFiles.filter(path => extname(path).toLowerCase() === '.html');
