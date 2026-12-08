@@ -1,7 +1,9 @@
 // Temporary announcement; disable here when the revision is finished.
 import {loadPublicSettings} from './config/site-settings.js';
 const settings=await loadPublicSettings();
-const enabled=settings.maintenanceEnabled;
+const internalInquiry = location.pathname.includes('/about/') && location.hash === '#contact' &&
+  document.referrer && new URL(document.referrer).origin === location.origin;
+const enabled=settings.maintenanceEnabled && !internalInquiry;
 
 const dialog = document.getElementById('cf-maintenance-notice');
 let seen = false;
@@ -25,3 +27,4 @@ if (enabled && !seen && dialog) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 }
+
