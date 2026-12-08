@@ -6,3 +6,15 @@
 .content-editor{display:grid;gap:10px;margin-top:20px;padding-top:20px;border-top:1px solid #dfe3ea}.content-editor label{display:grid;gap:8px;font-weight:650}.content-editor textarea{width:100%;min-height:120px;border:1px solid #cdd5e1;border-radius:6px;padding:12px;font:inherit;font-weight:400;resize:vertical}.content-editor button,.panel>[data-content-refresh],.panel>[data-events-period]{justify-self:end;min-height:44px;border:1px solid #1957ef;border-radius:6px;background:#1957ef;color:white;padding:8px 16px;font:inherit}.content-editor small{color:#555}.content-editor [role=status]{font-size:14px;color:#242424;margin:0}
 
 .content-editor input:not([type=checkbox]){font:inherit;width:100%;padding:10px;border:1px solid #cdd5e1;border-radius:6px;min-height:44px}.content-editor .check-line{display:flex;align-items:center;gap:10px}.check-line input{width:18px;height:18px;flex:none}.panel>[data-ops-refresh],.panel>[data-action=logout]{font:inherit;min-height:44px;border:1px solid #dfe3ea;background:white;padding:8px 16px;border-radius:6px;margin-top:12px}
+
+
+:root{--blue:#2557e6;--pale:#eef3ff;--line:#dfe5f5}
+body{background:#f7f9fd;color:#172236;letter-spacing:-.025em}
+nav button[aria-current],nav button[aria-pressed=true]{background:var(--pale);color:#174acb;font-weight:700}
+.primary,button[type=submit]:not(:disabled){background:var(--blue);color:white;border-color:var(--blue)}
+[data-state=new],[data-filter="0"]{--ink:#194cc8;--wash:#eef3ff}
+[data-state=consulting],[data-filter="1"]{--ink:#915106;--wash:#fff4dd}
+[data-state=confirmed],[data-filter="2"]{--ink:#087252;--wash:#e5f7ef}
+[data-state=closed]{--ink:#536174;--wash:#edf0f4}
+span[data-state]{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;padding:5px 10px;border-radius:20px;background:var(--wash);color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap}
+span[data-state]::before,.stats button:not(:first-child)::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink)}
