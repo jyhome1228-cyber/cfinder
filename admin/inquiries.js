@@ -18,7 +18,7 @@ export function renderRecords(kind,state){
  const headers=isInquiry?['접수일','구분','이름','학교·기관','상태','상세']:['구분','이름','학교·기관','이메일','문의 수','상세'];
  body='<div class="record-table-wrap"><table><thead><tr>'+headers.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+data.items.map(row=>{
  const cells=isInquiry?[formatDate(row.createdAt),row.role,row.name,row.school,STATUSES[row.status]||'—']:[row.role,row.name,row.school,row.email,Number.isSafeInteger(row.inquiryCount)&&row.inquiryCount>=0?row.inquiryCount:'—'];
- return '<tr>'+cells.map(x=>'<td>'+esc(x??'—')+'</td>').join('')+'<td><button data-record-id="'+esc(row.id)+'">보기</button></td></tr>';
+ return '<tr>'+cells.map((x,i)=>isInquiry&&i===4&&Object.hasOwn(STATUSES,row.status)?'<td><span data-state="'+esc(row.status)+'">'+esc(x)+'</span></td>':'<td>'+esc(x??'—')+'</td>').join('')+'<td><button data-record-id="'+esc(row.id)+'">보기</button></td></tr>';
  }).join('')+'</tbody></table></div>';
  }
  const pagination=data&&!state.loading&&!state.error?'<div class="record-pagination"><button data-record-action="first" '+(!filters.cursor?'disabled':'')+'>첫 페이지</button><button data-record-action="next" '+(!data.nextCursor?'disabled':'')+'>다음 페이지</button></div>':'';
@@ -36,3 +36,4 @@ export function renderConsultation(row){
  const history=Array.isArray(row.history)?row.history:null;
  return '<section class="consultation-panel"><h3>상담 관리</h3><form data-consultation-form data-id="'+esc(row.id)+'" data-version="'+esc(row.updatedAt)+'"><label>상담 상태<select name="status">'+Object.entries(STATUSES).map(([k,v])=>'<option value="'+k+'" '+(row.status===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>상담 메모<textarea name="note" maxlength="1000" rows="3" placeholder="상담 내용을 기록해 주세요."></textarea></label><button type="submit" '+(!row.updatedAt?'disabled':'')+'>상담 내용 저장</button><p role="status" data-consultation-status></p></form><h3>상담 이력</h3>'+(history===null?'<p>상담 이력이 연결되지 않았습니다.</p>':history.length?'<ol class="consultation-history">'+history.map(h=>'<li><strong>'+esc(STATUSES[h.status]||'—')+'</strong><small>'+esc(formatDate(h.createdAt))+'</small><p>'+esc(h.note||'')+'</p></li>').join('')+'</ol>':'<p>등록된 상담 이력이 없습니다.</p>')+'</section>';
 }
+
