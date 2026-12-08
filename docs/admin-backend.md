@@ -52,3 +52,9 @@ See backend/schema.sql for a PostgreSQL reference schema. It is not a live datab
 ## A09–A12 settings, export and security
 - GET admin/settings and PUT admin/settings (CSRF, expectedVersion, approved admin role, atomic version check) return {maintenanceEnabled,middleUrl,highUrl,purchaseUrl,version}. HTTPS only, server-approved destination domains required. Public GET settings should expose only these four public fields; configure publicSettingsEndpoint in assets/config/site-settings.js after approval. Maintenance fallback remains enabled. Inspection/purchase links remain unpublished until operator approval; no automatic public link insertion in this release.
 - POST admin/export/inquiries requires admin role and CSRF, approved retention/access, date range up to 366 days, max 10,000 records, audited contact-data inclusion. Return {items,truncated:false} only for complete results. Export excludes message and consultation notes; default excludes email/phone. UTF-8 BOM CSV compatible with Excel; neutralize spreadsheet formulas, not native XLSX.
+
+## 온라인 문의 선택 활성화
+
+GitHub Pages 기본값은 이메일 방식입니다. 전용 HTTPS 사이트에서 홍보페이지와 /api/inquiries를 같은 출처로 제공하고 ADMIN_ORIGIN을 해당 출처로 설정합니다. 관리자 API와 관리자 화면도 같은 출처에서만 제공합니다. 프록시에서 문의 POST 요청 빈도를 제한하고 개인정보가 들어가는 검색 쿼리와 요청 본문을 로그에서 제외합니다.
+
+기존 007 이후 008-inquiries.sql을 한 번 적용합니다. 수집 항목, 목적, 보유 기간, 동의 거부 안내를 포함한 승인 문구를 INQUIRY_NOTICE에 설정합니다. 보유 기간에 맞는 삭제 절차를 운영자가 설정해야 합니다. 서버 재시작 후 인증된 도입 문의 메뉴에서 검색과 상담 이력을 확인합니다. 전용 사이트의 about/index.html에서 data-intake를 enabled로 바꾸면 문의 확인 단계에 온라인 접수가 추가됩니다. 이메일 발송과 온라인 저장은 별개입니다. 비활성화하려면 양식 설정을 먼저 원복합니다.
