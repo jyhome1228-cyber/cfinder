@@ -1,4 +1,4 @@
-import { renderHome } from './home.js';
+import { renderHome } from './home.js?v=20261208-research';
 import { renderSampleReport } from './sample-report.js';
 import { escapeHtml as e } from './html.js';
 
