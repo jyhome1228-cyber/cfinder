@@ -131,7 +131,7 @@ async function saveContent(form){
  if(!validAdminSession(session)||active!=='content'||revision!==extraRevision||!form.isConnected)return;
  if(!validContent({items:[row]})||row.key!==form.dataset.key||row.draft!==payload.draft)throw Error('저장 결과를 확인하지 못했습니다.');
  form.dataset.version=row.version;form.querySelector('textarea').value=row.draft;
- if(contentState.data)contentState.data.items=contentState.data.items.map(r=>r.key===row.key?row:r);
+ if(contentState.data)contentState.data.items=contentState.data.items.map(r=>r.key===row.key?{...r,...row}:r);
  status.textContent='초안을 저장했습니다. 공개된 홈페이지에는 반영되지 않습니다.';
  }catch(error){if(status.isConnected)status.textContent=error.message;}finally{if(button.isConnected)button.disabled=false;}
 }
@@ -170,6 +170,26 @@ root.addEventListener('submit',async event=>{
  catch(error){session=null;login(error.message);}finally{busy=false;}
 });
 root.addEventListener('click',async event=>{
+ const action=event.target.closest('[data-publish]');
+ if(action){
+  const form=action.form,key=form.dataset.key,visible=action.dataset.publish==='yes';
+  const current=contentState.data?.items.find(x=>x.key===key);
+  const status=form.querySelector('[data-content-status]');
+  if(!current||!validAdminSession(session)||form.querySelector('button:disabled'))return;
+  if(visible&&(!current.draft||form.elements.draft.value.trim()!==current.draft)){
+   status.textContent='게시할 문구를 입력하고 먼저 초안을 저장해 주세요.';return;
+  }
+  if(!confirm(visible?'다음 문구를 공개하시겠습니까?\n\n'+current.draft:'게시된 문구를 내리시겠습니까? 저장한 초안은 유지됩니다.'))return;
+  const buttons=form.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+  try{
+   const row=await request('admin/content/'+key+'/publication',{method:'PUT',body:JSON.stringify({visible,expectedVersion:current.version})});
+   if(!form.isConnected)return;
+   Object.assign(current,row);form.dataset.version=row.version;
+   form.querySelector('[data-live-copy]').textContent=row.published??'게시된 문구가 없습니다.';
+   status.textContent=visible?'게시했습니다.':'게시를 내렸습니다.';
+  }catch(error){status.textContent=error.message}finally{buttons.forEach(b=>b.disabled=false)}
+  return;
+ }
  const menu=event.target.closest('[data-menu]');
  if(menu){await openSection(menu.dataset.menu);return;}
  if(event.target.closest('[data-ops-refresh]')){await loadSettings();return;}
@@ -232,3 +252,4 @@ async function init() {
   }
 }
 init();
+
