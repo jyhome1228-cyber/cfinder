@@ -3,9 +3,40 @@
 <style>
 @font-face{font-family:P;src:url(../assets/fonts/PretendardVariable.woff2)}*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#15223a;font:15px/1.6 P,sans-serif;letter-spacing:-.025em;word-break:keep-all}header,main{max-width:1240px;margin:auto;padding:22px 28px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}main{display:grid;grid-template-columns:190px minmax(0,1fr);gap:34px}nav{display:flex;flex-direction:column;gap:4px}button,select,input{font:inherit;color:inherit;background:white;padding:9px 14px;border:1px solid #dce2eb;border-radius:8px;max-width:100%}button{cursor:pointer}button:hover{border-color:#265ae1}nav button{text-align:left;background:transparent;border-color:transparent}nav [aria-pressed=true],.primary{background:#163976;color:white}a{color:#194bb6;text-decoration:none}h1{font-size:22px;margin:0 0 18px}h2{font-size:17px;margin:0 0 14px}.box,.stats>button{background:white;border:1px solid #e0e6ef;border-radius:12px;padding:21px;margin-bottom:16px;text-align:left}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats strong{display:block;font-size:25px}.row{padding:15px 0;border-top:1px solid #edf0f5}.tag{background:#e9efff;color:#214ab0;padding:4px 10px;border-radius:20px;font-size:13px}small{display:block;color:#53637a;font-size:14px}.notice{padding:10px 20px;text-align:center;background:#e9efff;color:#183e91}dialog{width:min(440px,92vw);border:0;border-radius:16px;padding:26px}dialog::backdrop{background:#07132799}label{display:block;margin:12px 0}button:focus-visible,a:focus-visible{outline:3px solid #719bf8}#feedback{color:#1645aa}
 @media(max-width:760px){main{display:block}header,main{padding:16px}nav{flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav button{padding:7px 10px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats>button{margin:0;padding:14px}.stats{margin-bottom:16px}.box{padding:16px}}
+
+:root{--blue:#2557e6;--pale:#eef3ff;--line:#dfe5f5}
+body{background:#f7f9fd;color:#172236;letter-spacing:-.025em}
+nav button[aria-current],nav button[aria-pressed=true]{background:var(--pale);color:#174acb;font-weight:700}
+.primary,button[type=submit]:not(:disabled){background:var(--blue);color:white;border-color:var(--blue)}
+[data-state=new],[data-filter="0"]{--ink:#194cc8;--wash:#eef3ff}
+[data-state=consulting],[data-filter="1"]{--ink:#915106;--wash:#fff4dd}
+[data-state=confirmed],[data-filter="2"]{--ink:#087252;--wash:#e5f7ef}
+[data-state=closed]{--ink:#536174;--wash:#edf0f4}
+span[data-state]{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;padding:5px 10px;border-radius:20px;background:var(--wash);color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap}
+span[data-state]::before,.stats button:not(:first-child)::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+
+header{padding-block:18px}header a{font-size:14px;color:#334664}
+.notice{background:transparent;border-top:1px solid var(--line);font-size:13px;color:#435269;padding:14px 18px}
+.notice b{display:inline-block;background:var(--pale);color:var(--blue);border-radius:20px;padding:2px 10px;margin-right:6px}
+main{padding-top:12px;align-items:start}
+nav{background:white;border:1px solid var(--line);border-radius:14px;padding:10px}
+nav button{color:#38445a;font-weight:550}
+.box,.stats>button{border-color:var(--line);box-shadow:0 3px 12px #18387405}
+.stats button{font-size:14px;font-weight:600;color:#39475b}
+.stats button:first-child{background:var(--blue);border-color:var(--blue);color:white}
+.stats button:not(:first-child)::before{margin-right:8px;vertical-align:2px}
+.stats strong{color:var(--ink,inherit);font-size:27px;margin-top:5px}
+.stats button:hover,.stats button:focus-visible{border-color:var(--blue);box-shadow:0 2px 10px #2557e61a}
+#list .row>div:last-child{display:flex;align-items:center;gap:20px}
+#list button{font-size:14px;padding:8px 13px;color:#24446f;border-color:var(--line)}
+#list button:hover{background:var(--pale);color:var(--blue)}
+#list small{margin-top:3px}
+#list .row:last-child{padding-bottom:0}
+@media(min-width:761px){nav{position:sticky;top:20px}#list .row{display:grid;grid-template-columns:1fr auto}#list .row>div:first-child{display:grid;grid-template-columns:minmax(130px,38%) 1fr;align-items:center}}
+@media(max-width:760px){nav{flex-wrap:nowrap;overflow-x:auto;padding:6px}nav button{white-space:nowrap}#list .row>div:last-child{width:100%;justify-content:space-between}.notice{padding:10px 16px}.box{padding:18px}header img{width:112px}}
 </style>
-<header><img width="132" src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder"><a href="./">관리자 입구</a></header>
-<div class="notice">미리보기 · 모든 문의는 예시입니다. 변경 사항은 이 화면에만 적용되며 새로고침하면 초기화됩니다.</div>
+<header><img width="132" src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder"><a href="./">관리자 홈</a></header>
+<div class="notice"><b>미리보기</b> 예시 데이터입니다. 새로고침하면 변경 사항이 초기화됩니다.</div>
 <main><nav aria-label="관리 메뉴"></nav><section><div id="panel"></div><p id="feedback" role="status"></p></section></main>
 <dialog aria-labelledby="title"><h2 id="title"></h2><p id="detail"></p><form method="dialog"><label>상담 상태 <select id="stage"></select></label><div class="line"><button value="cancel">취소</button><button class="primary" value="save">상태 변경</button></div></form></dialog>
 <script>
@@ -14,7 +45,7 @@ const rows=[['예시 중학교 A','MY A.I 진로캠프',0,'3차시 운영 가능
 let page=0,filter=-1,query='',notice=true,selected=0;
 const options=states.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
 function list(){
- const matches=rows.map(([school,program,status],i)=>(filter<0||status===filter)&&(school+program).toLowerCase().includes(query.trim().toLowerCase())?'<div class="line row"><div><b>'+school+'</b><small>'+program+'</small></div><div><span class="tag">'+states[status]+'</span> <button data-row="'+i+'" aria-label="'+school+' 문의 상세">상세 보기</button></div></div>':'').join('');
+ const matches=rows.map(([school,program,status],i)=>(filter<0||status===filter)&&(school+program).toLowerCase().includes(query.trim().toLowerCase())?'<div class="line row"><div><b>'+school+'</b><small>'+program+'</small></div><div><span data-state="'+['new','consulting','confirmed','closed'][status]+'">'+states[status]+'</span> <button data-row="'+i+'" aria-label="'+school+' 문의 상세">상세 보기</button></div></div>':'').join('');
  $('#list').innerHTML=matches||'<p>조건에 맞는 문의가 없습니다.</p>';
 }
 function draw(){
@@ -42,3 +73,4 @@ document.addEventListener('click',e=>{
 $('dialog').onclose=()=>{if($('dialog').returnValue==='save'){rows[selected][2]=+$('#stage').value;draw();$('#feedback').textContent='예시 상담 상태를 변경했습니다.'}};
 draw();
 </script></html>
+
