@@ -1,0 +1,10 @@
+BEGIN;
+GRANT INSERT(id,role,name,email,phone,school) ON customers TO cfinder_admin_runtime;
+CREATE POLICY intake ON customers FOR INSERT TO cfinder_admin_runtime WITH CHECK(true);
+GRANT INSERT(id,customer_id,role,name,email,phone,school,grade,count,message,consent_at,consent_version),SELECT(message,updated_at),UPDATE(status,updated_at) ON inquiries TO cfinder_admin_runtime;
+CREATE POLICY intake ON inquiries FOR INSERT TO cfinder_admin_runtime WITH CHECK(true);
+CREATE POLICY change_status ON inquiries FOR UPDATE TO cfinder_admin_runtime USING(true) WITH CHECK(true);
+GRANT SELECT,INSERT ON inquiry_history TO cfinder_admin_runtime;
+CREATE POLICY history_read ON inquiry_history FOR SELECT TO cfinder_admin_runtime USING(true);
+CREATE POLICY history_append ON inquiry_history FOR INSERT TO cfinder_admin_runtime WITH CHECK(true);
+COMMIT;
