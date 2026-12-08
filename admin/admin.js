@@ -55,6 +55,10 @@ function login(message=''){
  analyticsRevision++;analyticsState={period:'week',data:null,loading:false,error:''};
  recordRevision++;recordState={filters:{},data:null,loading:false,error:''};
  const configured=Boolean(adminConfig.apiBase);
+ if(!configured){
+   root.innerHTML='<section class="login">'+logo+'<h1>사이트 관리</h1><p>운영 계정 연결을 준비하고 있습니다. 예시 문의로 상담 처리와 사이트 설정을 미리 살펴보세요.</p><a href="./preview.html" style="display:block;text-align:center;background:#1957ef;color:white;padding:12px;border-radius:8px;margin:20px 0">관리자 화면 미리보기</a><a href="../">홈페이지로 돌아가기</a></section>';
+   return;
+ }
  const status = esc(message || (!configured ? '인증 서비스 연결 전입니다. 관리자 로그인은 아직 사용할 수 없습니다.' : ''));
  const statusLine = status ? '<p class="status" role="status">'+status+'</p>' : '';
  const form = configured && adminConfig.loginMode==='oidc'
