@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>C-Finder 관리자 미리보기</title>
+<style>
+@font-face{font-family:P;src:url(../assets/fonts/PretendardVariable.woff2)}*{box-sizing:border-box}body{margin:0;background:#f6f8fb;color:#15223a;font:15px/1.6 P,sans-serif;letter-spacing:-.025em;word-break:keep-all}header,main{max-width:1240px;margin:auto;padding:22px 28px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}main{display:grid;grid-template-columns:190px minmax(0,1fr);gap:34px}nav{display:flex;flex-direction:column;gap:4px}button,select,input{font:inherit;color:inherit;background:white;padding:9px 14px;border:1px solid #dce2eb;border-radius:8px;max-width:100%}button{cursor:pointer}button:hover{border-color:#265ae1}nav button{text-align:left;background:transparent;border-color:transparent}nav [aria-pressed=true],.primary{background:#163976;color:white}a{color:#194bb6;text-decoration:none}h1{font-size:22px;margin:0 0 18px}h2{font-size:17px;margin:0 0 14px}.box,.stats>button{background:white;border:1px solid #e0e6ef;border-radius:12px;padding:21px;margin-bottom:16px;text-align:left}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats strong{display:block;font-size:25px}.row{padding:15px 0;border-top:1px solid #edf0f5}.tag{background:#e9efff;color:#214ab0;padding:4px 10px;border-radius:20px;font-size:13px}small{display:block;color:#53637a;font-size:14px}.notice{padding:10px 20px;text-align:center;background:#e9efff;color:#183e91}dialog{width:min(440px,92vw);border:0;border-radius:16px;padding:26px}dialog::backdrop{background:#07132799}label{display:block;margin:12px 0}button:focus-visible,a:focus-visible{outline:3px solid #719bf8}#feedback{color:#1645aa}
+@media(max-width:760px){main{display:block}header,main{padding:16px}nav{flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav button{padding:7px 10px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats>button{margin:0;padding:14px}.stats{margin-bottom:16px}.box{padding:16px}}
+</style>
+<header><img width="132" src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder"><a href="./">관리자 입구</a></header>
+<div class="notice">미리보기 · 모든 문의는 예시입니다. 변경 사항은 이 화면에만 적용되며 새로고침하면 초기화됩니다.</div>
+<main><nav aria-label="관리 메뉴"></nav><section><div id="panel"></div><p id="feedback" role="status"></p></section></main>
+<dialog aria-labelledby="title"><h2 id="title"></h2><p id="detail"></p><form method="dialog"><label>상담 상태 <select id="stage"></select></label><div class="line"><button value="cancel">취소</button><button class="primary" value="save">상태 변경</button></div></form></dialog>
+<script>
+const $=s=>document.querySelector(s), labels=['대시보드','문의·상담','홍보 자료','사이트 설정','데이터 내보내기'],states=['신규','상담 중','도입 확정','종료'];
+const rows=[['예시 중학교 A','MY A.I 진로캠프',0,'3차시 운영 가능 여부'],['예시 고등학교 B','대입은 전략이다',1,'계열별 멘토링 일정'],['예시 중학교 C','C-Finder 검사',2,'학급 단위 검사 신청'],['예시 고등학교 D','C-Finder 검사',0,'결과지 제공 방식']];
+let page=0,filter=-1,query='',notice=true,selected=0;
+const options=states.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
+function list(){
+ const matches=rows.map(([school,program,status],i)=>(filter<0||status===filter)&&(school+program).toLowerCase().includes(query.trim().toLowerCase())?'<div class="line row"><div><b>'+school+'</b><small>'+program+'</small></div><div><span class="tag">'+states[status]+'</span> <button data-row="'+i+'" aria-label="'+school+' 문의 상세">상세 보기</button></div></div>':'').join('');
+ $('#list').innerHTML=matches||'<p>조건에 맞는 문의가 없습니다.</p>';
+}
+function draw(){
+ $('#feedback').textContent='';
+ $('nav').innerHTML=labels.map((x,i)=>'<button data-page="'+i+'" aria-pressed="'+(page===i)+'">'+x+'</button>').join('');
+ let html='<h1>'+labels[page]+'</h1>';
+ if(page<2){
+ html+=page===0?'<div class="stats">'+['전체 문의',...states.slice(0,3)].map((x,i)=>'<button data-filter="'+(i-1)+'">'+x+'<strong>'+rows.filter(r=>!i||r[2]===i-1).length+'건</strong></button>').join('')+'</div>':'';
+ html+='<div class="box"><h2>학교별 문의</h2>'+(page===1?'<div class="line"><input type="search" aria-label="학교 또는 프로그램 검색" placeholder="학교 또는 프로그램 검색"><select id="filter" aria-label="상담 상태 필터"><option value="-1">전체 상태</option>'+options+'</select></div>':'')+'<div id="list"></div></div>';
+ }
+ if(page===2)html+='<div class="box"><h2>홍보페이지 자료 현황</h2><small>12월 8일 기준 · 자료 업로드는 연결 전입니다.</small>'+[['검사 개발 배경','아주대학교 로고 및 공동개발 문구 반영','research'],['학교 협력','업무협약 5개교 반영','research'],['중등·고등 캠프','운영계획안 PDF, 교구 사진, 기사 링크 필요','programs'],['샘플 결과지','고등학생용 PDF 제공','results-preview']].map(([a,b,c])=>'<div class="line row"><div><b>'+a+'</b><small>'+b+'</small></div><a href="../#'+c+'">페이지 확인</a></div>').join('')+'</div>';
+ if(page===3)html+='<div class="box"><h2>홈페이지 수정 안내</h2><label><input type="checkbox" id="notice" '+(notice?'checked':'')+'> 접속 시 안내 팝업 표시</label><button id="apply">미리보기에 적용</button><p id="sample">'+(notice?'현재 홈페이지를 수정하고 있습니다.':'팝업 숨김')+'</p><small>실제 홈페이지 설정과 운영 계정은 서버 연결 후 관리할 수 있습니다.</small></div>';
+ if(page===4)html+='<div class="box"><h2>문의 목록</h2><p>예시 학교명, 프로그램, 상담 상태를 CSV로 내려받습니다.</p><button id="csv">예시 CSV 다운로드</button></div>';
+ $('#panel').innerHTML=html;
+ if(page<2)list();
+ if(page===1){$('input').value=query;$('input').oninput=e=>{query=e.target.value;list()};$('#filter').value=filter;$('#filter').onchange=e=>{filter=+e.target.value;list()}}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.page!=null||b.dataset.filter!=null){page=+(b.dataset.page??1);filter=+(b.dataset.filter??-1);query='';draw()}
+ if(b.dataset.row!=null){selected=+b.dataset.row;const r=rows[selected];$('#title').textContent=r[0];$('#detail').textContent=r[1]+' · '+r[3];$('#stage').innerHTML=options;$('#stage').value=r[2];$('dialog').returnValue='';$('dialog').showModal()}
+ if(b.id==='apply'){notice=$('#notice').checked;draw();$('#feedback').textContent='미리보기에 적용했습니다.'}
+ if(b.id==='csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff학교,프로그램,상담 상태\r\n'+rows.map(r=>[r[0],r[1],states[r[2]]].join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='cfinder-example.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+});
+$('dialog').onclose=()=>{if($('dialog').returnValue==='save'){rows[selected][2]=+$('#stage').value;draw();$('#feedback').textContent='예시 상담 상태를 변경했습니다.'}};
+draw();
+</script></html>
