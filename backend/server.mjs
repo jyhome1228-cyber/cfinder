@@ -1,3 +1,4 @@
+import {drafts,saveDraft} from './drafts.mjs';
 import {submit,list as listInquiries,detail,change} from './intake.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -64,7 +65,7 @@ const routes = new Map([
   ['/api/admin/export/inquiries', 'POST'], ['/api/settings', 'GET'],
 ]);
 
-export function createAdminServer({pool, auth, origin, allowedHosts, intakePolicy = "", publishSettings = false}) {
+export function createAdminServer({pool, auth, origin, allowedHosts, enableDrafts = false, intakePolicy = "", publishSettings = false}) {
   return createServer({requestTimeout: 15000, headersTimeout: 10000}, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -78,14 +79,16 @@ export function createAdminServer({pool, auth, origin, allowedHosts, intakePolic
       const url = new URL(req.url, origin);
       path = url.pathname;
       const match=path.match(/^\/api\/admin\/inquiries\/([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})(\/consultation)?$/);
-      const allowed = routes.get(path) || (intakePolicy && (path==='/api/inquiries'?'GET, POST':path==='/api/admin/inquiries'?'GET':match?(match[2]?'POST':'GET'):null));
+      const draftRoute=enableDrafts && path.match(/^\/api\/admin\/content\/(programs|research|announcement)\/draft$/);
+      const allowed = routes.get(path) || (enableDrafts && path==='/api/admin/content'?'GET':draftRoute?'PUT':null) || (intakePolicy && (path==='/api/inquiries'?'GET, POST':path==='/api/admin/inquiries'?'GET':match?(match[2]?'POST':'GET'):null));
       if (!allowed) {
         if (!['GET', 'HEAD'].includes(req.method)) return json(res, 404, {error: '주소를 확인해 주세요.'});
         if (path === '/') return redirect(res, 'https://jyhome1228-cyber.github.io/cfinder/');
         if (path === '/admin') return redirect(res, '/admin/');
         const file = path === '/admin/' ? '/admin/index.html' : path;
         if (!staticPaths.has(file) && file !== '/admin/config.js') return json(res, 404, {error: '주소를 확인해 주세요.'});
-        const body = file === '/admin/config.js' ? (intakePolicy ? privateConfig.replace("sections:[","sections:['inquiries',") : privateConfig) : await readFile(new URL(file.slice(1), root));
+        const config=enableDrafts?privateConfig.replace("sections:[","sections:['content',"):privateConfig;
+        const body = file === '/admin/config.js' ? (intakePolicy ? config.replace("sections:[","sections:['inquiries',") : config) : await readFile(new URL(file.slice(1), root));
         if (file === '/admin/index.html') res.setHeader('Referrer-Policy', 'same-origin');
         res.writeHead(200, {'Content-Type': types[extname(file)]});
         return res.end(req.method === 'HEAD' ? undefined : body);
@@ -126,6 +129,8 @@ export function createAdminServer({pool, auth, origin, allowedHosts, intakePolic
           return json(res, 200, await readPublicSettings(pool, allowedHosts));
         default: {
           const {actor} = await auth.authorize(request);
+          if(draftRoute)return json(res,200,await saveDraft(pool,draftRoute[1],actor,await jsonBody(req)));
+          if(enableDrafts&&path==='/api/admin/content')return json(res,200,await drafts(pool));
           if(path==='/api/admin/inquiries')return json(res,200,await listInquiries(pool,url.searchParams));
           if(match)return json(res,200,match[2]?await change(pool,match[1],actor,await jsonBody(req)):await detail(pool,match[1]));
           if (path === '/api/admin/export/inquiries') {
@@ -174,7 +179,7 @@ export function startPrivateAdmin(env = process.env) {
     clientSecret: required(env, 'OIDC_CLIENT_SECRET'), redirectUri: new URL('/api/auth/callback', origin).href,
     allowedSubjects: list(required(env, 'OIDC_ADMIN_SUBJECTS')), allowedAcrs: list(required(env, 'OIDC_MFA_ACRS')),
   });
-  const server = createAdminServer({pool, auth, origin, allowedHosts, intakePolicy:env.INQUIRY_NOTICE?.trim(), publishSettings: env.PUBLISH_SETTINGS === 'true'});
+  const server = createAdminServer({pool, auth, origin, allowedHosts, enableDrafts:env.ENABLE_DRAFTS==='true', intakePolicy:env.INQUIRY_NOTICE?.trim(), publishSettings: env.PUBLISH_SETTINGS === 'true'});
   server.listen(port, env.HOST || '127.0.0.1');
   const stop = () => server.close(() => pool.end());
   process.once('SIGTERM', stop);
@@ -190,3 +195,4 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     process.exitCode = 1;
   }
 }
+
