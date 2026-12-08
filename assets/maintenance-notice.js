@@ -2,15 +2,15 @@
 import {loadPublicSettings} from './config/site-settings.js';
 const settings=await loadPublicSettings();
 const enabled=settings.maintenanceEnabled;
-const key = 'cfinder:maintenance-notice:20261202';
+
 const dialog = document.getElementById('cf-maintenance-notice');
 let seen = false;
-try { seen = sessionStorage.getItem(key) === 'seen'; } catch {}
+
 function showNotice() {
   if (!enabled || seen || !dialog || typeof dialog.showModal !== 'function' || dialog.open) return;
   dialog.showModal();
   seen = true;
-  try { sessionStorage.setItem(key, 'seen'); } catch {}
+
 }
 if (enabled && !seen && dialog) {
   const start = () => {
