@@ -65,7 +65,16 @@ function render() {
   setMenu(false);
   for(const link of app.querySelectorAll('#cf-main-nav a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current',route.page==='report'?'page':'location');else link.removeAttribute('aria-current');}
   const anchor = ['overview','types','guide','results-preview','programs','research','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
-  if (anchor) { requestAnimationFrame(() => {anchor.scrollIntoView({block:'start',behavior:'instant'});const heading=anchor.querySelector('h2,h3');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}); }
+  if (anchor) { requestAnimationFrame(() => {const target=anchor.querySelector('h2,h3')||anchor;
+    const align=()=>{
+      if(!target.isConnected)return;
+      const header=document.querySelector('.site-header');
+      const offset=header && ['fixed','sticky'].includes(getComputedStyle(header).position)?header.getBoundingClientRect().height:0;
+      window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-offset-24,behavior:'instant'});
+    };
+    align();
+    const initial=window.scrollY;
+    document.fonts?.ready.then(()=>{if(Math.abs(window.scrollY-initial)<2)align();});const heading=anchor.querySelector('h2,h3');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}); }
   else { window.scrollTo({top:0,behavior:'instant'}); app.querySelector('#page-heading')?.focus({preventScroll:true}); }
 }
 let lastRiasecTrigger = null;
