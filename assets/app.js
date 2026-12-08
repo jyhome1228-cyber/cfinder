@@ -111,8 +111,15 @@ app.addEventListener('click', event => {
     setMenu(open);
     return;
   }
-  if (event.target.closest('#cf-main-nav a')) {
+  const menuLink = event.target.closest('#cf-main-nav a');
+  if (menuLink) {
     setMenu(false);
+    if (!event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+        menuLink.hash && menuLink.href === location.href) {
+      event.preventDefault();
+      render();
+      return;
+    }
   }
   const typeTrigger = event.target.closest('button[data-action="open-riasec"]');
   if (typeTrigger && parseRoute(location.hash).page === 'home') {
