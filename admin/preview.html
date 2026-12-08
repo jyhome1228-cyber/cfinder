@@ -34,7 +34,32 @@ nav button{color:#38445a;font-weight:550}
 #list .row:last-child{padding-bottom:0}
 @media(min-width:761px){nav{position:sticky;top:20px}#list .row{display:grid;grid-template-columns:1fr auto}#list .row>div:first-child{display:grid;grid-template-columns:minmax(130px,38%) 1fr;align-items:center}}
 @media(max-width:760px){nav{flex-wrap:nowrap;overflow-x:auto;padding:6px}nav button{white-space:nowrap}#list .row>div:last-child{width:100%;justify-content:space-between}.notice{padding:10px 16px}.box{padding:18px}header img{width:112px}}
-#editor textarea{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:9px;padding:14px;resize:vertical}#proof{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8ff;padding:18px;border-radius:10px}#editor img{width:100%;max-height:240px;object-fit:contain}#editor input{display:block;width:100%}#editor a{overflow-wrap:anywhere}</style>
+#editor textarea{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:9px;padding:14px;resize:vertical}#proof{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8ff;padding:18px;border-radius:10px}#editor img{width:100%;max-height:240px;object-fit:contain}#editor input{display:block;width:100%}#editor a{overflow-wrap:anywhere}header,main{max-width:1440px}main>section,.studio>section{min-width:0}
+#editor{padding:0;background:none;border:none;box-shadow:none}
+.switch{display:flex;gap:22px;border-bottom:1px solid #d9e1ef;margin-bottom:24px}
+.switch button{padding:10px 4px 14px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#4c5869;font-weight:600}
+.switch button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.studio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.sheet{padding:26px;border:1px solid var(--line);background:white;border-radius:14px}
+.sheet .line h2{margin:0}.live{position:sticky;top:20px}
+#editor textarea{min-height:124px;line-height:1.75;font-size:16px;color:inherit}
+#editor textarea:focus{outline:2px solid var(--blue)}
+#count{text-align:right;margin:6px 0 24px;font-size:13px}
+#files>.line{margin:10px 0 16px}
+.drop{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px 14px;border:1px dashed #bdcbe2;border-radius:12px;margin-top:12px;overflow-wrap:anywhere}
+.drop.over{background:var(--pale);border-color:var(--blue)}
+.symbol{display:grid;place-items:center;width:42px;height:42px;color:var(--blue);background:var(--pale);border-radius:10px;font-size:12px;font-weight:700}
+#editor input[hidden]{display:none}.actions{display:flex;gap:5px}.actions button{padding:8px 11px;font-size:14px;color:#2149ae}
+.live article{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:20px 0}
+#cover:not(:empty){display:grid;place-items:center;min-height:152px;text-align:center;padding:16px;font-size:14px;color:#506285;background:#f0f4fc}
+#cover:has(img){padding:0}#editor #cover img{height:190px;object-fit:cover}
+.caption{padding:22px}.caption small{color:var(--blue);font-weight:650}.caption h3{font-size:20px;margin:6px 0 10px}
+#editor #proof{background:none;padding:0;margin:0;line-height:1.75}
+#assets>*{display:block;margin-top:18px}#save-copy{width:100%;padding:13px;margin-bottom:12px;font-weight:650}
+#warn:empty{display:none}#warn{font-size:14px;color:#234da1}
+@media(max-width:1130px){.studio{grid-template-columns:1fr}.live{position:static}}
+@media(max-width:600px){.sheet{padding:18px}.switch{display:grid;grid-template-columns:1fr 1fr;gap:4px}.switch button{padding:10px 0}.drop{grid-template-columns:38px minmax(0,1fr);padding:14px}.actions{grid-column:1/-1}.actions button{flex:1;min-height:42px}.symbol{width:38px;height:38px}}
+</style>
 <header><img width="132" src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder"><a href="./">관리자 홈</a></header>
 <div class="notice"><b>미리보기</b> 예시 데이터입니다. 새로고침하면 변경 사항이 초기화됩니다.</div>
 <main><nav aria-label="관리 메뉴"></nav><section><div id="panel"></div><p id="feedback" role="status"></p></section></main>
@@ -42,28 +67,54 @@ nav button{color:#38445a;font-weight:550}
 <script>
 const $=s=>document.querySelector(s), labels=['대시보드','문의·상담','홍보 자료','사이트 설정','데이터 내보내기'],states=['신규','상담 중','도입 확정','종료'];
 const rows=[['예시 중학교 A','MY A.I 진로캠프',0,'3차시 운영 가능 여부'],['예시 고등학교 B','대입은 전략이다',1,'계열별 멘토링 일정'],['예시 중학교 C','C-Finder 검사',2,'학급 단위 검사 신청'],['예시 고등학교 D','C-Finder 검사',0,'결과지 제공 방식']];
-let page=0,filter=-1,query='',notice=true,selected=0;
+let page=location.hash==='#materials'?2:0,filter=-1,query='',notice=true,selected=0;
 const options=states.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');
 function list(){
  const matches=rows.map(([school,program,status],i)=>(filter<0||status===filter)&&(school+program).toLowerCase().includes(query.trim().toLowerCase())?'<div class="line row"><div><b>'+school+'</b><small>'+program+'</small></div><div><span data-state="'+['new','consulting','confirmed','closed'][status]+'">'+states[status]+'</span> <button data-row="'+i+'" aria-label="'+school+' 문의 상세">상세 보기</button></div></div>':'').join('');
  $('#list').innerHTML=matches||'<p>조건에 맞는 문의가 없습니다.</p>';
 }
-const copies=['C-Finder 진단 결과를 중학교의 직업 탐색과 고등학교의 계열 선택에 활용합니다.','','',''];
-const media=Array.from({length:4},()=>({}));let tab=0;
+const topics=['중학교 캠프','고등학교 캠프','학교 협력','공지사항'];
+const titles=['MY A.I 진로캠프','대입은 전략이다','학교와 함께하는 진로교육','공지사항'];
+const copies=['C-Finder로 나의 진로 유형을 확인하고 AI를 활용해 미래 직업을 탐색합니다.','C-Finder로 관심 계열을 확인하고 멘토와 함께 나만의 대입 전략을 세웁니다.','사자가온다(주)는 학교와 업무협약을 맺고 학교별 교육 목표에 맞춰 진로교육을 운영합니다.',''];
+const media=topics.map(()=>({}));let tab=0;
+const slots=['캠프 사진','교구 사진','운영계획안 PDF'];
 function editor(){
  const box=$('#editor');if(!box)return;
- box.innerHTML='<h2>홍보 자료 편집</h2><small>이 화면에서만 확인할 수 있습니다. 새로고침 전에 문안을 내려받아 주세요. 선택한 파일은 서버로 전송되지 않습니다.</small><label>편집할 항목<select id="topic"><option>중학교 진로캠프</option><option>고등학교 진로캠프</option><option>학교 협력 소개</option><option>공지사항</option></select></label><label>소개 문구<textarea rows="4" maxlength="4000"></textarea></label><div id="files"></div><h2>미리보기</h2><p id="proof"></p><div id="assets"></div><button class="primary" id="save-copy">전체 문안 내려받기</button>';
- const topic=$('#topic'),area=box.querySelector('textarea');
- topic.selectedIndex=tab;topic.onchange=()=>{tab=topic.selectedIndex;editor()};
- area.value=copies[tab];area.oninput=()=>{copies[tab]=area.value;$('#proof').textContent=area.value||'소개 문구를 입력해 주세요.'};area.oninput();
- for(const key of tab<2?['캠프 사진','교구 사진','운영계획안 PDF']:[]){
-  const pdf=key.endsWith('PDF'),label=document.createElement('label'),input=document.createElement('input');
-  label.textContent=key;input.type='file';input.accept=pdf?'application/pdf':'image/jpeg,image/png,image/webp';label.append(input);$('#files').append(label);
-  const old=media[tab][key];
-  input.onchange=()=>{const f=input.files[0];if(!f)return;if(!input.accept.split(',').includes(f.type)||f.size>20971520){input.value='';alert('지원 형식과 20MB 용량 제한을 확인해 주세요.');return}if(old)URL.revokeObjectURL(old.url);media[tab][key]={name:f.name,url:URL.createObjectURL(f)};editor()};
-  if(old){const el=document.createElement(pdf?'a':'img');if(pdf){el.href=old.url;el.textContent=old.name;el.target='_blank';el.rel='noopener'}else{el.src=old.url;el.alt=key}const del=document.createElement('button');del.textContent=key+' 제거';del.onclick=()=>{URL.revokeObjectURL(old.url);delete media[tab][key];editor()};$('#assets').append(el,del)}
- }
- $('#save-copy').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([copies.map((v,i)=>topic.options[i].text+'\n'+v).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='cfinder-drafts.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+ box.innerHTML='<div class="switch" role="group" aria-label="편집 항목"></div><div class="studio"><section class="sheet"><h2>소개 문구</h2><textarea aria-label="소개 문구" maxlength="4000" placeholder="소개할 내용을 작성해 주세요."></textarea><small id="count"></small><div id="files"></div><p role="status" id="warn"></p></section><section class="sheet live"><div class="line"><h2>미리보기</h2><span class="tag">예시 화면</span></div><article><div id="cover"></div><div class="caption"><small id="category"></small><h3></h3><p id="proof"></p><div id="assets"></div></div></article><button class="primary" id="save-copy">전체 문안 다운로드</button><small>문안만 TXT로 저장됩니다. 선택한 파일은 서버에 전송되지 않습니다.</small></section></div>';
+ topics.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',i===tab);b.onclick=()=>{tab=i;editor();$('.switch [aria-pressed=true]').focus({preventScroll:true})};$('.switch').append(b)});
+ $('#category').textContent=tab<2?['중등 · 중1~3 · 6차시','고등 · 고1~2 · 3차시'][tab]:topics[tab];
+ $('.caption h3').textContent=titles[tab];
+ const area=box.querySelector('textarea');area.value=copies[tab];
+ area.oninput=()=>{copies[tab]=area.value;$('#proof').textContent=area.value||'작성한 내용이 여기에 표시됩니다.';$('#count').textContent=area.value.length.toLocaleString()+' / 4,000자'};area.oninput();
+ if(tab<2)renderFiles();
+ $('#save-copy').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+copies.map((v,i)=>topics[i]+'\n'+v).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='cfinder-drafts.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+}
+function renderFiles(){
+ const files=$('#files'),items=media[tab];files.innerHTML='<div class="line"><h2>첨부 자료</h2><small>파일당 최대 20MB</small></div>';
+ $('#cover').textContent='캠프 사진을 선택하면 여기에 표시됩니다.';
+ $('#assets').replaceChildren();
+ slots.forEach((key,i)=>{
+  const pdf=i===2,old=items[key],row=document.createElement('div');row.className='drop';
+  row.innerHTML='<span class="symbol" aria-hidden="true">'+(pdf?'PDF':'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4 3 3 4-5 5 6"/></svg>')+'</span><div><b></b><small></small></div><div class="actions"><button></button><input type="file" hidden></div>';
+  const input=row.querySelector('input'),btn=row.querySelector('button');input.accept=pdf?'application/pdf':'image/jpeg,image/png,image/webp';
+  row.querySelector('b').textContent=key;row.querySelector('small').textContent=old?old.name+' · '+Math.ceil(old.size/1024)+' KB':pdf?'PDF 문서':'JPG, PNG, WebP';
+  btn.textContent=old?'교체':'파일 선택';btn.setAttribute('aria-label',key+' '+btn.textContent);btn.onclick=()=>input.click();
+  function change(file){
+   if(file&&(!input.accept.split(',').includes(file.type)||!file.size||file.size>20971520)){input.value='';$('#warn').textContent='파일 형식과 용량을 확인해 주세요.';return}
+   if(old)URL.revokeObjectURL(old.url);
+   if(file)items[key]={name:file.name,size:file.size,url:URL.createObjectURL(file)};else delete items[key];
+   renderFiles();$('#warn').textContent=key+(file?' 선택 완료':' 제거 완료');$('#files').querySelectorAll('.drop')[i].querySelector('button').focus({preventScroll:true});
+  }
+  input.onchange=()=>{if(input.files[0])change(input.files[0])};
+  row.ondragover=e=>{e.preventDefault();row.classList.add('over')};row.ondragleave=()=>row.classList.remove('over');row.ondrop=e=>{e.preventDefault();row.classList.remove('over');if(e.dataTransfer.files[0])change(e.dataTransfer.files[0])};
+  if(old){
+   const del=document.createElement('button');del.textContent='삭제';del.setAttribute('aria-label',key+' 삭제');del.onclick=()=>change(null);row.querySelector('.actions').append(del);
+   const el=document.createElement(pdf?'a':'img');
+   if(pdf){el.href=old.url;el.textContent='운영계획안 PDF 열기';el.target='_blank';el.rel='noopener'}else{el.src=old.url;el.alt=key;el.onerror=()=>{$('#warn').textContent='사진을 표시할 수 없습니다. 다른 사진을 선택해 주세요.'}}
+   if(i===0)$('#cover').replaceChildren(el);else $('#assets').append(el);
+  }
+  files.append(row);
+ });
 }
 function draw(){
  $('#feedback').textContent='';
@@ -73,7 +124,7 @@ function draw(){
  html+=page===0?'<div class="stats">'+['전체 문의',...states.slice(0,3)].map((x,i)=>'<button data-filter="'+(i-1)+'">'+x+'<strong>'+rows.filter(r=>!i||r[2]===i-1).length+'건</strong></button>').join('')+'</div>':'';
  html+='<div class="box"><h2>학교별 문의</h2>'+(page===1?'<div class="line"><input type="search" aria-label="학교 또는 프로그램 검색" placeholder="학교 또는 프로그램 검색"><select id="filter" aria-label="상담 상태 필터"><option value="-1">전체 상태</option>'+options+'</select></div>':'')+'<div id="list"></div></div>';
  }
- if(page===2)html+='<div class="box" id="editor"></div><div class="box"><h2>홍보페이지 자료 현황</h2><small>12월 8일 기준 · 자료 업로드는 연결 전입니다.</small>'+[['검사 개발 배경','아주대학교 로고 및 공동개발 문구 반영','research'],['학교 협력','업무협약 5개교 반영','research'],['중등·고등 캠프','운영계획안 PDF, 교구 사진, 기사 링크 필요','programs'],['샘플 결과지','고등학생용 PDF 제공','results-preview']].map(([a,b,c])=>'<div class="line row"><div><b>'+a+'</b><small>'+b+'</small></div><a href="../#'+c+'">페이지 확인</a></div>').join('')+'</div>';
+ if(page===2)html+='<div class="box" id="editor"></div><div class="box"><h2>홍보페이지 자료 현황</h2><small>12월 8일 기준</small>'+[['검사 개발 배경','아주대학교 로고 및 공동개발 문구 반영','research'],['학교 협력','업무협약 5개교 반영','research'],['중등·고등 캠프','운영계획안 PDF, 교구 사진, 기사 링크 필요','programs'],['샘플 결과지','고등학생용 PDF 제공','results-preview']].map(([a,b,c])=>'<div class="line row"><div><b>'+a+'</b><small>'+b+'</small></div><a href="../#'+c+'">페이지 확인</a></div>').join('')+'</div>';
  if(page===3)html+='<div class="box"><h2>홈페이지 수정 안내</h2><label><input type="checkbox" id="notice" '+(notice?'checked':'')+'> 접속 시 안내 팝업 표시</label><button id="apply">미리보기에 적용</button><p id="sample">'+(notice?'현재 홈페이지를 수정하고 있습니다.':'팝업 숨김')+'</p><small>실제 홈페이지 설정과 운영 계정은 서버 연결 후 관리할 수 있습니다.</small></div>';
  if(page===4)html+='<div class="box"><h2>문의 목록</h2><p>예시 학교명, 프로그램, 상담 상태를 CSV로 내려받습니다.</p><button id="csv">예시 CSV 다운로드</button></div>';
  $('#panel').innerHTML=html;editor();
@@ -82,7 +133,7 @@ function draw(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.page!=null||b.dataset.filter!=null){page=+(b.dataset.page??1);filter=+(b.dataset.filter??-1);query='';draw()}
+ if(b.dataset.page!=null||b.dataset.filter!=null){page=+(b.dataset.page??1);history.replaceState(null,'',location.pathname+(page===2?'#materials':''));filter=+(b.dataset.filter??-1);query='';draw()}
  if(b.dataset.row!=null){selected=+b.dataset.row;const r=rows[selected];$('#title').textContent=r[0];$('#detail').textContent=r[1]+' · '+r[3];$('#stage').innerHTML=options;$('#stage').value=r[2];$('dialog').returnValue='';$('dialog').showModal()}
  if(b.id==='apply'){notice=$('#notice').checked;draw();$('#feedback').textContent='미리보기에 적용했습니다.'}
  if(b.id==='csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff학교,프로그램,상담 상태\r\n'+rows.map(r=>[r[0],r[1],states[r[2]]].join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='cfinder-example.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -90,5 +141,6 @@ document.addEventListener('click',e=>{
 $('dialog').onclose=()=>{if($('dialog').returnValue==='save'){rows[selected][2]=+$('#stage').value;draw();$('#feedback').textContent='예시 상담 상태를 변경했습니다.'}};
 draw();
 </script></html>
+
 
 
