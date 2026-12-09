@@ -101,12 +101,17 @@
   <dialog class="cf-maintenance-notice" id="cf-maintenance-notice" aria-labelledby="cf-maintenance-title" aria-describedby="cf-maintenance-copy"><div class="cf-maintenance-inner"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38"><h2 id="cf-maintenance-title">현재 홈페이지 수정 중입니다.</h2><p id="cf-maintenance-copy">더 나은 서비스 제공을 위해 홈페이지의 디자인 및 콘텐츠를 개선하고 있습니다.<br>일부 내용은 수정될 수 있으니 이용에 참고 부탁드립니다.</p><form method="dialog"><button type="submit" autofocus>확인</button></form></div></dialog>
 <script>
 {
- const camp = new URLSearchParams(location.search).get('camp');
+ const params = new URLSearchParams(location.search);
+ const camp = params.get('camp');
+ const intent = params.get('intent');
  const choice = camp === 'middle' ? ['중학생','MY A.I 진로캠프'] : camp === 'high' ? ['고등학생','대입은 전략이다'] : null;
  if(choice){
    const grade=document.getElementById('inquiry-grade'), message=document.getElementById('inquiry-message');
    if(!grade.value) grade.value=choice[0];
    if(!message.value) message.value='['+choice[1]+'] 운영을 문의합니다.\n';
+ } else if(intent === 'assessment' || intent === 'program') {
+   const message=document.getElementById('inquiry-message');
+   if(message && !message.value) message.value=intent === 'assessment' ? 'C-Finder 검사 구매 및 도입을 문의합니다.\n' : 'C-Finder 연계 진로교육 프로그램 운영을 문의합니다.\n';
  }
 }
 </script></body>
