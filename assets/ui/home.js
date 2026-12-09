@@ -119,13 +119,16 @@ export function renderHome() {
  </section>
  <nav class="cf-quick-paths" aria-label="주요 이용 안내"><a href="#types"><strong>진로 유형</strong><span>RIASEC 6가지 기본 유형</span></a><a href="#results-preview"><strong>결과지 예시</strong><span>실제 고등학생용 결과지</span></a><a href="./about/#guide"><strong>학교·기관 도입</strong><span>검사 이용 방법 및 문의</span></a></nav>
  <section id="cf-purpose" class="cf-purpose" aria-labelledby="cf-purpose-title"><style>
-.cf-editorial .cf-purpose{box-sizing:border-box;margin:48px auto;padding:48px 40px;background:#f4f7ff;border:1px solid #e0e8fa;border-radius:20px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;word-break:keep-all;overflow-wrap:anywhere}
-.cf-purpose h2{font-size:clamp(22px,2.5vw,34px);line-height:1.4;letter-spacing:-.035em;margin:0;color:#17243d;font-weight:750}
-.cf-purpose h2 span{display:block;color:#1957ef;margin-top:8px}
-.cf-purpose p{font-size:16px;line-height:1.75;margin:0;color:#394862}
-.cf-purpose p+p{margin-top:12px}
-.cf-purpose .cf-purpose-summary{margin-top:20px;padding-top:16px;border-top:1px solid #dce5f7;font-weight:700;color:#1957ef}
-@media(max-width:767px){.cf-editorial .cf-purpose{grid-template-columns:1fr;gap:20px;padding:26px 20px;margin:28px auto;border-radius:14px}.cf-purpose p{font-size:15px}.cf-purpose h2{font-size:23px}}
+/* Dec 9 feedback: use the existing editorial scale and palette. */
+.cf-editorial .cf-purpose{box-sizing:border-box;width:100%;padding:clamp(24px,3.2vw,44px);background:#f4f7ff;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:clamp(24px,4vw,56px);word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.cf-purpose>div{min-width:0}
+.cf-purpose h2{font-size:var(--cf-section-title,28px);line-height:1.38;letter-spacing:-.035em;margin:0;color:var(--cf-ink,#191919);font-weight:730}
+.cf-purpose h2 span{display:block;color:#1957ef;margin-top:12px}
+.cf-purpose p{font-size:var(--cf-body,16px);line-height:1.75;margin:0;color:#242424}
+.cf-purpose p+p{margin-top:10px}
+.cf-purpose .cf-purpose-summary{margin-top:18px;padding-top:14px;border-top:1px solid #d6e0f2;font-weight:700;color:#1957ef}
+@media(max-width:850px){.cf-editorial .cf-purpose{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:480px){.cf-editorial .cf-purpose{padding:22px 18px;gap:16px}.cf-purpose h2 span{margin-top:8px}}
 </style><div><h2 id="cf-purpose-title">좋아하는 것, 잘하는 것,<br>중요하게 생각하는 것.<span>진로 탐색에서 모두 살펴보고 있나요?</span></h2></div><div><p>청소년의 진로 탐색에는 흥미뿐만 아니라 적성과 가치관에 대한 종합적인 이해가 필요합니다.</p><p>C-Finder는 영역별 개별 검사와 긴 검사 시간의 한계를 보완하고, 학교 교육 및 상담 현장에서 활용할 수 있도록 개발된 단축형 통합 진로검사입니다.</p><p class="cf-purpose-summary">10분 이내, 세 가지 관점에서 발견하는 나만의 진로 프로파일.</p></div></section>
  <section id="overview" class="cf-discovery cf-official-overview" aria-labelledby="cf-discovery-title"><div class="cf-official-copy"><h2 id="cf-discovery-title" class="lab-section-heading">흥미·적성·가치관 통합 검사</h2><strong class="cf-target">검사 대상 · 중학생 및 고등학생</strong><p>C-Finder는 홀랜드의 성격유형(RIASEC) 이론을 바탕으로 진로 탐색의 핵심인 흥미, 적성, 가치관을 하나의 검사로 통합하여 나만의 진로 프로파일을 제시하는 단축형 진로검사입니다.</p><p>10분 이내의 간편한 검사를 통해 자신의 진로 특성을 파악하고, RIASEC 유형과 세부 분석 결과를 바탕으로 나만의 진로 방향을 탐색할 수 있습니다.</p></div><div class="cf-analysis cf-analysis-integrated" aria-label="흥미 27개, 적성 13개, 가치관 9개 하위 요인을 통합하여 개인별 진로 프로파일 제공"><div class="cf-integration-visual" aria-hidden="true"><svg class="cf-integration-diagram" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg"><circle cx="240" cy="176" r="158" fill="none" stroke="#E4ECFB" stroke-width="1" stroke-dasharray="4 7"/><circle cx="174" cy="125" r="99" fill="#E6EFFF" stroke="#B7CDF9" stroke-width="1.5"/><circle cx="306" cy="125" r="99" fill="#D2E3FF" fill-opacity=".86" stroke="#A8C4FA" stroke-width="1.5"/><circle cx="240" cy="239" r="99" fill="#BBD3FF" fill-opacity=".74" stroke="#9DBCF6" stroke-width="1.5"/><g fill="#1749CF" text-anchor="middle" font-size="24" font-weight="700"><text x="142" y="108">흥미</text><text x="338" y="108">적성</text><text x="240" y="284">가치관</text></g><g fill="#315AAB" text-anchor="middle" font-size="15" font-weight="500"><text x="142" y="132">27개 요인</text><text x="338" y="132">13개 요인</text><text x="240" y="308">9개 요인</text></g><circle cx="240" cy="167" r="61" fill="#1957EF" stroke="white" stroke-width="4"/><g fill="white" text-anchor="middle"><text x="240" y="160" font-size="21" font-weight="750">C-Finder</text><text x="240" y="185" font-size="16" font-weight="550">통합 분석</text></g></svg></div><div class="cf-integration-copy"><div class="cf-integration-domains"><article><div class="cf-integration-label"><h3>흥미</h3></div><p>개인이 선호하거나 관심을 가지는 활동 및 직업 영역</p><div class="cf-integration-count"><strong>27</strong><span>개 하위 요인</span></div></article><article><div class="cf-integration-label"><h3>적성</h3></div><p>자신이 잘한다고 생각하거나 능력을 발휘할 수 있는 영역</p><div class="cf-integration-count"><strong>13</strong><span>개 하위 요인</span></div></article><article><div class="cf-integration-label"><h3>가치관</h3></div><p>개인의 직업 선택과 행동을 결정하는 신념과 기준</p><div class="cf-integration-count"><strong>9</strong><span>개 하위 요인</span></div></article></div><div class="cf-integration-result"><strong>개인별 진로 프로파일</strong><span><b>49개</b> 하위 요인</span></div></div></div><div class="cf-official-features" aria-label="C-Finder 주요 특징"><article><h3>학교급별 맞춤 검사</h3><p>중학생·고등학생별 맞춤 문항 구성</p></article><article><h3>10분 이내</h3><p>단축형(Short-form) 진로검사</p></article><article><h3>개인별 진로 프로파일</h3><p>흥미·적성·가치관 통합 분석</p></article><article><h3>최종 진로 유형</h3><p>RIASEC 유형 및 추천 직업 안내</p></article></div></section>
  <section id="types" class="lab-types" aria-labelledby="lab-types-title">
@@ -181,32 +184,33 @@ export function renderHome() {
 @media(max-width:410px){#programs .kit{grid-template-columns:1fr}#programs .kit span{display:flex;align-items:center;justify-content:space-between;padding:10px}#programs .kit small{margin:0}}
 </style><div class="cf-credit"><b><img src="https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261208-052452-1000022452-c7cac055.webp" alt="아주대학교" width="52" height="52" style="display:block;width:52px;height:52px;object-fit:contain"></b><div><small>공동개발</small><strong>아주대 심리학과 최윤영 교수님(측정평가연구센터)과 공동개발했습니다.</strong></div></div><style>
 #research .cf-research-summary{margin:0 0 24px;text-align:left;word-break:keep-all}
-#research .cf-research-summary h3{font-size:clamp(20px,2vw,28px);line-height:1.4;letter-spacing:-.03em;margin:0 0 8px;color:#17243d}
-#research .cf-research-summary p{margin:0;line-height:1.7;color:#394862}
-#research .cf-research-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:stretch;text-align:left;word-break:keep-all}
-#research .cf-research-sample{background:#f4f7ff;border:1px solid #dfe5f5;border-radius:16px;padding:30px;display:flex;flex-direction:column;justify-content:center;min-width:0}
-#research .cf-research-sample p{margin:0;color:#394862;font-size:16px}
-#research .cf-research-total{display:block;color:#1957ef;font-size:clamp(48px,6vw,76px);font-weight:750;line-height:1.2;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:12px 0 26px}
-#research .cf-research-total small{font-size:24px;margin-left:4px}
-#research .cf-sample-bar{height:14px;display:flex;overflow:hidden;border-radius:8px;background:#a8c5ff}
+#research .cf-research-summary h3{font-size:var(--cf-sub-title,20px);line-height:1.45;letter-spacing:-.025em;font-weight:700;margin:0 0 8px;color:var(--cf-ink,#191919)}
+#research .cf-research-summary p{font-size:var(--cf-body,16px);margin:0;line-height:1.75;color:#242424}
+#research .cf-research-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(18px,3vw,40px);align-items:stretch;text-align:left;word-break:keep-all}
+#research .cf-research-sample{box-sizing:border-box;background:#f4f7ff;border-radius:12px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+#research .cf-research-sample p{margin:0;color:#242424;font-size:var(--cf-body,16px);font-weight:650}
+#research .cf-research-total{display:block;color:#1957ef;font-size:clamp(48px,5.5vw,68px);font-weight:750;line-height:1.15;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:10px 0 24px}
+#research .cf-research-total small{font-size:22px;margin-left:4px;font-weight:650}
+#research .cf-sample-bar{height:12px;display:flex;overflow:hidden;border-radius:6px;background:#a8c5ff}
 #research .cf-sample-bar span{width:50.314465%;background:#1957ef}
-#research .cf-sample-labels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#research .cf-sample-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 #research .cf-sample-labels div:last-child{text-align:right}
-#research .cf-sample-labels strong{display:block;color:#17243d;font-size:24px;line-height:1.4}
-#research .cf-sample-labels span{font-size:14px;color:#394862}
-#research .cf-research-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#research .cf-research-methods article{border:1px solid #dfe5f5;border-radius:12px;padding:20px;background:white;min-width:0}
-#research .cf-research-methods h3{font-size:17px;line-height:1.45;color:#17243d;margin:0 0 8px}
-#research .cf-research-methods p{font-size:15px;line-height:1.65;color:#394862;margin:0}
-
-@media(max-width:850px){#research .cf-research-data{grid-template-columns:1fr;gap:16px}}
-@media(max-width:540px){#research .cf-research-sample{padding:24px 20px}#research .cf-research-methods{grid-template-columns:1fr;gap:10px}#research .cf-research-methods article{padding:17px}}
+#research .cf-sample-labels strong{display:block;color:var(--cf-ink,#191919);font-size:22px;line-height:1.45;font-variant-numeric:tabular-nums}
+#research .cf-sample-labels span{font-size:14px;color:#242424;display:inline-flex;align-items:center;gap:6px}
+#research .cf-sample-labels span:before{content:'';width:9px;height:9px;flex:none;border-radius:2px;background:#1957ef}
+#research .cf-sample-labels div:last-child span:before{background:#a8c5ff}
+#research .cf-research-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+#research .cf-research-methods article{border:0;border-top:1px solid #dce3ef;border-radius:0;padding:18px 0;background:transparent;min-width:0}
+#research .cf-research-methods h3{font-size:var(--cf-sub-title,20px);line-height:1.45;font-weight:700;color:var(--cf-ink,#191919);letter-spacing:-.025em;margin:0 0 8px}
+#research .cf-research-methods p{font-size:var(--cf-body,16px);line-height:1.75;color:#242424;margin:0;overflow-wrap:break-word}
+@media(max-width:850px){#research .cf-research-data{grid-template-columns:minmax(0,1fr);gap:22px}}
+@media(max-width:540px){#research .cf-research-sample{padding:22px 18px}#research .cf-research-methods{grid-template-columns:minmax(0,1fr);gap:0}#research .cf-research-methods article{padding:15px 0}}
 </style><div class="cf-research-summary"><h3>검사 시간은 짧게, 개발 과정은 체계적으로.</h3><p>C-Finder는 진로 이론과 선행연구, 현직 진로교사의 의견, 중·고등학생 대상 예비검사 및 통계 분석을 바탕으로 개발되었습니다.</p></div><div class="cf-research-data"><div class="cf-research-sample"><p>중·고등학생 대상 예비검사</p><strong class="cf-research-total">795<small>명</small></strong><div class="cf-sample-bar" aria-hidden="true"><span></span></div><div class="cf-sample-labels"><div><span>중학생</span><strong>400명</strong></div><div><span>고등학생</span><strong>395명</strong></div></div></div><div class="cf-research-methods"><article><h3>Holland RIASEC 이론</h3><p>홀랜드의 성격유형 이론과 선행연구를 바탕으로 흥미·적성·가치관을 통합 분석합니다.</p></article><article><h3>현직 진로교사 FGI</h3><p>하위 요인 및 문항 타당성, 용어 적합성, 적용 용이성 검토</p></article><article><h3>학교급별 맞춤 문항 개발</h3><p>중학생·고등학생의 어휘 수준 및 난이도 차이 반영</p></article><article><h3>통계적 문항 분석</h3><p>기술통계, 난이도, 변별도, 내적 신뢰도 분석을 통한 최종 문항 선정</p></article></div></div><div class="school-links"><h3>학교와 함께하는 진로교육</h3><p>사자가온다(주)는 학교와 업무협약(MOU)을 맺고 학교별 교육 목표에 맞춰 진로교육을 운영합니다.</p><dl><dt>서울대학교사범대학부설초등학교</dt><dd>디지털 기반 진로교육</dd><dt>석문중학교</dt><dd>청소년 진로 탐색과 기업가정신 교육</dd><dt>동국대학교사범대학부속홍제중학교</dt><dd>AI 기반 진로·진학 교육</dd><dt>인항고등학교</dt><dd>진로 탐색과 지속가능발전목표 연계 교육</dd><dt>대광고등학교</dt><dd>기업가정신 교육</dd></dl></div></section>
  <section id="cf-field-use" class="cf-field-use" aria-labelledby="cf-field-use-title"><style>
 .cf-editorial .cf-field-use{margin:48px auto;word-break:keep-all;overflow-wrap:anywhere}
 #cf-field-use .cf-field-heading{text-align:left;margin-bottom:22px}
-#cf-field-use h2{font-size:clamp(22px,2.5vw,30px);line-height:1.4;letter-spacing:-.035em;color:#17243d;margin:0 0 10px;font-weight:750}
-#cf-field-use .cf-field-heading p{font-size:16px;line-height:1.7;color:#394862;margin:0}
+#cf-field-use h2{font-size:var(--cf-section-title,28px);line-height:1.38;letter-spacing:-.035em;color:var(--cf-ink,#191919);margin:0 0 12px;font-weight:730}
+#cf-field-use .cf-field-heading p{font-size:var(--cf-body,16px);line-height:1.75;color:#242424;margin:0}
 #cf-field-use .cf-field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #cf-field-use article{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;min-width:0;background:white;border:1px solid #dfe5f5;border-radius:14px;padding:24px;text-align:left}
 #cf-field-use .cf-field-icon{display:grid;place-items:center;width:42px;height:42px;background:#eef3ff;border-radius:10px;color:#1957ef;margin-bottom:16px}
