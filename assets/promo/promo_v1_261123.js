@@ -35,7 +35,11 @@ const prepareButton = inquiryForm.querySelector('[type="submit"]');
 const draftPanel = document.querySelector('#inquiry-draft');
 const draftBody = document.querySelector('#draft-body');
 const copyStatus = document.querySelector('#copy-status');
-const subject = '[C-Finder] 검사 도입 문의';
+const inquiryParams = new URLSearchParams(location.search);
+const camp = inquiryParams.get('camp');
+const intent = inquiryParams.get('intent');
+const inquiryKind = camp === 'middle' ? 'MY A.I 진로캠프 운영' : camp === 'high' ? '대입은 전략이다 캠프 운영' : intent === 'program' ? '연계 진로교육 프로그램 운영' : '검사 구매 및 도입';
+const subject = '[C-Finder] ' + inquiryKind + ' 문의';
 const recipient = 'sajagaonda@gmail.com';
 let draftText = '';
 
@@ -93,7 +97,7 @@ inquiryForm.addEventListener('submit', event => {
   const data = new FormData(inquiryForm);
   const value = name => String(data.get(name) || '').trim();
   draftText = [
-    'C-Finder 검사 도입에 관해 문의드립니다.', '',
+    'C-Finder ' + inquiryKind + '에 관해 문의드립니다.', '',
     `구분: ${value('role')}`, `이름: ${value('name')}`,
     `소속 학교·기관: ${value('school') || '미입력'}`,
     `연락처: ${value('phone') || '미입력'}`, `이메일: ${value('email')}`,
