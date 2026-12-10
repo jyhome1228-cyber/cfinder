@@ -49,17 +49,25 @@ function render() {
     route = {page:'home'};
   }
   document.title = 'C-Finder | ' + pageTitle(route.page);
+  const isNavigation = renderedPage !== undefined;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(renderedPage!==route.page){
   app.innerHTML = renderView(route, {tenant});
   renderedPage=route.page;
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (isNavigation && !reduceMotion) {
+    app.querySelector('main')?.animate(
+      [{opacity: 0.55, transform: 'translateY(6px)'}, {opacity: 1, transform: 'translateY(0)'}],
+      {duration: 240, easing: 'ease-out'}
+    );
+  }
+  if ('IntersectionObserver' in window && !reduceMotion) {
     const observer = new IntersectionObserver(entries => {
       for (const {target, isIntersecting} of entries) {
         if (isIntersecting) target.classList.add('is-in-view');
         if (isIntersecting || !target.isConnected) observer.unobserve(target);
       }
     }, { threshold: 0.25 });
-    for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline')) {
+    for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline, .cf-program-method .cf-education-flow')) {
       observer.observe(target);
     }
   }
@@ -72,15 +80,19 @@ function render() {
   for(const link of app.querySelectorAll('#cf-main-nav a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current',route.page==='report'?'page':'location');else link.removeAttribute('aria-current');}
   const anchor = ['overview','types','guide','results-preview','programs','research','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
   if (anchor) { requestAnimationFrame(() => {const target=anchor.querySelector('h2,h3')||anchor;
-    const align=()=>{
+    const align=(behavior = 'instant')=>{
       if(!target.isConnected)return;
       const header=document.querySelector('.site-header');
       const offset=header && ['fixed','sticky'].includes(getComputedStyle(header).position)?header.getBoundingClientRect().height:0;
-      window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-offset-24,behavior:'instant'});
+      window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-offset-24,behavior});
     };
-    align();
-    const initial=window.scrollY;
-    document.fonts?.ready.then(()=>{if(Math.abs(window.scrollY-initial)<2)align();});const heading=anchor.querySelector('h2,h3');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}); }
+    const smooth = isNavigation && !reduceMotion;
+    align(smooth ? 'smooth' : 'instant');
+    if (!smooth) {
+      const initial = window.scrollY;
+      document.fonts?.ready.then(() => { if (Math.abs(window.scrollY - initial) < 2) align(); });
+    }
+    const heading=anchor.querySelector('h2,h3');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}); }
   else { window.scrollTo({top:0,behavior:'instant'}); app.querySelector('#page-heading')?.focus({preventScroll:true}); }
 }
 let lastRiasecTrigger = null;
