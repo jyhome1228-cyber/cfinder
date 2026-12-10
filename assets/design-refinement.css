@@ -625,7 +625,7 @@ body .cf-adoption-links{padding-block:20px 36px}
 }
 
 #main .cf-page-title {
-  font-size: clamp(30px, 3.2vw, 42px);
+  font-size: clamp(24px, 2.56vw, 33.6px);
   font-weight: 730;
   line-height: 1.2;
   letter-spacing: -.035em;
