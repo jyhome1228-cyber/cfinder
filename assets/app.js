@@ -1,6 +1,6 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-contact-page';
+import { renderView, pageTitle } from './ui/views.js?v=20261210-report-preview';
 import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-contact-page';
 import { letterArt } from './ui/letter-art.js';
 
