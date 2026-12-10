@@ -236,12 +236,12 @@ export function renderHome() {
  <section id="faq" class="lab-faq" aria-labelledby="lab-faq-title">
    <div class="lab-faq-intro"><h2 id="lab-faq-title" class="lab-section-heading">자주 묻는 질문</h2><a href="./about/?intent=assessment#contact">검사 도입 문의</a></div>
    <div class="lab-faq-list">
-<details><summary>누가 검사할 수 있나요?</summary><div class="lab-faq-answer"><p>중학생과 고등학생이 대상입니다. 학교급에 맞는 문항으로 구성되어 있습니다.</p></div></details>
-<details><summary>검사 시간은 얼마나 걸리나요?</summary><div class="lab-faq-answer"><p>10분 이내의 단축형 진로검사입니다.</p></div></details>
-<details><summary>어떤 내용을 검사하나요?</summary><div class="lab-faq-answer"><p>흥미·적성·가치관을 통합 분석합니다. <a href="#overview">검사 소개</a>에서 자세한 내용을 확인할 수 있습니다.</p></div></details>
-<details><summary>어떤 결과지를 받나요?</summary><div class="lab-faq-answer"><p>개인별 진로 프로파일, 영역별 세부 분석, 최종 진로 유형 및 추천 직업을 제공합니다. <a href="#results-preview">결과지 보기</a></p></div></details>
-<details><summary>검사 비용은 얼마인가요?</summary><div class="lab-faq-answer"><p>학생 1인당 3,000원이며 검사 및 결과지가 포함됩니다.</p></div></details>
-<details><summary>학교나 개인은 어떻게 신청하나요?</summary><div class="lab-faq-answer"><p>학교·기관 도입 및 개인 이용 방법은 <a href="./about/#contact">도입 문의</a>를 통해 확인할 수 있습니다.</p></div></details>
+<details><summary>누가 검사할 수 있나요?</summary><div class="lab-faq-answer"><p>C-Finder는 중학생과 고등학생을 대상으로 합니다. 중등용과 고등용은 학교급에 맞는 문항으로 구성되어 있으며, 검사 결과는 중학교의 직업 탐색이나 고등학교의 계열 선택을 위한 참고 자료로 활용할 수 있습니다.</p></div></details>
+<details><summary>검사 시간은 얼마나 걸리나요?</summary><div class="lab-faq-answer"><p>C-Finder 검사는 10분 이내에 마칠 수 있습니다. 학교에서 단체로 진행할 경우, 검사 시간과 별도로 참여 방법을 안내하고 검사 후 결과를 읽어 보는 시간을 마련할 수 있습니다.</p></div></details>
+<details><summary>어떤 내용을 검사하나요?</summary><div class="lab-faq-answer"><p>좋아하는 활동과 관심 분야를 보는 흥미, 잘한다고 느끼는 영역을 살펴보는 적성, 직업을 선택할 때 중요하게 여기는 기준인 가치관을 함께 분석합니다. 세 영역의 구성은 <a href="#overview">검사 소개</a>에서 확인할 수 있습니다.</p></div></details>
+<details><summary>어떤 결과지를 받나요?</summary><div class="lab-faq-answer"><p>개인별 결과지에는 흥미·적성·가치관의 세부 점수와 주요 요인, 최종 진로 유형 및 추천 직업이 담깁니다. <a href="#results-preview">결과지 예시</a>에서 각 영역이 어떻게 표시되고 최종 유형으로 어떻게 이어지는지 확인할 수 있습니다.</p></div></details>
+<details><summary>검사 비용은 얼마인가요?</summary><div class="lab-faq-answer"><p>검사 비용은 학생 1인당 3,000원이며, 검사와 학생별 결과지 제공이 포함됩니다. 학교나 기관에서 단체 검사를 계획 중이라면 <a href="./about/?intent=assessment#contact">도입 문의</a>에서 참여 인원과 희망 일정을 알려주세요.</p></div></details>
+<details><summary>학교나 개인은 어떻게 신청하나요?</summary><div class="lab-faq-answer"><p>학교나 기관은 대상 학교급, 참여 인원, 희망 일정을 적어 문의해 주세요. 개인 이용을 원하시면 학생의 학교급과 이용 목적을 남겨주세요. 문의는 <a href="./about/#contact">도입 문의</a>에서 작성할 수 있습니다.</p></div></details>
 </div>
  </section>
  </div>`;
