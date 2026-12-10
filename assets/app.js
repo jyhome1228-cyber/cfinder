@@ -1,10 +1,11 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-faq-copy';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-faq-copy';
+import { renderView, pageTitle } from './ui/views.js?v=20261210-programs';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-programs';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
+const programContent = document.body.dataset.page === 'programs' ? app.querySelector('.cf-editorial')?.outerHTML : null;
 // Preserve a usable type label if an externally hosted letter image is unavailable.
 document.addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.hasAttribute('data-letter-asset')) {
@@ -43,8 +44,12 @@ document.querySelector('meta[name="theme-color"]').content = tenant.primaryColor
 let renderedPage;
 function setMenu(open){const button=app.querySelector('[data-action="toggle-menu"]');if(!button)return;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');app.querySelector('#cf-main-nav')?.classList.toggle('is-open',open);}
 function render() {
-  let route = parseRoute(location.hash);
-  if (!['home','report'].includes(route.page)) {
+  if (!programContent && location.hash === '#programs') {
+    location.replace('./programs/' + location.search);
+    return;
+  }
+  let route = programContent ? {page:'programs'} : parseRoute(location.hash);
+  if (!['home','report','programs'].includes(route.page)) {
     history.replaceState(null, '', location.pathname + location.search + '#home');
     route = {page:'home'};
   }
@@ -52,7 +57,7 @@ function render() {
   const isNavigation = renderedPage !== undefined;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(renderedPage!==route.page){
-  app.innerHTML = renderView(route, {tenant});
+  app.innerHTML = renderView(route, {tenant,programContent});
   renderedPage=route.page;
   if (isNavigation && !reduceMotion) {
     app.querySelector('main')?.animate(
@@ -67,7 +72,7 @@ function render() {
         if (isIntersecting || !target.isConnected) observer.unobserve(target);
       }
     }, { threshold: 0.25 });
-    for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline, .cf-program-method .cf-education-flow')) {
+    for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline, .cf-program-method .cf-education-flow, .school-links dl')) {
       observer.observe(target);
     }
   }
@@ -77,7 +82,7 @@ function render() {
   });
   }
   setMenu(false);
-  for(const link of app.querySelectorAll('#cf-main-nav a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current',route.page==='report'?'page':'location');else link.removeAttribute('aria-current');}
+  for(const link of app.querySelectorAll('#cf-main-nav a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current',route.page==='report'?'page':'location');else if (route.page !== 'programs') link.removeAttribute('aria-current');}
   const anchor = ['overview','types','guide','results-preview','programs','research','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
   if (anchor) { requestAnimationFrame(() => {const target=anchor.querySelector('h2,h3')||anchor;
     const align=(behavior = 'instant')=>{
