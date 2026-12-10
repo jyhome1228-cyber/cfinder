@@ -187,7 +187,7 @@ try {
  assert.equal(await about.locator('.menu-toggle').getAttribute('aria-expanded'),'true');
  await about.locator('a[href="#contact"]').first().click();
  await about.locator('#inquiry-form').waitFor();
- await about.locator('#inquiry-role').selectOption({label:'교사'});
+ await about.locator('#inquiry-role label').filter({hasText: /^교사$/}).click();
  await about.locator('#inquiry-name').fill('테스트 사용자');
  await about.locator('#inquiry-phone').fill('01012345678');
  await about.locator('#inquiry-email').fill('example@example.com');

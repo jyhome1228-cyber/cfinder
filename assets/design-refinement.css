@@ -329,3 +329,84 @@ body .cf-adoption-links{padding-block:20px 36px}
     gap: 10px;
   }
 }
+
+.cf-inquiry-role {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cf-inquiry-role legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+.cf-inquiry-role legend span {
+  color: #1957ef;
+}
+.cf-inquiry-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.cf-inquiry-options label {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+.cf-inquiry-options input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.cf-inquiry-options label span {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px;
+  border: 1px solid #ccd5e4;
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  word-break: keep-all;
+}
+.cf-inquiry-options label:hover span {
+  border-color: #1957ef;
+}
+.cf-inquiry-options input:checked + span {
+  color: #1746d1;
+  border-color: #1957ef;
+  background: #edf3ff;
+  box-shadow: inset 0 0 0 1px #1957ef;
+}
+.cf-inquiry-options input:focus-visible + span {
+  outline: 2px solid #1957ef;
+  outline-offset: 2px;
+}
+
+@media (max-width: 660px) {
+  .cf-inquiry-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cf-integration-diagram.is-in-view > :is(circle:not(:first-child), g) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cf-integration-reveal 560ms cubic-bezier(.2,.7,.3,1) both;
+  }
+  .cf-integration-diagram.is-in-view > circle:nth-child(3) { animation-delay: 100ms; }
+  .cf-integration-diagram.is-in-view > circle:nth-child(4) { animation-delay: 200ms; }
+  .cf-integration-diagram.is-in-view > g:nth-child(5),
+  .cf-integration-diagram.is-in-view > g:nth-child(6) { animation-delay: 240ms; }
+  .cf-integration-diagram.is-in-view > :nth-child(n+7) { animation-delay: 340ms; }
+}
+@keyframes cf-integration-reveal {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}

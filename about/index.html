@@ -31,14 +31,14 @@
   <link rel="stylesheet" href="../assets/promo/neutral-theme.css">
   <link rel="stylesheet" href="../assets/promo/site-unified.css?v=20261125-1025">
     <link rel="stylesheet" href="../assets/qa-mobile-layout.css?v=20261127-1444" />
-  <script type="module" src="../assets/promo/promo_v1_261123.js?v=20261210-qa25"></script>
+  <script type="module" src="../assets/promo/promo_v1_261123.js?v=20261210-camp-ui"></script>
   <script type="module" src="../assets/promo/intake.js"></script>
   <link rel="stylesheet" href="../assets/official-analysis.css?v=20261202-v05">
   <link rel="stylesheet" href="../assets/riasec-modal.css?v=20261202-v07">
   <link rel="stylesheet" href="../assets/report-programs.css?v=20261202-v10">
   <link rel="stylesheet" href="../assets/maintenance-notice.css?v=20261202-1">
   <script type="module" src="../assets/maintenance-notice.js?v=20261208-contact"></script>
-  <link rel="stylesheet" href="../assets/design-refinement.css?v=20261210-qa22">
+  <link rel="stylesheet" href="../assets/design-refinement.css?v=20261210-camp-ui">
   
 <script type="module" src="../assets/measurement.js?v=20261203-a07"></script>
   <script type="application/ld+json">
@@ -201,7 +201,15 @@
           <form id="inquiry-form" data-intake="disabled">
             <p class="form-heading"><span>* 필수 항목</span></p><p class="cf-form-hint">구분, 이름, 이메일은 필수 항목입니다. 전화번호와 소속은 선택 항목입니다.</p><p id="inquiry-errors" class="cf-form-errors" role="alert" hidden></p>
             <div class="form-grid">
-              <div class="field"><label for="inquiry-role">구분 <span>*</span></label><select id="inquiry-role" name="role" required><option value="">선택해 주세요</option><option>교사</option><option>교육기관 담당자</option><option>학부모</option><option>기타</option></select></div>
+              <fieldset class="field full cf-inquiry-role" id="inquiry-role">
+                <legend>구분 <span>*</span></legend>
+                <div class="cf-inquiry-options">
+                  <label><input type="radio" name="role" value="교사" id="inquiry-role-teacher" required><span>교사</span></label>
+                  <label><input type="radio" name="role" value="교육기관 담당자" id="inquiry-role-institution" required><span>교육기관 담당자</span></label>
+                  <label><input type="radio" name="role" value="학부모" id="inquiry-role-parent" required><span>학부모</span></label>
+                  <label><input type="radio" name="role" value="기타" id="inquiry-role-other" required><span>기타</span></label>
+                </div>
+              </fieldset>
               <div class="field"><label for="inquiry-name">이름 <span>*</span></label><input id="inquiry-name" name="name" autocomplete="name" maxlength="60" required></div>
               <div class="field full"><label for="inquiry-school">소속 학교 · 기관</label><input id="inquiry-school" name="school" autocomplete="organization" maxlength="100" placeholder="소속이 있다면 입력해 주세요"></div>
               <div class="field"><label for="inquiry-phone">연락처 (선택)</label><input id="inquiry-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="예: 010-1234-5678"></div>

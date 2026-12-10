@@ -1,7 +1,7 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-ui-hierarchy';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-ui-hierarchy';
+import { renderView, pageTitle } from './ui/views.js?v=20261210-camp-photo';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-camp-photo';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
@@ -57,6 +57,16 @@ function render() {
   if(renderedPage!==route.page){
   app.innerHTML = renderView(route, {tenant});
   renderedPage=route.page;
+  const diagram = app.querySelector('.cf-integration-diagram');
+  if (diagram && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.target.isConnected || entry.isIntersecting) {
+        if (entry.target.isConnected) entry.target.classList.add('is-in-view');
+        observer.disconnect();
+      }
+    }, { threshold: 0.25 });
+    observer.observe(diagram);
+  }
   app.querySelector('#cf-riasec-dialog')?.addEventListener('close', () => {
     if (lastRiasecTrigger?.isConnected) lastRiasecTrigger.focus({preventScroll:true});
     lastRiasecTrigger = null;

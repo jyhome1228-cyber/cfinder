@@ -47,6 +47,7 @@ let draftText = '';
 const errorSummary = document.querySelector('#inquiry-errors');
 inquiryForm.noValidate = true;
 prepareButton.disabled = false;
+const roleGroup = inquiryForm.querySelector('#inquiry-role');
 const fields = ['role','name','email','phone','count','consent'];
 const fieldMessages = {
  role: '문의 구분을 선택해 주세요.',
@@ -66,8 +67,11 @@ function fieldError(name) {
  if(name==='count') return !field.validity.badInput&&(!value||(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=100000))?'':fieldMessages[name];
  return '';
 }
+function fieldControl(name) {
+ return name === 'role' ? roleGroup : inquiryForm.elements.namedItem(name);
+}
 function markField(name,message){
- const field=inquiryForm.elements.namedItem(name);
+ const field=fieldControl(name);
  const id='inquiry-error-'+name;
  let note=document.getElementById(id);
  if(!note){note=document.createElement('p');note.id=id;note.className='cf-field-error';(field.closest('.field')||field.closest('.consent-area')).append(note);}
@@ -78,12 +82,12 @@ function markField(name,message){
  if(ids.length)field.setAttribute('aria-describedby',ids.join(' '));else field.removeAttribute('aria-describedby');
 }
 function updateErrorSummary(){
- const remaining=fields.filter(name=>inquiryForm.elements.namedItem(name).getAttribute('aria-invalid')==='true');
+ const remaining=fields.filter(name=>fieldControl(name).getAttribute('aria-invalid')==='true');
  errorSummary.hidden=!remaining.length;
  errorSummary.textContent=remaining.length?'입력 내용을 확인해 주세요. ('+remaining.length+'개 항목)':'';
 }
 for(const name of fields){
- const field=inquiryForm.elements.namedItem(name);
+ const field=fieldControl(name);
  const update=()=>{if(field.getAttribute('aria-invalid')==='true'){markField(name,fieldError(name));updateErrorSummary();}};
  field.addEventListener('input',update);field.addEventListener('change',update);
 }
@@ -93,7 +97,7 @@ inquiryForm.addEventListener('submit', event => {
  const invalid=[];
  for(const name of fields){const message=fieldError(name);markField(name,message);if(message)invalid.push(name);}
  updateErrorSummary();
- if(invalid.length){inquiryForm.elements.namedItem(invalid[0]).focus();return;}
+ if(invalid.length){(invalid[0] === 'role' ? roleGroup.querySelector('input') : fieldControl(invalid[0])).focus();return;}
   const data = new FormData(inquiryForm);
   const value = name => String(data.get(name) || '').trim();
   draftText = [
