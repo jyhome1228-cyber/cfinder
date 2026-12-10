@@ -116,7 +116,6 @@ export function renderHome() {
        <span class="cf-hero-reaction" role="status" aria-live="polite" aria-atomic="true"></span>
      </button>
    </div>
-   <dl class="cf-hero-facts"><div><dt>검사 대상</dt><dd>중·고등학생</dd></div><div><dt>검사 시간</dt><dd>10분 이내</dd></div><div><dt>검사 및 결과지</dt><dd>3,000원 <small>/ 학생 1인</small></dd></div></dl>
  </section>
  <nav class="cf-quick-paths" aria-label="주요 이용 안내"><a href="#types"><strong>진로 유형</strong><span>RIASEC 6가지 기본 유형</span></a><a href="#results-preview"><strong>결과지 예시</strong><span>실제 고등학생용 결과지</span></a><a href="./about/#guide"><strong>학교·기관 도입</strong><span>검사 이용 방법 및 문의</span></a></nav>
  <section id="cf-purpose" class="cf-purpose" aria-labelledby="cf-purpose-title"><style>

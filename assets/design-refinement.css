@@ -413,6 +413,7 @@ body .cf-adoption-links{padding-block:20px 36px}
 
 /* Extend the hero color to the viewport while aligning content to the page. */
 .shell-home .cf-editorial > .lab-hero {
+  min-height: 620px;
   margin: 0 0 clamp(24px, 3vw, 44px);
   padding: clamp(32px, 4vw, 60px) 0 clamp(24px, 3vw, 40px);
   border: 0;
@@ -473,9 +474,10 @@ body .cf-adoption-links{padding-block:20px 36px}
 }
 
 @media (min-width: 900px) {
-  .shell-home .cf-editorial .lab-hero {
+  .shell-home .cf-editorial > .lab-hero {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     gap: 22px clamp(24px, 4vw, 52px);
+    min-height: clamp(580px, 42vw, 620px);
   }
 
   .shell-home .cf-editorial .cf-hero-letter.cf-hero-visual {

@@ -1,7 +1,7 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-research-page';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-research-page';
+import { renderView, pageTitle } from './ui/views.js?v=20261210-hero-height';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-hero-height';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
@@ -35,7 +35,7 @@ if (introLoader) {
   } else {
     introLoader.hidden = false;
     try { sessionStorage.setItem('cfinder:brand-intro:v2', 'seen'); } catch { /* optional visual state */ }
-    window.setTimeout(closeBrandIntro, 2000);
+    window.setTimeout(closeBrandIntro, 760);
   }
 }
 
