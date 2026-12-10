@@ -201,3 +201,131 @@ body .cf-adoption-links{padding-block:20px 36px}
 .shell-home .cf-editorial .cf-purchase-specs>div{grid-template-columns:minmax(64px,.4fr) minmax(0,1fr);gap:8px}
 .shell-home .cf-editorial .cf-purchase-price strong{font-size:38px}
 }
+
+/* Keep the assessment decision and the program examples easy to find. */
+.shell-home .cf-editorial .lab-hero h1 {
+  margin: 0;
+  line-height: 1.24;
+}
+
+.shell-home .cf-editorial .lab-hero-actions {
+  gap: 10px;
+  margin: 22px 0 0;
+}
+
+.shell-home .cf-editorial .cf-purpose h2 {
+  font-size: clamp(19px, 2vw, 24px);
+}
+
+.shell-home .cf-editorial .cf-purpose h2 span {
+  font-size: var(--cf-section-title, 28px);
+}
+
+.cf-programs-editorial .cf-camp-editorial {
+  margin-top: 24px;
+}
+
+.cf-programs-editorial .cf-camp-editorial > h3 {
+  font-size: 23px;
+}
+
+.cf-program-method {
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding-top: 24px;
+  border-top: 1px solid #dce3ef;
+}
+
+.cf-program-method > h3 {
+  font-size: var(--cf-sub-title, 20px);
+  margin: 0;
+}
+
+.cf-program-method .cf-education-flow {
+  padding: 18px 0;
+  border-bottom: 0;
+}
+
+.cf-program-method .cf-education-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0;
+}
+
+.cf-program-method .cf-education-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.cf-program-method .cf-education-flow li::after {
+  top: 24px;
+  left: calc(50% + 34px);
+  width: calc(100% - 48px);
+}
+
+.cf-program-method .cf-education-flow strong {
+  font-size: 16px;
+}
+
+.cf-program-method .cf-education-tools {
+  margin: 8px 0 0;
+}
+
+.cf-program-method .cf-education-tools article {
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #dce3ef;
+  border-radius: 10px;
+}
+
+.cf-program-method .cf-tool-illustration {
+  width: 52px;
+  aspect-ratio: 1;
+}
+
+.cf-program-method .cf-tool-illustration svg {
+  width: 32px;
+  height: 32px;
+}
+
+.cf-program-method .cf-education-tools h3 {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+@media (min-width: 900px) {
+  .shell-home .cf-editorial .lab-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px 32px;
+    padding: 40px clamp(40px, 6vw, 88px) 28px;
+    background: radial-gradient(ellipse 360px 260px at 76% 44%, #fff, #f5f9ff 73%, transparent), #f0f7ff;
+  }
+
+  .shell-home .cf-editorial .lab-hero-main {
+    margin: 0;
+    text-align: left;
+  }
+
+  .shell-home .cf-editorial .lab-hero-actions {
+    justify-content: flex-start;
+  }
+
+  .shell-home .cf-editorial .cf-hero-facts {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin-top: 0;
+    padding-top: 16px;
+  }
+
+  .shell-home .cf-editorial .cf-hero-facts dd {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cf-program-method .cf-education-tools {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}

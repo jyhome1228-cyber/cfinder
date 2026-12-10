@@ -15,7 +15,7 @@ test('integrated infographic and six original character gallery cards',()=>{for(
 
 test('D05–D06: original ES assets and three linked PDF pages',()=>{for(const h of [home]){assert.ok(h.includes('cf-pair-layout'));assert.ok(h.includes('138점'));assert.ok(h.includes('127점'));assert.equal((h.match(/data-pdf-page="[123]"/g)||[]).length,3);for(let i=1;i<=3;i++)assert.ok(h.includes('cfinder-sample-high-v1-261123.pdf#page='+i));}});
 
-test('D07–D08: research and education use editorial layouts and preserve program names',()=>{for(const h of [home]){for(const c of ['cf-research-story','cf-research-timeline','cf-education-flow','cf-education-tools','cf-options','?camp=middle#contact','?camp=high#contact','cf-credit','school-links','MY A.I 진로캠프','대입은 전략이다','AI직업카드','AI학과카드'])assert.ok(h.includes(c),c);assert.doesNotMatch(h,/class="cf-research-grid"|class="cf-program-flow"/);}});
+test('D07–D08: research and education use editorial layouts and preserve program names',()=>{for(const h of [home]){for(const c of ['cf-research-data','cf-research-timeline','cf-education-flow','cf-education-tools','cf-options','?camp=middle#contact','?camp=high#contact','cf-credit','school-links','MY A.I 진로캠프','대입은 전략이다','AI직업카드','AI학과카드'])assert.ok(h.includes(c),c);assert.doesNotMatch(h,/class="cf-research-grid"|class="cf-program-flow"/);}});
 
 test('D09–D10 guide and price',()=>{for(const h of [home,about]){assert.ok(h.includes('cf-use-guide'));assert.ok(h.includes('3,000원'));}assert.ok(home.includes('검사 및 개인별 결과지 제공'));assert.ok(home.includes('class="cf-purchase"'));});
 
