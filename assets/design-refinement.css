@@ -661,3 +661,97 @@ body .cf-adoption-links{padding-block:20px 36px}
   font-size: 15px;
   font-weight: 700;
 }
+
+@media (max-width: 600px) {
+  .shell-home .cf-editorial > .lab-hero {
+    min-height: 0;
+    padding: 32px 0 24px;
+    margin-bottom: 18px;
+  }
+
+  .shell-home .cf-editorial .lab-hero-main {
+    text-align: center;
+  }
+
+  #main .lab-hero .cf-page-title {
+    font-size: clamp(32px, 8vw, 38px);
+    line-height: 1.14;
+  }
+
+  .shell-home .cf-editorial .cf-hero-kicker {
+    margin-bottom: 10px;
+  }
+
+  .shell-home .cf-editorial .lab-hero-description {
+    max-width: 29ch;
+    margin: 12px auto 0;
+    font-size: 15px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .shell-home .cf-editorial .lab-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 360px;
+    gap: 8px;
+    margin: 20px auto 0;
+  }
+
+  .shell-home .cf-editorial .lab-hero-actions .btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 8px;
+  }
+
+  .shell-home .cf-editorial .cf-hero-letter.cf-hero-visual {
+    --hero-character-size: clamp(180px, 49vw, 220px);
+    width: min(100%, 340px);
+    margin: 14px auto 0;
+  }
+
+  .shell-home .cf-editorial > .cf-quick-paths {
+    gap: 6px;
+    margin-bottom: 34px;
+    border: 0;
+  }
+
+  .shell-home .cf-editorial .cf-quick-paths a {
+    min-height: 44px;
+    justify-content: center;
+    padding: 8px 4px;
+    border: 1px solid #dce3ef;
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .shell-home .cf-editorial .cf-quick-paths strong {
+    font-size: clamp(12px, 3.6vw, 14px);
+  }
+
+  .shell-home .cf-editorial .cf-quick-paths span {
+    display: none;
+  }
+
+  .shell-home .cf-editorial .cf-purpose {
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .shell-home .cf-editorial .cf-purpose h2 {
+    font-size: 18px;
+    text-wrap: pretty;
+  }
+
+  .shell-home .cf-editorial .cf-purpose h2 span {
+    margin-top: 5px;
+    font-size: 21px;
+    text-wrap: pretty;
+  }
+
+  .shell-home .cf-editorial .cf-purpose p {
+    line-height: 1.65;
+  }
+}
