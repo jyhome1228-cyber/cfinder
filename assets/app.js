@@ -1,11 +1,12 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-programs';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-programs';
+import { renderView, pageTitle } from './ui/views.js?v=20261210-research-page';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-research-page';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
-const programContent = document.body.dataset.page === 'programs' ? app.querySelector('.cf-editorial')?.outerHTML : null;
+const standalonePage = ['programs', 'research'].includes(document.body.dataset.page) ? document.body.dataset.page : null;
+const standaloneContent = standalonePage ? app.querySelector('.cf-editorial')?.outerHTML : null;
 // Preserve a usable type label if an externally hosted letter image is unavailable.
 document.addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.hasAttribute('data-letter-asset')) {
@@ -44,12 +45,12 @@ document.querySelector('meta[name="theme-color"]').content = tenant.primaryColor
 let renderedPage;
 function setMenu(open){const button=app.querySelector('[data-action="toggle-menu"]');if(!button)return;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');app.querySelector('#cf-main-nav')?.classList.toggle('is-open',open);}
 function render() {
-  if (!programContent && location.hash === '#programs') {
-    location.replace('./programs/' + location.search);
+  if (!standalonePage && ['#programs', '#research'].includes(location.hash)) {
+    location.replace('./' + location.hash.slice(1) + '/' + location.search);
     return;
   }
-  let route = programContent ? {page:'programs'} : parseRoute(location.hash);
-  if (!['home','report','programs'].includes(route.page)) {
+  let route = standalonePage ? {page:standalonePage} : parseRoute(location.hash);
+  if (!['home','report','programs','research'].includes(route.page)) {
     history.replaceState(null, '', location.pathname + location.search + '#home');
     route = {page:'home'};
   }
@@ -57,7 +58,7 @@ function render() {
   const isNavigation = renderedPage !== undefined;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(renderedPage!==route.page){
-  app.innerHTML = renderView(route, {tenant,programContent});
+  app.innerHTML = renderView(route, {tenant,standaloneContent});
   renderedPage=route.page;
   if (isNavigation && !reduceMotion) {
     app.querySelector('main')?.animate(
@@ -82,8 +83,8 @@ function render() {
   });
   }
   setMenu(false);
-  for(const link of app.querySelectorAll('#cf-main-nav a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current',route.page==='report'?'page':'location');else if (route.page !== 'programs') link.removeAttribute('aria-current');}
-  const anchor = ['overview','types','guide','results-preview','programs','research','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
+  for(const link of app.querySelectorAll('#cf-main-nav a')){if(link.getAttribute('href')===location.hash)link.setAttribute('aria-current',route.page==='report'?'page':'location');else if (!standalonePage) link.removeAttribute('aria-current');}
+  const anchor = ['overview','types','guide','results-preview','faq'].includes(location.hash.slice(1)) ? document.getElementById(location.hash.slice(1)) : null;
   if (anchor) { requestAnimationFrame(() => {const target=anchor.querySelector('h2,h3')||anchor;
     const align=(behavior = 'instant')=>{
       if(!target.isConnected)return;

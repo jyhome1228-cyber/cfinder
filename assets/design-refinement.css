@@ -621,3 +621,26 @@ body .cf-adoption-links{padding-block:20px 36px}
   45% { background: #1957ef; }
   to { background: #fff; }
 }
+
+#main .cf-page-title {
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 730;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.shell-research .cf-editorial > #research {
+  margin-top: clamp(34px, 5vw, 70px);
+}
+
+.cf-official-copy .cf-target {
+  display: block;
+  width: fit-content;
+  margin: 14px 0;
+  padding: 3px 11px;
+  border-radius: 50px;
+  background: #eef3ff;
+  color: #2557e6;
+  font-size: 15px;
+  font-weight: 700;
+}

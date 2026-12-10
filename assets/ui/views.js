@@ -1,8 +1,8 @@
-import { renderHome } from './home.js?v=20261210-programs';
-import { renderSampleReport } from './sample-report.js';
+import { renderHome } from './home.js?v=20261210-research-page';
+import { renderSampleReport } from './sample-report.js?v=20261210-research-page';
 import { escapeHtml as e } from './html.js';
 
-const PAGE_TITLES = {home:'진로검사 소개',report:'결과지 미리보기',programs:'연계 진로교육 프로그램',};
+const PAGE_TITLES = {home:'진로검사 소개',report:'결과지 미리보기',programs:'연계 진로교육 프로그램',research:'검사 개발 배경',};
 
 export function pageTitle(page) { return PAGE_TITLES[page] || PAGE_TITLES.home; }
 
@@ -11,7 +11,7 @@ function finderMark(root, className = 'brand-mark') {
 }
 
 function header(route, tenant, root) {
-  const homeAnchor = route.page === 'programs' ? root : '';
+  const homeAnchor = root === '../' ? root : '';
   return `<header class="site-header"><div class="header-inner">
     <a class="brand" href="${homeAnchor}#home" aria-label="${e(tenant.logoText)} 처음으로">
       ${tenant.isPreview
@@ -19,7 +19,7 @@ function header(route, tenant, root) {
         : `<img class="brand-wordmark" src="${root}assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38">`}
       
     </a>
-    <button class="cf-menu-toggle" type="button" aria-expanded="false" aria-controls="cf-main-nav" data-action="toggle-menu" aria-label="메뉴 열기"><span class="cf-menu-lines" aria-hidden="true"><i></i><i></i></span></button><nav id="cf-main-nav" class="main-nav" aria-label="주 메뉴"><a href="${homeAnchor}#overview">검사 소개</a><a href="${homeAnchor}#types">진로 유형</a><a href="${homeAnchor}#report" ${route.page === 'report' ? 'aria-current="page"' : ''}>결과지 예시</a><a href="${root}programs/" ${route.page === 'programs' ? 'aria-current="page"' : ''}>연계 프로그램</a><a href="${homeAnchor}#research">개발 배경</a><a class="cf-nav-cta" href="${root}about/#contact">도입 문의</a></nav>
+    <button class="cf-menu-toggle" type="button" aria-expanded="false" aria-controls="cf-main-nav" data-action="toggle-menu" aria-label="메뉴 열기"><span class="cf-menu-lines" aria-hidden="true"><i></i><i></i></span></button><nav id="cf-main-nav" class="main-nav" aria-label="주 메뉴"><a href="${homeAnchor}#overview">검사 소개</a><a href="${homeAnchor}#types">진로 유형</a><a href="${homeAnchor}#report" ${route.page === 'report' ? 'aria-current="page"' : ''}>결과지 예시</a><a href="${root}programs/" ${route.page === 'programs' ? 'aria-current="page"' : ''}>연계 프로그램</a><a href="${root}research/" ${route.page === 'research' ? 'aria-current="page"' : ''}>개발 배경</a><a class="cf-nav-cta" href="${root}about/#contact">도입 문의</a></nav>
   </div></header>`;
 }
 
@@ -31,10 +31,10 @@ function report() {
 
 export function renderView(route, context) {
   const views = {home:renderHome,report};
-  const isPrograms = route.page === 'programs';
-  const root = isPrograms ? '../' : './';
-  const content = isPrograms ? context.programContent : (views[route.page] || renderHome)(context);
+  const standalone = route.page === 'programs' || route.page === 'research';
+  const root = standalone ? '../' : './';
+  const content = standalone ? context.standaloneContent : (views[route.page] || renderHome)(context);
   return header(route, context.tenant, root)
-    + `<main id="main" class="shell shell-${route.page}${isPrograms ? ' shell-home' : ''}" tabindex="-1">${content}</main>`
+    + `<main id="main" class="shell shell-${route.page}${standalone ? ' shell-home' : ''}" tabindex="-1">${content}</main>`
     + footer(root);
 }
