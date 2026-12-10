@@ -117,7 +117,6 @@ export function renderHome() {
      </button>
    </div>
  </section>
- <nav class="cf-quick-paths" aria-label="주요 이용 안내"><a href="#types"><strong>진로 유형</strong><span>RIASEC 6가지 기본 유형</span></a><a href="#results-preview"><strong>결과지 예시</strong><span>실제 고등학생용 결과지</span></a><a href="./about/#guide"><strong>학교·기관 도입</strong><span>검사 이용 방법 및 문의</span></a></nav>
  <section id="cf-purpose" class="cf-purpose" aria-labelledby="cf-purpose-title"><style>
 /* Dec 9 feedback: use the existing editorial scale and palette. */
 .cf-editorial .cf-purpose{box-sizing:border-box;width:100%;padding:clamp(24px,3.2vw,44px);background:#f4f7ff;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:clamp(24px,4vw,56px);word-break:keep-all;overflow-wrap:break-word;text-align:left}

@@ -1,4 +1,4 @@
-import { renderHome } from './home.js?v=20261210-hero-height';
+import { renderHome } from './home.js?v=20261210-home-links';
 import { renderSampleReport } from './sample-report.js?v=20261210-research-page';
 import { escapeHtml as e } from './html.js';
 
