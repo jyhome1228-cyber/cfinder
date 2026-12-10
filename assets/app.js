@@ -1,7 +1,7 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-hero-band';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-hero-band';
+import { renderView, pageTitle } from './ui/views.js?v=20261210-research-refresh';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-research-refresh';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
@@ -52,15 +52,16 @@ function render() {
   if(renderedPage!==route.page){
   app.innerHTML = renderView(route, {tenant});
   renderedPage=route.page;
-  const diagram = app.querySelector('.cf-integration-diagram');
-  if (diagram && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.target.isConnected || entry.isIntersecting) {
-        if (entry.target.isConnected) entry.target.classList.add('is-in-view');
-        observer.disconnect();
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (isIntersecting) target.classList.add('is-in-view');
+        if (isIntersecting || !target.isConnected) observer.unobserve(target);
       }
     }, { threshold: 0.25 });
-    observer.observe(diagram);
+    for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline')) {
+      observer.observe(target);
+    }
   }
   app.querySelector('#cf-riasec-dialog')?.addEventListener('close', () => {
     if (lastRiasecTrigger?.isConnected) lastRiasecTrigger.focus({preventScroll:true});
