@@ -415,7 +415,7 @@ body .cf-adoption-links{padding-block:20px 36px}
 .shell-home .cf-editorial > .lab-hero {
   min-height: 620px;
   margin: 0 0 clamp(24px, 3vw, 44px);
-  padding: clamp(32px, 4vw, 60px) 0 clamp(24px, 3vw, 40px);
+  padding: clamp(36px, 4vw, 60px) 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -432,7 +432,7 @@ body .cf-adoption-links{padding-block:20px 36px}
   height: auto;
   border-radius: 0;
   opacity: 1;
-  background: #eef5ff;
+  background: radial-gradient(ellipse 28% 48% at 75% 50%, #e0ecff, transparent 100%), #eef5ff;
   box-shadow: 0 0 0 100vmax #eef5ff;
   clip-path: inset(0 -100vmax);
   pointer-events: none;
@@ -444,33 +444,52 @@ body .cf-adoption-links{padding-block:20px 36px}
   text-align: left;
 }
 
-.shell-home .cf-editorial .lab-hero h1 {
-  font-size: clamp(30px, 3.6vw, 48px);
-  line-height: 1.16;
+#main .lab-hero .cf-page-title {
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+
+.shell-home .cf-editorial .cf-hero-kicker {
+  margin-bottom: 14px;
+  color: #334b70;
+  font-size: clamp(14px, 1.2vw, 17px);
 }
 
 .shell-home .cf-editorial .lab-hero-description {
   max-width: 36rem;
-  margin: 16px 0 0;
+  margin: 18px 0 0;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.6;
   color: #33445d;
   word-break: keep-all;
 }
 
 .shell-home .cf-editorial .lab-hero-actions {
   justify-content: flex-start;
+  margin-top: 24px;
 }
 
-.shell-home .cf-editorial .cf-hero-facts > div {
-  padding-inline: clamp(8px, 2vw, 24px);
-  text-align: left;
+.shell-home .cf-editorial .cf-hero-letter.cf-hero-visual {
+  --hero-character-size: clamp(222px, 34vw, 300px);
+  min-height: var(--hero-character-size);
 }
 
-.shell-home .cf-editorial .cf-hero-facts > div:first-child {
-  padding-left: 0;
+.shell-home .cf-editorial .cf-hero-character,
+.shell-home .cf-editorial .cf-hero-character .cf-letter--hero {
+  width: var(--hero-character-size);
+  height: var(--hero-character-size);
 }
 
-.shell-home .cf-editorial .cf-hero-facts dt {
-  margin-bottom: 4px;
+@media (max-width: 899px) {
+  .shell-home .cf-editorial .cf-hero-letter.cf-hero-visual {
+    margin-top: 16px;
+  }
+
+  .shell-home .cf-editorial .lab-hero::before {
+    background-position: center;
+    background-image: radial-gradient(ellipse 45% 33% at 50% 72%, #dfeaff, transparent 100%);
+  }
 }
 
 @media (min-width: 900px) {
@@ -481,12 +500,8 @@ body .cf-adoption-links{padding-block:20px 36px}
   }
 
   .shell-home .cf-editorial .cf-hero-letter.cf-hero-visual {
-    min-height: 280px;
-  }
-
-  .shell-home .cf-editorial .cf-hero-character .cf-letter--hero {
-    width: clamp(240px, 22vw, 310px);
-    height: clamp(240px, 22vw, 310px);
+    --hero-character-size: clamp(320px, 30vw, 400px);
+    width: min(100%, 480px);
   }
 }
 
