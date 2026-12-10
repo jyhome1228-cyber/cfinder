@@ -1,7 +1,7 @@
 import {measurementConfig,eventPayload,faqQuestionId} from './config/measurement.js?v=20261210-faq';
 // No network requests, cookies or browser identifiers until explicit consent and approved configuration.
 function currentPage() {
- return /\/about(?:\/index\.html|\/)?$/.test(location.pathname) ? 'adoption' : location.hash === '#report' ? 'report' : 'home';
+ return /\/(?:about|contact)(?:\/index\.html|\/)?$/.test(location.pathname) ? 'adoption' : location.hash === '#report' ? 'report' : 'home';
 }
 
 let lastQuestion;

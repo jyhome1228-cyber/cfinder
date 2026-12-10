@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    if (location.hash === '#contact') location.replace('../contact/' + location.search + '#contact');
+  </script>
   <meta name="theme-color" content="#1957ef">
   <title>C-Finder 학교 진로검사 도입 | 학급 운영·비용·결과지</title>
   <meta name="description" content="중·고등학교 학급 단위 C-Finder 진로검사 도입 안내입니다. 학생 1인당 3,000원에 검사와 결과지가 포함됩니다. 학급 운영 준비, 결과지 해석과 진로캠프 연계 방법을 확인하세요.">
@@ -31,8 +34,7 @@
   <link rel="stylesheet" href="../assets/promo/neutral-theme.css">
   <link rel="stylesheet" href="../assets/promo/site-unified.css?v=20261125-1025">
     <link rel="stylesheet" href="../assets/qa-mobile-layout.css?v=20261127-1444" />
-  <script type="module" src="../assets/promo/promo_v1_261123.js?v=20261210-camp-ui"></script>
-  <script type="module" src="../assets/promo/intake.js"></script>
+  <script type="module" src="../assets/promo/promo_v1_261123.js?v=20261210-contact-page"></script>
   <link rel="stylesheet" href="../assets/official-analysis.css?v=20261202-v05">
   <link rel="stylesheet" href="../assets/riasec-modal.css?v=20261202-v07">
   <link rel="stylesheet" href="../assets/report-programs.css?v=20261202-v10">
@@ -40,7 +42,7 @@
   <script type="module" src="../assets/maintenance-notice.js?v=20261210-entry"></script>
   <link rel="stylesheet" href="../assets/design-refinement.css?v=20261210-title-scale">
   
-<script type="module" src="../assets/measurement.js?v=20261210-faq"></script>
+<script type="module" src="../assets/measurement.js?v=20261210-contact-page"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -168,12 +170,12 @@
         <img class="brand-wordmark" src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38">
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="promo-nav" aria-label="메뉴 열기"><span></span><span></span></button>
-      <nav class="promo-nav" id="promo-nav" aria-label="주 메뉴"><a href="../#overview">검사 소개</a><a href="../#types">진로 유형</a><a href="../#report">결과지 예시</a><a href="../programs/">연계 프로그램</a><a href="../research/">개발 배경</a><a class="service-link" href="#contact">도입 문의</a></nav>
+      <nav class="promo-nav" id="promo-nav" aria-label="주 메뉴"><a href="../#overview">검사 소개</a><a href="../#types">진로 유형</a><a href="../#report">결과지 예시</a><a href="../programs/">연계 프로그램</a><a href="../research/">개발 배경</a><a class="service-link" href="../contact/#contact">도입 문의</a></nav>
     </div>
   </header>
 
-  <main id="main" tabindex="-1"><section class="container cf-adoption-hero" aria-labelledby="hero-title"><div><h1 id="hero-title" class="cf-page-title">학교·기관 도입 안내</h1><p>중·고등학생용 통합 진로검사 C-Finder</p><div class="cf-adoption-actions"><a class="cf-program-btn" href="#contact">도입 문의</a><a class="cf-program-btn cf-program-outline" href="../#results-preview">결과지 보기</a></div></div><dl class="cf-adoption-facts"><div><dt>검사 대상</dt><dd>중학생 · 고등학생</dd></div><div><dt>검사 시간</dt><dd>10분 이내</dd></div><div><dt>검사 및 결과지</dt><dd>학생 1인당 3,000원</dd></div></dl></section>
-<section class="container cf-adoption-links" aria-labelledby="adoption-links-title"><h2 id="adoption-links-title">검사 및 교육프로그램</h2><nav aria-label="검사 상세 정보"><a href="../#overview">검사 소개</a><a href="../#types">진로 유형</a><a href="../#results-preview">실제 결과지</a><a href="../programs/">연계 진로교육 프로그램</a><a href="../research/">검사 개발 배경</a><a href="../assets/reports/cfinder-sample-high-v1-261123.pdf" download>PDF 다운로드</a></nav></section><div class="container"><section id="guide" class="cf-use-guide" aria-labelledby="guide-title"><h2 id="guide-title">검사 이용 방법</h2><ol class="cf-use-steps"><li><span>01</span><div><h3>도입 문의</h3><p>대상 학교급, 참여 인원, 희망 일정 확인</p></div></li><li><span>02</span><div><h3>운영 협의</h3><p>검사 참여 방법 및 결과 활용 범위 안내</p></div></li><li><span>03</span><div><h3>진단검사</h3><p>학교급별 맞춤 검사 진행 · 10분 이내</p></div></li><li><span>04</span><div><h3>결과지 제공</h3><p>개인별 진로 프로파일 확인</p></div></li></ol><a class="cf-guide-link" href="#contact">도입 문의</a></section></div>
+  <main id="main" tabindex="-1"><section class="container cf-adoption-hero" aria-labelledby="hero-title"><div><h1 id="hero-title" class="cf-page-title">학교·기관 도입 안내</h1><p>중·고등학생용 통합 진로검사 C-Finder</p><div class="cf-adoption-actions"><a class="cf-program-btn" href="../contact/#contact">도입 문의</a><a class="cf-program-btn cf-program-outline" href="../#results-preview">결과지 보기</a></div></div><dl class="cf-adoption-facts"><div><dt>검사 대상</dt><dd>중학생 · 고등학생</dd></div><div><dt>검사 시간</dt><dd>10분 이내</dd></div><div><dt>검사 및 결과지</dt><dd>학생 1인당 3,000원</dd></div></dl></section>
+<section class="container cf-adoption-links" aria-labelledby="adoption-links-title"><h2 id="adoption-links-title">검사 및 교육프로그램</h2><nav aria-label="검사 상세 정보"><a href="../#overview">검사 소개</a><a href="../#types">진로 유형</a><a href="../#results-preview">실제 결과지</a><a href="../programs/">연계 진로교육 프로그램</a><a href="../research/">검사 개발 배경</a><a href="../assets/reports/cfinder-sample-high-v1-261123.pdf" download>PDF 다운로드</a></nav></section><div class="container"><section id="guide" class="cf-use-guide" aria-labelledby="guide-title"><h2 id="guide-title">검사 이용 방법</h2><ol class="cf-use-steps"><li><span>01</span><div><h3>도입 문의</h3><p>대상 학교급, 참여 인원, 희망 일정 확인</p></div></li><li><span>02</span><div><h3>운영 협의</h3><p>검사 참여 방법 및 결과 활용 범위 안내</p></div></li><li><span>03</span><div><h3>진단검사</h3><p>학교급별 맞춤 검사 진행 · 10분 이내</p></div></li><li><span>04</span><div><h3>결과지 제공</h3><p>개인별 진로 프로파일 확인</p></div></li></ol><a class="cf-guide-link" href="../contact/#contact">도입 문의</a></section></div>
 
     <section class="faq section container" id="faq" aria-labelledby="faq-title">
       <div class="section-heading"><h2 id="faq-title">자주 묻는 질문</h2></div>
@@ -185,7 +187,7 @@
 <details id="development"><summary>C-Finder는 누가 개발했고, 어떤 과정을 거쳤나요?</summary><div><p>사자가온다(주)는 아주대학교 심리학과 최윤영 교수(측정평가연구센터)와 C-Finder를 공동개발했습니다. 홀랜드의 RIASEC 이론과 선행연구를 바탕으로 현직 진로교사 의견을 듣고, 중학생 400명과 고등학생 395명 등 총 795명 대상 예비검사와 통계적 문항 분석을 거쳤습니다.</p><p><a href="../research/">검사 개발 배경 보기</a></p></div></details>
 <details><summary>검사 시간과 비용은 얼마인가요?</summary><div><p>검사 시간은 10분 이내입니다. 학생 1인당 3,000원이며 검사와 결과지 제공이 포함됩니다.</p></div></details>
 <details id="career-programs"><summary>진로검사 결과를 상담이나 학교 진로캠프에 어떻게 활용하나요?</summary><div><p>개인별 진로 프로파일과 추천 직업을 진로상담의 참고 자료로 활용할 수 있습니다. 학교는 결과 해석과 직업·학과 탐색을 학교급별 진로캠프와 연계해 운영할 수 있습니다.</p><p><a href="../programs/">연계 진로교육 프로그램 보기</a></p></div></details>
-<details id="class-assessment"><summary>학급 단위 진로검사를 하려면 무엇을 준비해야 하나요?</summary><div><p>도입 문의 시 대상 학교급, 참여 인원, 사용할 기기 환경, 희망 일정을 알려주세요. 이 정보를 바탕으로 참여 방법과 결과지 제공 방식을 협의합니다.</p><p><a href="#contact">학교·기관 도입 문의</a></p></div></details>
+<details id="class-assessment"><summary>학급 단위 진로검사를 하려면 무엇을 준비해야 하나요?</summary><div><p>도입 문의 시 대상 학교급, 참여 인원, 사용할 기기 환경, 희망 일정을 알려주세요. 이 정보를 바탕으로 참여 방법과 결과지 제공 방식을 협의합니다.</p><p><a href="../contact/#contact">학교·기관 도입 문의</a></p></div></details>
 <details><summary>개인도 신청할 수 있나요?</summary><div><p>개인 신청 가능 여부와 이용 방법은 문의를 통해 확인해 주세요. 검사 및 결과지 제공 비용은 학생 1인당 3,000원입니다.</p></div></details>
 <details><summary>학생 결과는 누가 확인할 수 있나요?</summary><div><p>결과 열람과 공유 범위는 학교 운영 방식 및 개인정보 처리 기준에 따라 협의합니다.</p></div></details>
 <details><summary>학생 개인정보는 어떻게 처리하나요?</summary><div><p>이 홍보페이지에서는 학생 검사 응답을 수집하지 않습니다. 정식 검사의 정보 수집·보관·열람 기준은 도입 전 확인해 주세요.</p></div></details>
@@ -194,59 +196,10 @@
 </div>
     </section>
 
-    <section class="contact section" id="contact" aria-labelledby="contact-title">
-      <div class="container contact-layout">
-        <div class="contact-intro cf-contact-intro"><h2 id="contact-title">검사 구매 및 도입 문의</h2><div class="cf-purchase-price"><strong>3,000원</strong><span>학생 1인당</span></div><p>검사 및 개인별 결과지 제공</p><a class="contact-email" href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a><p class="contact-explain">문의 내용을 작성한 뒤 메일 앱에서 전송을 완료해 주세요.</p><div class="contact-brand"><strong>사자가온다(주)</strong><span>진로교육</span></div></div>
-        <div class="contact-form-area">
-          <form id="inquiry-form" data-intake="disabled">
-            <p class="form-heading"><span>* 필수 항목</span></p><p class="cf-form-hint">구분, 이름, 이메일은 필수 항목입니다. 전화번호와 소속은 선택 항목입니다.</p><p id="inquiry-errors" class="cf-form-errors" role="alert" hidden></p>
-            <div class="form-grid">
-              <fieldset class="field full cf-inquiry-role" id="inquiry-role">
-                <legend>구분 <span>*</span></legend>
-                <div class="cf-inquiry-options">
-                  <label><input type="radio" name="role" value="교사" id="inquiry-role-teacher" required><span>교사</span></label>
-                  <label><input type="radio" name="role" value="교육기관 담당자" id="inquiry-role-institution" required><span>교육기관 담당자</span></label>
-                  <label><input type="radio" name="role" value="학부모" id="inquiry-role-parent" required><span>학부모</span></label>
-                  <label><input type="radio" name="role" value="기타" id="inquiry-role-other" required><span>기타</span></label>
-                </div>
-              </fieldset>
-              <div class="field"><label for="inquiry-name">이름 <span>*</span></label><input id="inquiry-name" name="name" autocomplete="name" maxlength="60" required></div>
-              <div class="field full"><label for="inquiry-school">소속 학교 · 기관</label><input id="inquiry-school" name="school" autocomplete="organization" maxlength="100" placeholder="소속이 있다면 입력해 주세요"></div>
-              <div class="field"><label for="inquiry-phone">연락처 (선택)</label><input id="inquiry-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="예: 010-1234-5678"></div>
-              <div class="field"><label for="inquiry-email">이메일 <span>*</span></label><input id="inquiry-email" name="email" type="email" autocomplete="email" maxlength="160" required placeholder="답변받을 이메일"></div>
-              <div class="field"><label for="inquiry-grade">대상 학교급</label><select id="inquiry-grade" name="grade"><option value="">미정</option><option>중학생</option><option>고등학생</option><option>중학생 · 고등학생</option></select></div>
-              <div class="field"><label for="inquiry-count">예상 인원</label><input id="inquiry-count" name="count" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="예: 100"></div>
-              <div class="field full"><label for="inquiry-message">문의 내용</label><textarea id="inquiry-message" name="message" rows="4" maxlength="1500" placeholder="희망 일정, 사용 목적, 궁금한 점을 알려주세요."></textarea></div>
-            </div>
-            <div class="consent-area"><p id="contact-data-note">입력 내용은 홈페이지에 별도로 저장되지 않습니다. 메일을 전송하면 작성한 정보가 사자가온다(주)에 전달됩니다.</p><label class="consent"><input id="inquiry-consent" name="consent" type="checkbox" required aria-describedby="contact-data-note"><span>문의 메일에 입력 정보를 포함하는 데 동의합니다. <b>*</b></span></label></div>
-            <button class="button primary form-submit" type="submit">문의 내용 확인</button>
-            <noscript><p>문의 양식을 사용하려면 JavaScript를 켜주세요. <a href="mailto:sajagaonda@gmail.com">이메일로 직접 문의</a>할 수도 있습니다.</p></noscript>
-          </form>
-          <section class="draft-panel" id="inquiry-draft" aria-labelledby="draft-title" tabindex="-1" hidden>
-            <h3 id="draft-title">메일 발송 전 확인</h3><p>받는 사람: <strong>sajagaonda@gmail.com</strong></p><pre id="draft-body"></pre><p class="draft-instruction">아직 발송되지 않았습니다. 메일 앱에서 전송해 주세요. 메일 앱을 사용할 수 없다면 내용을 복사해 보내주세요.</p><div class="draft-actions"><a id="draft-mailto" class="button primary" href="mailto:sajagaonda@gmail.com">메일 작성하기</a><button type="button" class="button secondary" id="copy-draft">문의 내용 복사</button></div><p id="copy-status" class="copy-status" role="status" aria-live="polite"></p><button type="button" class="text-button" id="edit-inquiry">수정하기</button>
-          </section>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="../#home" aria-label="C-Finder 홈"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="../#overview">검사 소개</a><a href="../#report">결과지 예시</a><a href="#guide">도입 안내</a><a href="#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer>
-  <div class="mobile-contact cf-mobile-inquiry"><a class="button primary" href="#contact" data-event="inquiry_click">도입 문의</a></div>
+  <footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="../#home" aria-label="C-Finder 홈"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="../#overview">검사 소개</a><a href="../#report">결과지 예시</a><a href="#guide">도입 안내</a><a href="../contact/#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer>
+  <div class="mobile-contact cf-mobile-inquiry"><a class="button primary" href="../contact/#contact" data-event="inquiry_click">도입 문의</a></div>
   <dialog class="cf-maintenance-notice" id="cf-maintenance-notice" aria-labelledby="cf-maintenance-title" aria-describedby="cf-maintenance-copy"><div class="cf-maintenance-inner"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38"><h2 id="cf-maintenance-title">현재 홈페이지 수정 중입니다.</h2><p id="cf-maintenance-copy">더 나은 서비스 제공을 위해 홈페이지의 디자인 및 콘텐츠를 개선하고 있습니다.<br>일부 내용은 수정될 수 있으니 이용에 참고 부탁드립니다.</p><form method="dialog"><button type="submit" autofocus>확인</button></form></div></dialog>
-<script>
-{
- const params = new URLSearchParams(location.search);
- const camp = params.get('camp');
- const intent = params.get('intent');
- const choice = camp === 'middle' ? ['중학생','MY A.I 진로캠프'] : camp === 'high' ? ['고등학생','대입은 전략이다'] : null;
- if(choice){
-   const grade=document.getElementById('inquiry-grade'), message=document.getElementById('inquiry-message');
-   if(!grade.value) grade.value=choice[0];
-   if(!message.value) message.value='['+choice[1]+'] 운영을 문의합니다.\n';
- } else if(intent === 'assessment' || intent === 'program') {
-   const message=document.getElementById('inquiry-message');
-   if(message && !message.value) message.value=intent === 'assessment' ? 'C-Finder 검사 구매 및 도입을 문의합니다.\n' : 'C-Finder 연계 진로교육 프로그램 운영을 문의합니다.\n';
- }
-}
-</script></body>
+</body>
 </html>

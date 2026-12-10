@@ -1,7 +1,7 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-home-links';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-home-links';
+import { renderView, pageTitle } from './ui/views.js?v=20261210-contact-page';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-contact-page';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
@@ -21,15 +21,17 @@ function closeBrandIntro() {
 }
 if (introLoader) {
   // A full brand intro is a first-home-visit experience, not a loading gate.
-  // Don't interrupt a route change from About or a return from the assessment.
+  // Don't interrupt a return from an internal page.
   let alreadyShown = true;
   try {
     alreadyShown = sessionStorage.getItem('cfinder:brand-intro:v2') === 'seen';
   } catch { /* storage restricted; skip optional brand animation */ }
   const isHomeEntry = location.hash === '' || location.hash === '#home';
-  const fromAbout = document.referrer.startsWith(location.origin + location.pathname + 'about/');
+  const fromInternalPage = ['about/', 'contact/', 'programs/', 'research/'].some(path =>
+    document.referrer.startsWith(location.origin + location.pathname + path)
+  );
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const shouldPlay = isHomeEntry && !reducedMotion && !alreadyShown && !fromAbout;
+  const shouldPlay = isHomeEntry && !reducedMotion && !alreadyShown && !fromInternalPage;
   if (!shouldPlay) {
     introLoader.remove();
   } else {

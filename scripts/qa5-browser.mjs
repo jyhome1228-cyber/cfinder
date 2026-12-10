@@ -182,7 +182,7 @@ try {
  await about.goto(base+'about/',{waitUntil:'domcontentloaded'});
  await about.locator('.menu-toggle').click();
  assert.equal(await about.locator('.menu-toggle').getAttribute('aria-expanded'),'true');
- await about.locator('a[href="#contact"]').first().click();
+ await about.locator('a[href="../contact/#contact"]').first().click();
  await about.locator('#inquiry-form').waitFor();
  await about.locator('#inquiry-role label').filter({hasText: /^교사$/}).click();
  await about.locator('#inquiry-name').fill('테스트 사용자');
