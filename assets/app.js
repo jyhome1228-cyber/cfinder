@@ -26,19 +26,14 @@ if (introLoader) {
   } catch { /* storage restricted; skip optional brand animation */ }
   const isHomeEntry = location.hash === '' || location.hash === '#home';
   const fromAbout = document.referrer.startsWith(location.origin + location.pathname + 'about/');
-  const forceReplay = new URLSearchParams(location.search).get('intro') === 'replay';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const shouldPlay = isHomeEntry && !reducedMotion && (forceReplay || (!alreadyShown && !fromAbout));
+  const shouldPlay = isHomeEntry && !reducedMotion && !alreadyShown && !fromAbout;
   if (!shouldPlay) {
     introLoader.remove();
   } else {
     introLoader.hidden = false;
     try { sessionStorage.setItem('cfinder:brand-intro:v2', 'seen'); } catch { /* optional visual state */ }
-    const finishTimer = window.setTimeout(closeBrandIntro, 3580);
-    introLoader.querySelector('.cfinder-intro-skip')?.addEventListener('click', () => {
-      window.clearTimeout(finishTimer);
-      closeBrandIntro();
-    });
+    window.setTimeout(closeBrandIntro, 2000);
   }
 }
 

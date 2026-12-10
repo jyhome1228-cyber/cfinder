@@ -21,13 +21,10 @@ try {
   await introPage.goto(base+'#home',{waitUntil:'domcontentloaded'});
   await introPage.locator('#brand-loader').waitFor({state:'visible'});
   assert.equal(await introPage.locator('#brand-loader img[src*="cfinder-loader.svg"]').count(),1);
-  await introPage.locator('.cfinder-intro-skip').click();
+  assert.equal(await introPage.locator('.cfinder-intro-skip').count(),0);
   await introPage.locator('#brand-loader').waitFor({state:'detached'});
   await introPage.reload({waitUntil:'domcontentloaded'});
   assert.equal(await introPage.locator('#brand-loader').count(),0,'Intro must not replay on reload');
-  await introPage.goto(base+'?intro=replay#home',{waitUntil:'domcontentloaded'});
-  await introPage.locator('#brand-loader').waitFor({state:'visible'});
-  await introPage.locator('.cfinder-intro-skip').click();
   await introContext.close();
  }
  // RIASEC character cards: open six type guides, dismiss and restore focus.

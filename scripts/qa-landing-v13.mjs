@@ -8,7 +8,7 @@ try{
  for(const width of [360,390,768,1280,1440]){
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'#home');await page.locator('#page-heading').waitFor();const notice=page.locator('#cf-maintenance-notice');await notice.waitFor({state:'visible'});await notice.getByRole('button',{name:'확인'}).click();await notice.waitFor({state:'hidden'});
+  await page.goto(base+'#home');await page.locator('#page-heading').waitFor();assert.equal(await page.locator('#cf-maintenance-notice').isVisible(),false);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home overflow '+width);assert.ok(await page.evaluate(()=>{const x=e=>e.getBoundingClientRect().left+parseFloat(getComputedStyle(e).paddingLeft);return Math.abs(x(document.querySelector('.header-inner'))-x(document.querySelector('.shell')))<2&&Math.abs(x(document.querySelector('.shell'))-x(document.querySelector('.cf-company-footer-inner')))<2;}),'frame alignment '+width);
   if(width<=950){await page.locator('.cf-menu-toggle').click();assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'false');await page.locator('.cf-menu-toggle').click();}
   await page.locator('#cf-main-nav a[href="#types"]').click();await page.waitForURL(/#types$/);await page.locator('#cf-main-nav a[href="#types"][aria-current="location"]').waitFor({state:'attached'});assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'false');

@@ -43,22 +43,6 @@
   height:auto;
   flex:0 0 auto;
 }
-.cfinder-intro-skip {
-  position:absolute;
-  bottom:max(26px,env(safe-area-inset-bottom));
-  right:clamp(20px,4vw,56px);
-  min-width:84px;
-  min-height:44px;
-  padding:9px 15px;
-  background:transparent;
-  border:1px solid #ffffff77;
-  border-radius:7px;
-  color:#fff;
-  font:600 14px/1.4 Pretendard,'Apple SD Gothic Neo',sans-serif;
-  cursor:pointer;
-}
-.cfinder-intro-skip:hover {background:#ffffff22;border-color:#fff}
-.cfinder-intro-skip:focus-visible {outline:3px solid #fff;outline-offset:3px}
 @media(max-width:620px){
   .brand-wordmark,.promo-header .brand .brand-wordmark {width:132px}
   .cfinder-intro>img {width:min(370px,88vw)}

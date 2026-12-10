@@ -1,5 +1,5 @@
 // Temporary announcement; disable here when the revision is finished.
-import {loadPublicSettings} from './config/site-settings.js';
+import {loadPublicSettings} from './config/site-settings.js?v=20261210-entry';
 const settings=await loadPublicSettings();
 const internalInquiry = location.pathname.includes('/about/') && location.hash === '#contact' &&
   document.referrer && new URL(document.referrer).origin === location.origin;
