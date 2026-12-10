@@ -1,4 +1,4 @@
-import { renderHome } from './home.js?v=20261210-camp-photo';
+import { renderHome } from './home.js?v=20261210-hero-band';
 import { renderSampleReport } from './sample-report.js';
 import { escapeHtml as e } from './html.js';
 
