@@ -368,3 +368,6 @@ svg { width: 26px; height: 26px; display: block; flex-shrink: 0; }
 
 /* Compact flow panels after copy edit. */
 .intro-points article{padding:17px 0}
+
+/* CTA uses its filled button state, not the navigation underline. */
+body .site-header nav a:is(.cf-nav-cta,.service-link,[href*="/contact/"],[href^="contact/"],[href="#contact"])[aria-current]::after{content:none;display:none}
