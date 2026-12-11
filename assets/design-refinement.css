@@ -755,3 +755,7 @@ body .cf-adoption-links{padding-block:20px 36px}
     line-height: 1.65;
   }
 }
+
+/* CTA is a button: never show navigation underline */
+body .site-header nav a:is(.cf-nav-cta,.service-link,.nav-contact,[href*="/contact/"],[href^="contact/"],[href="#contact"]),body .site-header nav a:is(.cf-nav-cta,.service-link,.nav-contact,[href*="/contact/"],[href^="contact/"],[href="#contact"]):is(:hover,:focus-visible,[aria-current]){text-decoration:none!important;box-shadow:none!important}
+body .site-header nav a:is(.cf-nav-cta,.service-link,.nav-contact,[href*="/contact/"],[href^="contact/"],[href="#contact"])::after{content:none!important;display:none!important;border:0!important;height:0!important}
