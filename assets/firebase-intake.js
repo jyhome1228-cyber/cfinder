@@ -21,8 +21,8 @@ if(form&&done&&form.dataset.intake==='direct'){
    sent=true;form.hidden=true;done.hidden=false;form.reset();done.focus({preventScroll:true});done.scrollIntoView({block:'center',behavior:'instant'});
   }catch(e){const code=String(e?.code||'unknown').replace(/^firestore\//,'');
    console.warn('C-Finder inquiry write failed:',{code,project:db.app.options.projectId,collection:'inquiries',fields:['kind','fields','source','status','createdAt']});
-   status.textContent=code==='permission-denied'?'문의 접수에 실패했습니다. (permission-denied)':code==='unavailable'?'서버 연결이 불안정합니다. 접수 여부를 담당자에게 확인해 주세요. (unavailable)':'문의 접수를 확인하지 못했습니다. 오류 코드: '+code;
-   const fallback=document.createElement('a');fallback.href='mailto:sajagaonda@gmail.com?subject='+encodeURIComponent('[C-Finder] 문의 접수')+'&body='+encodeURIComponent(['구분: '+payload.role,'이름: '+payload.name,'소속: '+payload.school,'연락처: '+payload.phone,'이메일: '+payload.email,'학교급: '+payload.grade,'예상 인원: '+payload.count,'문의 유형: '+payload.kind,'문의 내용: '+payload.message].join('\n'));fallback.textContent=' 이메일로 문의';status.append(fallback);}
+   status.textContent=code==='permission-denied'?'문의 접수 권한 오류가 발생했습니다. 입력하신 내용은 유지됩니다. (permission-denied)':code==='unavailable'?'서버 연결이 불안정합니다. 접수 여부를 담당자에게 확인해 주세요. (unavailable)':'문의 접수를 확인하지 못했습니다. 오류 코드: '+code;
+  }
   finally{busy=false;button.disabled=sent;button.textContent='문의 접수하기';}
  });
 }
