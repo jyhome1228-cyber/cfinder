@@ -30,7 +30,8 @@ service cloud.firestore {
     match /page_views/{id} {
       allow read, delete: if isAdmin();
       allow create: if
-        request.resource.data.keys().hasOnly(['page','sessionStart','createdAt'])
+        request.resource.data.keys().hasOnly(['page','sessionStart','createdAt','channel'])
+        && request.resource.data.get('channel','unknown') in ['sms','kakao','naver','google','daum','bing','chatgpt','perplexity','gemini','claude','copilot','instagram','facebook','youtube','email','qr','other','direct','unknown']
         && request.resource.data.page in ['home','programs','research','about','contact','overview','types']
         && request.resource.data.sessionStart is bool
         && request.resource.data.createdAt == request.time;
