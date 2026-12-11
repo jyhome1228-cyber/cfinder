@@ -50,14 +50,14 @@ body.cf-contact-page #contact{background:#fff;padding-block:clamp(42px,6vw,90px)
 body.cf-contact-page #contact .contact-layout{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);gap:clamp(40px,6vw,100px);align-items:start}
 body.cf-contact-page #contact .contact-intro{min-width:0;position:static;text-align:left}
 body.cf-contact-page #contact-title{font-size:clamp(25px,2.45vw,34px);font-weight:750;line-height:1.4;letter-spacing:-.045em;word-break:keep-all;margin:0 0 26px}
-body.cf-contact-page #contact .contact-price-block{border-block:1px solid #e0e5ec;padding:21px 0 20px;margin-bottom:28px}
+body.cf-contact-page #contact .contact-price-block{border:0;padding:0;margin-bottom:24px}
 body.cf-contact-page #contact .cf-purchase-price{margin:0;gap:10px;align-items:baseline}
 body.cf-contact-page #contact .cf-purchase-price strong{font-size:clamp(32px,3.4vw,45px);font-weight:750;line-height:1.15;color:#1957ef}
 body.cf-contact-page #contact .cf-purchase-price span{font-size:14px;color:#424b59}
 body.cf-contact-page #contact #contact-price-detail{font-size:15px;line-height:1.7;margin:9px 0 0;word-break:keep-all;color:#353d48}
 body.cf-contact-page #contact .contact-email{display:inline-block;margin:0 0 10px;font-size:16px;font-weight:650;text-underline-offset:4px}
 body.cf-contact-page #contact .contact-explain{font-size:14px;margin:0 0 24px;max-width:100%;line-height:1.7;color:#414b59;word-break:keep-all}
-body.cf-contact-page #contact .contact-brand{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border-top:1px solid #e0e5ec;padding-top:18px;margin-top:20px}
+body.cf-contact-page #contact .contact-brand{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:0;padding-top:0;margin-top:20px}
 body.cf-contact-page #contact .contact-form-area{min-width:0;box-sizing:border-box;background:#fff;border:1px solid #dfe4eb;border-radius:12px;padding:clamp(20px,3vw,34px);box-shadow:none}
 body.cf-contact-page #inquiry-form .contact-form-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 17px;margin:0 0 23px;border-bottom:1px solid #e5e8ed}
 body.cf-contact-page #inquiry-form .contact-form-heading h2{font-size:21px;font-weight:750;margin:0;letter-spacing:-.035em;line-height:1.4}
@@ -73,12 +73,12 @@ body.cf-contact-page #contact .cf-inquiry-options{gap:7px}
 body.cf-contact-page #contact .cf-inquiry-options label{margin:0}
 body.cf-contact-page #contact .cf-inquiry-options label span{min-height:44px;box-sizing:border-box;color:#384352;border-color:#d2d8e0;border-radius:6px;font-size:13px;font-weight:550}
 body.cf-contact-page #contact .cf-inquiry-options input:checked+span{color:#1957ef;background:#f0f4ff;border-color:#1957ef;box-shadow:inset 0 0 0 1px #1957ef;font-weight:650}
-body.cf-contact-page #contact .consent-area{border-top:1px solid #e3e7ed;margin-top:22px;padding-top:15px}
+body.cf-contact-page #contact .consent-area{border:0;margin-top:22px;padding-top:0}
 body.cf-contact-page #contact #contact-data-note{background:none;border:0;padding:0;margin:0 0 12px;color:#505a67;font-size:13px;line-height:1.65}
 body.cf-contact-page #contact .consent{font-size:13px;line-height:1.55}
 body.cf-contact-page #contact .form-submit{width:100%;min-height:48px;margin-top:18px;border-radius:6px;font-size:15px;font-weight:650}
 @media(max-width:900px){body.cf-contact-page #contact .contact-layout{grid-template-columns:minmax(0,1fr);gap:30px}body.cf-contact-page #contact .contact-brand{display:none}}
-@media(max-width:520px){body.cf-contact-page #contact{padding-block:32px 48px}body.cf-contact-page #contact .contact-form-area{padding:18px 16px}body.cf-contact-page #contact .form-grid{grid-template-columns:minmax(0,1fr);gap:16px}body.cf-contact-page #contact .cf-inquiry-options{grid-template-columns:repeat(2,minmax(0,1fr))}body.cf-contact-page #contact-title{margin-bottom:16px}body.cf-contact-page #contact .contact-price-block{padding:15px 0;margin-bottom:18px}}
+@media(max-width:520px){body.cf-contact-page #contact{padding-block:32px 48px}body.cf-contact-page #contact .contact-form-area{padding:18px 16px}body.cf-contact-page #contact .form-grid{grid-template-columns:minmax(0,1fr);gap:16px}body.cf-contact-page #contact .cf-inquiry-options{grid-template-columns:repeat(2,minmax(0,1fr))}body.cf-contact-page #contact-title{margin-bottom:16px}body.cf-contact-page #contact .contact-price-block{padding:0;margin-bottom:18px}}
 
 </style>
 <script type="module" src="../assets/firebase-visits.js?v=20261211"></script>
@@ -120,7 +120,7 @@ body.cf-contact-page #contact .form-submit{width:100%;min-height:48px;margin-top
               <div class="field"><label for="inquiry-count">예상 인원</label><input id="inquiry-count" name="count" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="예: 100"></div>
               <div class="field full"><label for="inquiry-message">문의 내용</label><textarea id="inquiry-message" name="message" rows="4" maxlength="1500" placeholder="희망 일정, 사용 목적, 궁금한 점을 알려주세요."></textarea></div>
             </div>
-            <div class="consent-area"><p id="contact-data-note">입력 내용은 홈페이지에 별도로 저장되지 않습니다. 메일을 전송하면 작성한 정보가 사자가온다(주)에 전달됩니다.</p><label class="consent"><input id="inquiry-consent" name="consent" type="checkbox" required aria-describedby="contact-data-note"><span>문의 메일에 입력 정보를 포함하는 데 동의합니다. <b>*</b></span></label></div>
+            <div class="consent-area"><label class="consent"><input id="inquiry-consent" name="consent" type="checkbox" required><span>문의 메일에 입력 정보를 포함하는 데 동의합니다. <b>*</b></span></label></div>
             <button class="button primary form-submit" type="submit">문의 내용 확인</button>
             <noscript><p>문의 양식을 사용하려면 JavaScript를 켜주세요. <a href="mailto:sajagaonda@gmail.com">이메일로 직접 문의</a>할 수도 있습니다.</p></noscript>
           </form>
