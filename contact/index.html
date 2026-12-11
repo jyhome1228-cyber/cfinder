@@ -31,8 +31,8 @@
   <link rel="stylesheet" href="../assets/promo/neutral-theme.css">
   <link rel="stylesheet" href="../assets/promo/site-unified.css?v=20261125-1025">
     <link rel="stylesheet" href="../assets/qa-mobile-layout.css?v=20261127-1444" />
-  <script type="module" src="../assets/promo/promo_v1_261123.js?v=20261210-contact-page"></script>
-  <script type="module" src="../assets/firebase-intake.js?v=20261211"></script>
+  <script type="module" src="../assets/promo/promo_v1_261123.js?v=20261211-direct"></script>
+  <script type="module" src="../assets/firebase-intake.js?v=20261211-direct"></script>
   <link rel="stylesheet" href="../assets/official-analysis.css?v=20261202-v05">
   <link rel="stylesheet" href="../assets/riasec-modal.css?v=20261202-v07">
   <link rel="stylesheet" href="../assets/report-programs.css?v=20261202-v10">
@@ -80,6 +80,13 @@ body.cf-contact-page #contact .form-submit{width:100%;min-height:48px;margin-top
 @media(max-width:900px){body.cf-contact-page #contact .contact-layout{grid-template-columns:minmax(0,1fr);gap:30px}body.cf-contact-page #contact .contact-brand{display:none}}
 @media(max-width:520px){body.cf-contact-page #contact{padding-block:32px 48px}body.cf-contact-page #contact .contact-form-area{padding:18px 16px}body.cf-contact-page #contact .form-grid{grid-template-columns:minmax(0,1fr);gap:16px}body.cf-contact-page #contact .cf-inquiry-options{grid-template-columns:repeat(2,minmax(0,1fr))}body.cf-contact-page #contact-title{margin-bottom:16px}body.cf-contact-page #contact .contact-price-block{padding:0;margin-bottom:18px}}
 
+body.cf-contact-page .contact-success[hidden],body.cf-contact-page #inquiry-form[hidden],body.cf-contact-page #inquiry-draft[hidden]{display:none!important}
+body.cf-contact-page .contact-success{text-align:center;padding:48px 12px;outline:none}
+body.cf-contact-page .contact-success-mark{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#eef3ff;color:#1957ef;font-size:28px;margin:0 auto 20px}
+body.cf-contact-page .contact-success h2{font-size:25px;letter-spacing:-.04em;margin:0 0 12px}
+body.cf-contact-page .contact-success p{font-size:15px;line-height:1.7;margin:0 0 28px;word-break:keep-all}
+body.cf-contact-page #inquiry-submit-status:empty{display:none}
+body.cf-contact-page #inquiry-submit-status{color:#b42318;font-size:14px;margin:12px 0 0}
 </style>
 <script type="module" src="../assets/firebase-visits.js?v=20261211"></script>
 </head>
@@ -100,7 +107,7 @@ body.cf-contact-page #contact .form-submit{width:100%;min-height:48px;margin-top
       <div class="container contact-layout">
         <div class="contact-intro cf-contact-intro"><h1 id="contact-title" class="cf-page-title">검사 구매 및 도입 문의</h1><div class="contact-price-block"><div class="cf-purchase-price"><strong id="contact-price">3,000원</strong><span id="contact-unit">학생 1인당</span></div><p id="contact-price-detail">검사 및 결과 PDF 제공</p></div><div class="contact-brand"><strong>사자가온다(주)</strong><span>진로교육</span></div></div>
         <div class="contact-form-area">
-          <form id="inquiry-form" data-intake="disabled">
+          <form id="inquiry-form" data-intake="direct">
             <div class="contact-form-heading"><h2>문의 정보</h2><span><b>*</b> 필수 입력</span></div><p id="inquiry-errors" class="cf-form-errors" role="alert" hidden></p>
             <div class="form-grid">
               <fieldset class="field full cf-inquiry-role" id="inquiry-role">
@@ -120,11 +127,11 @@ body.cf-contact-page #contact .form-submit{width:100%;min-height:48px;margin-top
               <div class="field"><label for="inquiry-count">예상 인원</label><input id="inquiry-count" name="count" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="예: 100"></div>
               <div class="field full"><label for="inquiry-message">문의 내용</label><textarea id="inquiry-message" name="message" rows="4" maxlength="1500" placeholder="희망 일정, 사용 목적, 궁금한 점을 알려주세요."></textarea></div>
             </div>
-            <div class="consent-area"><label class="consent"><input id="inquiry-consent" name="consent" type="checkbox" required><span>문의 메일에 입력 정보를 포함하는 데 동의합니다. <b>*</b></span></label></div>
-            <button class="button primary form-submit" type="submit">문의 내용 확인</button>
+            <div class="consent-area"><label class="consent"><input id="inquiry-consent" name="consent" type="checkbox" required><span>문의 답변 및 상담을 위한 개인정보 저장에 동의합니다. <b>*</b></span></label></div>
+            <button class="button primary form-submit" type="submit">문의 접수하기</button><p id="inquiry-submit-status" role="status" aria-live="polite"></p>
             <noscript><p>문의 양식을 사용하려면 JavaScript를 켜주세요. <a href="mailto:sajagaonda@gmail.com">이메일로 직접 문의</a>할 수도 있습니다.</p></noscript>
           </form>
-          <section class="draft-panel" id="inquiry-draft" aria-labelledby="draft-title" tabindex="-1" hidden>
+          <section id="inquiry-success" class="contact-success" tabindex="-1" hidden aria-labelledby="inquiry-success-title"><div class="contact-success-mark" aria-hidden="true">✓</div><h2 id="inquiry-success-title">문의가 접수되었습니다.</h2><p>담당자가 문의 내용을 확인한 후 입력하신 이메일로 안내드리겠습니다.</p><a class="button primary" href="../">홈으로 돌아가기</a></section><section class="draft-panel" id="inquiry-draft" aria-labelledby="draft-title" tabindex="-1" hidden>
             <h3 id="draft-title">메일 발송 전 확인</h3><p>받는 사람: <strong>sajagaonda@gmail.com</strong></p><pre id="draft-body"></pre><p class="draft-instruction">아직 발송되지 않았습니다. 메일 앱에서 전송해 주세요. 메일 앱을 사용할 수 없다면 내용을 복사해 보내주세요.</p><div class="draft-actions"><a id="draft-mailto" class="button primary" href="mailto:sajagaonda@gmail.com">메일 작성하기</a><button type="button" class="button secondary" id="copy-draft">문의 내용 복사</button></div><p id="copy-status" class="copy-status" role="status" aria-live="polite"></p><button type="button" class="text-button" id="edit-inquiry">수정하기</button>
           </section>
         </div>
