@@ -20,3 +20,43 @@ span[data-state]{display:inline-flex;align-items:center;justify-content:center;g
 span[data-state]::before,.stats button:not(:first-child)::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink)}
 
 .dashboard-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.dashboard-panel-head h2{margin:0}.dashboard-panel-head button{font:inherit;font-size:13px;color:#1957ef;background:white;border:1px solid #dfe3ea;border-radius:6px;padding:8px 12px}.admin-frame aside nav button[aria-current]{background:#eef3ff;color:#1957ef}.admin-content h1{font-size:24px}.metrics strong{font-size:28px}
+
+/* Admin inbox layout — 20261211 */
+html,body,#admin-root{width:100%;min-width:0;margin:0}
+body{background:#f5f6f8;color:#202733;font-size:14px;letter-spacing:-.025em}
+button,input,select,textarea{font-family:inherit}
+.admin-frame{width:100%;grid-template-columns:220px minmax(0,1fr);align-items:stretch}
+.admin-frame aside{min-width:0;padding:26px 16px}
+.admin-frame aside img{display:block;width:138px;height:auto;margin:0 8px 28px}
+.admin-frame aside nav button{min-height:42px;font-size:14px;padding:10px 13px}
+.admin-main{width:100%;min-width:0;overflow:hidden}
+.admin-main header{min-height:65px;padding:14px 28px;gap:10px;font-size:14px}
+.admin-main header div{min-width:0}
+.admin-main header div span{overflow-wrap:anywhere}
+.admin-content{width:100%;max-width:1440px;min-width:0;margin:0 auto 0 0;padding:30px 28px 48px}
+.admin-content h1{font-size:24px;line-height:1.35;font-weight:750;letter-spacing:-.04em;margin:0 0 24px}
+.admin-content .panel{min-width:0;min-height:0;padding:22px;border-color:#e0e4ea;border-radius:10px;margin-top:18px;box-shadow:none}
+.admin-content .records-panel{margin-top:0}
+.inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.inbox-heading h2{margin:0;font-size:17px;font-weight:700}
+.inbox-heading span{font-size:13px;color:#586577;font-variant-numeric:tabular-nums}
+.record-filters{display:grid;grid-template-columns:minmax(180px,1fr) minmax(115px,160px) auto auto;align-items:end;gap:10px;max-width:820px;margin:0 0 24px}
+.record-filters label{min-width:0;gap:6px;font-size:13px;font-weight:600}
+.record-filters input,.record-filters select{height:42px;min-height:42px;width:100%;min-width:0;font-size:14px;font-weight:400;border:1px solid #d5dae2;border-radius:6px;padding:0 11px;color:#202733}
+.record-filters input::placeholder{font-weight:400;color:#777f8b}
+.record-filters button{height:42px;min-height:42px;padding:0 17px;border:1px solid #d5dae2;border-radius:6px;font-size:14px;font-weight:600;white-space:nowrap;background:white;color:#333e4d}
+.record-filters button.filter-search{border-color:#1957ef;background:#1957ef;color:white}
+.record-filters button.filter-search:hover{background:#1348d9}
+.record-filters button[data-reset-filter]:hover{background:#f4f6fa}
+.record-table-wrap{max-width:100%;overflow-x:auto}
+.record-table-wrap table{width:100%;min-width:590px;table-layout:auto;border-top:1px solid #e2e6ec;font-size:13px}
+.record-table-wrap th{font-weight:600;background:#f8f9fb;color:#515c6c}
+.record-table-wrap td,.record-table-wrap th{padding:13px 12px;vertical-align:middle}
+.record-table-wrap td button{padding:6px 12px;min-height:32px;border:1px solid #d9dfe8;border-radius:5px;background:#fff;color:#1957ef;font-size:13px;white-space:nowrap}
+.record-table-wrap td.empty-record{padding:52px 14px;text-align:center;white-space:normal}
+.empty-record strong,.empty-record span{display:block}
+.empty-record strong{font-size:15px;font-weight:650;color:#343f4d}
+.empty-record span{margin-top:5px;font-size:13px;color:#697483}
+.admin-content .metrics article{padding:20px;min-width:0}
+@media(max-width:900px){.admin-frame{grid-template-columns:minmax(0,1fr)}.admin-frame aside{padding:16px;border-right:0;border-bottom:1px solid #e0e4ea}.admin-frame aside img{margin:0 0 12px}.admin-frame aside nav{display:flex;gap:6px}.admin-frame aside nav button{flex:0 0 auto}.admin-main header{padding:12px 20px}.admin-content{padding:24px 20px}.admin-content .panel{padding:18px}}
+@media(max-width:600px){.admin-main header{padding:12px 16px}.admin-content{padding:20px 16px}.admin-content h1{font-size:22px;margin-bottom:18px}.admin-content .panel{padding:16px}.record-filters{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.record-filters label:first-child{grid-column:1/-1}.record-filters button{padding:0 12px}.record-table-wrap td.empty-record{padding:40px 12px}}
