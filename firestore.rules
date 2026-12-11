@@ -38,7 +38,32 @@ service cloud.firestore {
     }
 
     match /inquiries/{id} {
-      allow create: if validInquiry(request.resource.data);
+      allow create: if validInquiry(request.resource.data)
+        || (
+          request.resource.data.keys().hasAll(['kind','fields','source','createdAt','status'])
+          && request.resource.data.keys().hasOnly(['kind','fields','source','createdAt','status'])
+          && request.resource.data.kind in ['assessment','middle','high','program']
+          && request.resource.data.fields is map
+          && request.resource.data.fields.keys().hasAll(['role','name','email','consent'])
+          && request.resource.data.fields.keys().hasOnly(['role','name','school','phone','email','grade','count','message','consent'])
+          && request.resource.data.fields.size() <= 9
+          && request.resource.data.fields.role in ['교사','교육기관 담당자','학부모','기타']
+          && request.resource.data.fields.name is string
+          && request.resource.data.fields.name.size() > 0
+          && request.resource.data.fields.name.size() <= 60
+          && request.resource.data.fields.email is string
+          && request.resource.data.fields.email.size() > 0
+          && request.resource.data.fields.email.size() <= 160
+          && validText(request.resource.data.fields,'school',100)
+          && validText(request.resource.data.fields,'phone',30)
+          && validText(request.resource.data.fields,'grade',30)
+          && validText(request.resource.data.fields,'count',6)
+          && validText(request.resource.data.fields,'message',1500)
+          && request.resource.data.fields.consent == true
+          && request.resource.data.source == '/contact/'
+          && request.resource.data.status == 'new'
+          && request.resource.data.createdAt == request.time
+        );
       allow read, delete: if isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data)
