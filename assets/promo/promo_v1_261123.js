@@ -101,6 +101,10 @@ function setupInquiry(inquiryForm) {
    for(const name of fields){const message=fieldError(name);markField(name,message);if(message)invalid.push(name);}
    updateErrorSummary();
    if(invalid.length){(invalid[0] === 'role' ? roleGroup.querySelector('input') : fieldControl(invalid[0])).focus();return;}
+    if(inquiryForm.dataset.intake==='direct'){
+      inquiryForm.dispatchEvent(new CustomEvent('cfinder:inquiry-valid'));
+      return;
+    }
     const data = new FormData(inquiryForm);
     const value = name => String(data.get(name) || '').trim();
     draftText = [
