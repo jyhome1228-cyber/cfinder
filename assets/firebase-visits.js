@@ -16,12 +16,12 @@ function classify(){
   if(ref.origin===location.origin||h==='cfinder.co.kr'||h==='www.cfinder.co.kr')return 'unknown';
   const host=(d)=>h===d||h.endsWith('.'+d);
   if(host('naver.com'))return 'naver';
+  if(host('gemini.google.com'))return 'gemini';
   if(/^([a-z0-9-]+\.)*google\.(com|co\.kr|kr|co\.jp|co\.uk|de|fr|ca|com\.au)$/.test(h))return 'google';
   if(host('daum.net'))return 'daum';
   if(host('bing.com'))return 'bing';
   if(host('chatgpt.com')||host('chat.openai.com'))return 'chatgpt';
   if(host('perplexity.ai'))return 'perplexity';
-  if(host('gemini.google.com'))return 'gemini';
   if(host('claude.ai'))return 'claude';
   if(host('copilot.microsoft.com'))return 'copilot';
   if(host('kakao.com')||host('kakaocorp.com')||host('kakao.link'))return 'kakao';
