@@ -792,3 +792,8 @@ body .shell-report .cf-pdf-actions a{flex:0 0 auto;display:inline-flex;align-ite
 body .shell-report .cf-pdf-pages{max-width:860px;width:100%;margin:0 auto 28px;gap:24px}
 body .shell-report .cf-pdf-pages img{border:1px solid #e0e5ec;border-radius:3px;box-shadow:0 4px 18px #17223608}
 @media(max-width:600px){body .shell-report .cf-pdf-page{padding:28px 0 40px}body .shell-report .cf-pdf-heading p{font-size:13px}body .shell-report .cf-pdf-actions{margin:18px auto 22px;gap:8px}body .shell-report .cf-pdf-actions a{padding:0 14px;min-height:42px}body .shell-report .cf-pdf-pages{gap:14px}}
+
+/* Shared CTA and dedicated content pages */
+body .site-header nav a:is(.service-link,.cf-nav-cta,.nav-contact){border-bottom:1px solid #1957ef!important;text-decoration:none!important;box-shadow:none!important;background-image:none!important}
+body .site-header nav a:is(.service-link,.cf-nav-cta,.nav-contact)::before,body .site-header nav a:is(.service-link,.cf-nav-cta,.nav-contact)::after{content:none!important;display:none!important;box-shadow:none!important;border:0!important}
+.cf-detail-page{padding-top:clamp(32px,5vw,64px)}.cf-detail-page>h1{margin:0 0 28px}.cf-detail-page>section:first-of-type{margin-top:0!important}.cf-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:32px 0}.cf-home-links a{display:flex;flex-direction:column;gap:7px;padding:20px 0;border-block:1px solid #e2e6ed;color:#202631}.cf-home-links a strong{font-size:19px}.cf-home-links a span{font-size:14px;color:#525966}.cf-home-links a:hover strong{color:#1957ef}@media(max-width:600px){.cf-home-links{grid-template-columns:1fr;gap:8px}}
