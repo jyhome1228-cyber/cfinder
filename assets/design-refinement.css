@@ -797,3 +797,18 @@ body .shell-report .cf-pdf-pages img{border:1px solid #e0e5ec;border-radius:3px;
 body .site-header nav a:is(.service-link,.cf-nav-cta,.nav-contact){border-bottom:1px solid #1957ef!important;text-decoration:none!important;box-shadow:none!important;background-image:none!important}
 body .site-header nav a:is(.service-link,.cf-nav-cta,.nav-contact)::before,body .site-header nav a:is(.service-link,.cf-nav-cta,.nav-contact)::after{content:none!important;display:none!important;box-shadow:none!important;border:0!important}
 .cf-detail-page{padding-top:clamp(32px,5vw,64px)}.cf-detail-page>h1{margin:0 0 28px}.cf-detail-page>section:first-of-type{margin-top:0!important}.cf-home-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:32px 0}.cf-home-links a{display:flex;flex-direction:column;gap:7px;padding:20px 0;border-block:1px solid #e2e6ed;color:#202631}.cf-home-links a strong{font-size:19px}.cf-home-links a span{font-size:14px;color:#525966}.cf-home-links a:hover strong{color:#1957ef}@media(max-width:600px){.cf-home-links{grid-template-columns:1fr;gap:8px}}
+
+/* Korean editorial typography: preserve terms, break at semantic boundaries on wide layouts. */
+body #main :is(p,h1,h2,h3,h4,li,dd,summary){word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+body #main :is(p,dd){text-wrap:pretty}
+body #main :is(h1,h2,h3,h4){text-wrap:balance}
+body #main .cf-copy-term{white-space:nowrap;display:inline}
+body #main .cf-copy-break{display:none}
+body #main .cf-copy-break::after{content:" "}
+@media(min-width:1200px){body #main .cf-copy-break{display:initial}}
+@media(max-width:1199px){body #main .cf-copy-break{display:contents}body #main .cf-copy-break::after{content:" "}}
+body #main #cf-field-use .cf-field-grid{align-items:stretch}
+body #main #cf-field-use .cf-field-grid article{min-width:0}
+body #main #cf-field-use article p{line-height:1.75;word-break:keep-all}
+body #main .cf-research-grid p{line-height:1.75;word-break:keep-all}
+@media(max-width:360px){body #main .cf-copy-term{white-space:normal}}
