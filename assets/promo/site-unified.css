@@ -14,7 +14,7 @@ body{color:#27364c;font-size:16px;line-height:1.7}
 .promo-header .promo-nav>a{display:inline-flex;align-items:center;justify-content:center;min-height:76px;padding:16px 0;color:#64748b;line-height:1.4;position:relative;white-space:nowrap}
 .promo-header .promo-nav>a:hover{color:#1957ef}
 .promo-header .promo-nav>a[aria-current="page"]{color:#1957ef;font-weight:720}
-.promo-header .promo-nav>a[aria-current="page"]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#1957ef}
+.promo-header .promo-nav>a[aria-current="page"]:not(.service-link):not(.nav-contact)::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#1957ef}
 .promo-header .promo-nav .service-link{margin-left:0;min-height:44px;padding:10px 19px;border:1px solid #1957ef;border-radius:9px;background:#1957ef;color:#fff;font-size:.88rem;font-weight:680}
 .promo-header .promo-nav .service-link:hover{background:#1249dc;color:#fff}
 .hero{gap:clamp(34px,5vw,84px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-block:80px 66px}
@@ -68,3 +68,6 @@ body{color:#27364c;font-size:16px;line-height:1.7}
  .facts{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+
+/* Filled contact CTA never uses the active navigation underline. */
+.promo-header .promo-nav>a:is(.service-link,.nav-contact)::after{content:none!important;display:none!important}
