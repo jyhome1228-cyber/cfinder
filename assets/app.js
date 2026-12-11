@@ -1,11 +1,11 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261210-report-preview';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261210-contact-page';
+import { renderView, pageTitle } from './ui/views.js?v=20261211-pages';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261211-pages';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
-const standalonePage = ['programs', 'research'].includes(document.body.dataset.page) ? document.body.dataset.page : null;
+const standalonePage = ['programs', 'research', 'overview', 'types'].includes(document.body.dataset.page) ? document.body.dataset.page : null;
 const standaloneContent = standalonePage ? app.querySelector('.cf-editorial')?.outerHTML : null;
 // Preserve a usable type label if an externally hosted letter image is unavailable.
 document.addEventListener('error', event => {
@@ -27,7 +27,7 @@ if (introLoader) {
     alreadyShown = sessionStorage.getItem('cfinder:brand-intro:v2') === 'seen';
   } catch { /* storage restricted; skip optional brand animation */ }
   const isHomeEntry = location.hash === '' || location.hash === '#home';
-  const fromInternalPage = ['about/', 'contact/', 'programs/', 'research/'].some(path =>
+  const fromInternalPage = ['about/', 'contact/', 'programs/', 'research/', 'overview/', 'types/'].some(path =>
     document.referrer.startsWith(location.origin + location.pathname + path)
   );
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,12 +47,12 @@ document.querySelector('meta[name="theme-color"]').content = tenant.primaryColor
 let renderedPage;
 function setMenu(open){const button=app.querySelector('[data-action="toggle-menu"]');if(!button)return;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');app.querySelector('#cf-main-nav')?.classList.toggle('is-open',open);}
 function render() {
-  if (!standalonePage && ['#programs', '#research'].includes(location.hash)) {
+  if (!standalonePage && ['#programs', '#research', '#overview', '#types'].includes(location.hash)) {
     location.replace('./' + location.hash.slice(1) + '/' + location.search);
     return;
   }
   let route = standalonePage ? {page:standalonePage} : parseRoute(location.hash);
-  if (!['home','report','programs','research'].includes(route.page)) {
+  if (!['home','report','programs','research','overview','types'].includes(route.page)) {
     history.replaceState(null, '', location.pathname + location.search + '#home');
     route = {page:'home'};
   }
@@ -148,7 +148,7 @@ app.addEventListener('click', event => {
     }
   }
   const typeTrigger = event.target.closest('button[data-action="open-riasec"]');
-  if (typeTrigger && parseRoute(location.hash).page === 'home') {
+  if (typeTrigger && (standalonePage === 'types' || (!standalonePage && parseRoute(location.hash).page === 'home'))) {
     openRiasecType(typeTrigger.dataset.type, typeTrigger);
     return;
   }
