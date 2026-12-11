@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin(){return request.auth != null && request.auth.uid == 'JaPWfDz70pVOeiGeCamhT8ueMHq1';}
+  function str(d,k,n){return d[k] is string && d[k].size() <= n;}
+  match /inquiries/{id}{
+   allow read,delete: if admin();
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','note','updatedAt']) && request.resource.data.status in ['new','consulting','confirmed','closed'] && str(request.resource.data,'note',1000) && request.resource.data.updatedAt == request.time;
+   allow create: if request.resource.data.keys().hasAll(['role','name','school','phone','email','grade','count','message','kind','consent','status','createdAt']) && request.resource.data.keys().hasOnly(['role','name','school','phone','email','grade','count','message','kind','consent','status','createdAt']) && request.resource.data.role in ['교사','교육기관 담당자','학부모','기타'] && str(request.resource.data,'name',60) && request.resource.data.name.size()>0 && str(request.resource.data,'school',100) && str(request.resource.data,'phone',30) && str(request.resource.data,'email',160) && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$') && str(request.resource.data,'grade',30) && str(request.resource.data,'count',6) && str(request.resource.data,'message',1500) && request.resource.data.kind in ['middle','high','program','assessment'] && request.resource.data.consent == true && request.resource.data.status == 'new' && request.resource.data.createdAt == request.time;
+  }
+  match /page_views/{id}{
+   allow read,delete: if admin();
+   allow create: if request.resource.data.keys().hasAll(['page','sessionStart','createdAt']) && request.resource.data.keys().hasOnly(['page','sessionStart','createdAt']) && request.resource.data.page in ['home','programs','research','about','contact'] && request.resource.data.sessionStart is bool && request.resource.data.createdAt == request.time;
+  }
+  match /{document=**}{allow read,write: if false;}
+ }
+}
