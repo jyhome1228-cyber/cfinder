@@ -1,7 +1,7 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261211-pages';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261211-pages';
+import { renderView, pageTitle } from './ui/views.js?v=20261211-copyflow';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261211-copyflow';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
