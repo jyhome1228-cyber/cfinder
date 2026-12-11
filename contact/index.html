@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/promo/site-unified.css?v=20261211-cta-fix">
     <link rel="stylesheet" href="../assets/qa-mobile-layout.css?v=20261127-1444" />
   <script type="module" src="../assets/promo/promo_v1_261123.js?v=20261211-direct"></script>
-  <script type="module" src="../assets/firebase-intake.js?v=20261211-diagnostics"></script>
+  <script type="module" src="../assets/firebase-intake.js?v=20261211-schema"></script>
   <link rel="stylesheet" href="../assets/official-analysis.css?v=20261202-v05">
   <link rel="stylesheet" href="../assets/riasec-modal.css?v=20261202-v07">
   <link rel="stylesheet" href="../assets/report-programs.css?v=20261202-v10">
@@ -89,6 +89,11 @@ body.cf-contact-page #inquiry-submit-status:empty{display:none}
 body.cf-contact-page #inquiry-submit-status{color:#b42318;font-size:14px;margin:12px 0 0}
 body.cf-contact-page .promo-header .promo-nav>a.service-link::after{content:none!important;display:none!important}
 body.cf-contact-page .promo-header .promo-nav>a.service-link[aria-current]{border-bottom:1px solid #1957ef!important;text-decoration:none!important;box-shadow:none!important;background-image:none!important}body.cf-contact-page .promo-header .promo-nav>a.service-link[aria-current]::before,body.cf-contact-page .promo-header .promo-nav>a.service-link[aria-current]::after{content:none!important;display:none!important}
+
+/* Keep browser autofill usable without the browser's blue fill */
+body.cf-contact-page #inquiry-form .form-grid input:not([type=radio]):-webkit-autofill,body.cf-contact-page #inquiry-form .form-grid input:not([type=radio]):-webkit-autofill:hover,body.cf-contact-page #inquiry-form .form-grid input:not([type=radio]):-webkit-autofill:focus{ -webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#202631!important;caret-color:#202631;background-color:#fff!important; }
+body.cf-contact-page #inquiry-form .form-grid input:autofill{box-shadow:0 0 0 1000px #fff inset!important;color:#202631}
+body.cf-contact-page #inquiry-form .form-grid input:focus:not([type=radio]){border-color:#1957ef;outline:1px solid #1957ef;outline-offset:0}
 </style>
 <script type="module" src="../assets/firebase-visits.js?v=20261211"></script>
 </head>
