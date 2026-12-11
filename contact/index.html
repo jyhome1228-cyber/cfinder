@@ -42,7 +42,45 @@
   <style>
     .cf-contact-page #contact { padding-block: clamp(36px, 5vw, 72px); scroll-margin-top: 90px; }
     .cf-contact-page #contact-title { margin: 0 0 16px; }
-  </style>
+  
+/* Contact editorial layout — page-local */
+body.cf-contact-page .promo-header .promo-nav a.service-link[aria-current="page"]{color:#fff!important;background:#1957ef!important;opacity:1;text-decoration:none;visibility:visible}
+body.cf-contact-page .promo-header .promo-nav a.service-link[aria-current="page"]:hover{background:#1249dc!important;color:#fff!important}
+body.cf-contact-page #contact{background:#fff;padding-block:clamp(42px,6vw,90px);scroll-margin-top:90px}
+body.cf-contact-page #contact .contact-layout{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);gap:clamp(40px,6vw,100px);align-items:start}
+body.cf-contact-page #contact .contact-intro{min-width:0;position:static;text-align:left}
+body.cf-contact-page #contact-title{font-size:clamp(25px,2.45vw,34px);font-weight:750;line-height:1.4;letter-spacing:-.045em;word-break:keep-all;margin:0 0 26px}
+body.cf-contact-page #contact .contact-price-block{border-block:1px solid #e0e5ec;padding:21px 0 20px;margin-bottom:28px}
+body.cf-contact-page #contact .cf-purchase-price{margin:0;gap:10px;align-items:baseline}
+body.cf-contact-page #contact .cf-purchase-price strong{font-size:clamp(32px,3.4vw,45px);font-weight:750;line-height:1.15;color:#1957ef}
+body.cf-contact-page #contact .cf-purchase-price span{font-size:14px;color:#424b59}
+body.cf-contact-page #contact #contact-price-detail{font-size:15px;line-height:1.7;margin:9px 0 0;word-break:keep-all;color:#353d48}
+body.cf-contact-page #contact .contact-email{display:inline-block;margin:0 0 10px;font-size:16px;font-weight:650;text-underline-offset:4px}
+body.cf-contact-page #contact .contact-explain{font-size:14px;margin:0 0 24px;max-width:100%;line-height:1.7;color:#414b59;word-break:keep-all}
+body.cf-contact-page #contact .contact-brand{display:flex;flex-direction:column;align-items:flex-start;gap:5px;border-top:1px solid #e0e5ec;padding-top:18px;margin-top:20px}
+body.cf-contact-page #contact .contact-form-area{min-width:0;box-sizing:border-box;background:#fff;border:1px solid #dfe4eb;border-radius:12px;padding:clamp(20px,3vw,34px);box-shadow:none}
+body.cf-contact-page #inquiry-form .contact-form-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 17px;margin:0 0 23px;border-bottom:1px solid #e5e8ed}
+body.cf-contact-page #inquiry-form .contact-form-heading h2{font-size:21px;font-weight:750;margin:0;letter-spacing:-.035em;line-height:1.4}
+body.cf-contact-page #inquiry-form .contact-form-heading span{font-size:12px;color:#505a67}
+body.cf-contact-page #inquiry-form .contact-form-heading b{color:#1957ef}
+body.cf-contact-page #contact .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+body.cf-contact-page #contact .field.full{grid-column:1/-1}
+body.cf-contact-page #contact .field label,body.cf-contact-page #contact .field legend{font-size:14px;font-weight:650;color:#202631;line-height:1.4;margin-bottom:8px}
+body.cf-contact-page #contact .form-grid :is(input:not([type=radio]),select,textarea){box-sizing:border-box;width:100%;min-height:46px;border:1px solid #d2d8e0;border-radius:6px;padding:11px 12px;font-size:15px;background:#fff;color:#202631}
+body.cf-contact-page #contact .form-grid textarea{min-height:116px;resize:vertical}
+body.cf-contact-page #contact .form-grid :is(input,select,textarea):focus-visible{outline:2px solid #1957ef;outline-offset:1px}
+body.cf-contact-page #contact .cf-inquiry-options{gap:7px}
+body.cf-contact-page #contact .cf-inquiry-options label{margin:0}
+body.cf-contact-page #contact .cf-inquiry-options label span{min-height:44px;box-sizing:border-box;color:#384352;border-color:#d2d8e0;border-radius:6px;font-size:13px;font-weight:550}
+body.cf-contact-page #contact .cf-inquiry-options input:checked+span{color:#1957ef;background:#f0f4ff;border-color:#1957ef;box-shadow:inset 0 0 0 1px #1957ef;font-weight:650}
+body.cf-contact-page #contact .consent-area{border-top:1px solid #e3e7ed;margin-top:22px;padding-top:15px}
+body.cf-contact-page #contact #contact-data-note{background:none;border:0;padding:0;margin:0 0 12px;color:#505a67;font-size:13px;line-height:1.65}
+body.cf-contact-page #contact .consent{font-size:13px;line-height:1.55}
+body.cf-contact-page #contact .form-submit{width:100%;min-height:48px;margin-top:18px;border-radius:6px;font-size:15px;font-weight:650}
+@media(max-width:900px){body.cf-contact-page #contact .contact-layout{grid-template-columns:minmax(0,1fr);gap:30px}body.cf-contact-page #contact .contact-brand{display:none}}
+@media(max-width:520px){body.cf-contact-page #contact{padding-block:32px 48px}body.cf-contact-page #contact .contact-form-area{padding:18px 16px}body.cf-contact-page #contact .form-grid{grid-template-columns:minmax(0,1fr);gap:16px}body.cf-contact-page #contact .cf-inquiry-options{grid-template-columns:repeat(2,minmax(0,1fr))}body.cf-contact-page #contact-title{margin-bottom:16px}body.cf-contact-page #contact .contact-price-block{padding:15px 0;margin-bottom:18px}}
+
+</style>
 </head>
 <body class="cf-contact-page">
   <a class="skip-link" href="#main">본문으로 바로 가기</a>
@@ -59,10 +97,10 @@
   <main id="main" tabindex="-1">
     <section class="contact section" id="contact" aria-labelledby="contact-title">
       <div class="container contact-layout">
-        <div class="contact-intro cf-contact-intro"><h1 id="contact-title" class="cf-page-title">검사 구매 및 도입 문의</h1><div class="cf-purchase-price"><strong>3,000원</strong><span>학생 1인당</span></div><p>검사 및 개인별 결과지 제공</p><a class="contact-email" href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a><p class="contact-explain">문의 내용을 작성한 뒤 메일 앱에서 전송을 완료해 주세요.</p><div class="contact-brand"><strong>사자가온다(주)</strong><span>진로교육</span></div></div>
+        <div class="contact-intro cf-contact-intro"><h1 id="contact-title" class="cf-page-title">검사 구매 및 도입 문의</h1><div class="contact-price-block"><div class="cf-purchase-price"><strong id="contact-price">3,000원</strong><span id="contact-unit">학생 1인당</span></div><p id="contact-price-detail">검사 및 개인별 결과지 제공</p></div><a class="contact-email" href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a><p class="contact-explain">문의 내용을 작성한 뒤 메일 앱에서 전송을 완료해 주세요.</p><div class="contact-brand"><strong>사자가온다(주)</strong><span>진로교육</span></div></div>
         <div class="contact-form-area">
           <form id="inquiry-form" data-intake="disabled">
-            <p class="form-heading"><span>* 필수 항목</span></p><p class="cf-form-hint">구분, 이름, 이메일은 필수 항목입니다. 전화번호와 소속은 선택 항목입니다.</p><p id="inquiry-errors" class="cf-form-errors" role="alert" hidden></p>
+            <div class="contact-form-heading"><h2>문의 정보</h2><span><b>*</b> 필수 입력</span></div><p id="inquiry-errors" class="cf-form-errors" role="alert" hidden></p>
             <div class="form-grid">
               <fieldset class="field full cf-inquiry-role" id="inquiry-role">
                 <legend>구분 <span>*</span></legend>
@@ -74,7 +112,7 @@
                 </div>
               </fieldset>
               <div class="field"><label for="inquiry-name">이름 <span>*</span></label><input id="inquiry-name" name="name" autocomplete="name" maxlength="60" required></div>
-              <div class="field full"><label for="inquiry-school">소속 학교 · 기관</label><input id="inquiry-school" name="school" autocomplete="organization" maxlength="100" placeholder="소속이 있다면 입력해 주세요"></div>
+              <div class="field full"><label for="inquiry-school">소속 학교 · 기관 (선택)</label><input id="inquiry-school" name="school" autocomplete="organization" maxlength="100" placeholder="소속이 있다면 입력해 주세요"></div>
               <div class="field"><label for="inquiry-phone">연락처 (선택)</label><input id="inquiry-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="예: 010-1234-5678"></div>
               <div class="field"><label for="inquiry-email">이메일 <span>*</span></label><input id="inquiry-email" name="email" type="email" autocomplete="email" maxlength="160" required placeholder="답변받을 이메일"></div>
               <div class="field"><label for="inquiry-grade">대상 학교급</label><select id="inquiry-grade" name="grade"><option value="">미정</option><option>중학생</option><option>고등학생</option><option>중학생 · 고등학생</option></select></div>
@@ -92,13 +130,19 @@
       </div>
     </section>
   </main>
-  <footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="../#home" aria-label="C-Finder 홈"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="../#overview">검사 소개</a><a href="../#report">결과지 예시</a><a href="#guide">도입 안내</a><a href="#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer>
+  <footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="../#home" aria-label="C-Finder 홈"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="../#overview">검사 소개</a><a href="../#report">결과지 예시</a><a href="../#overview">도입 안내</a><a href="#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer>
 <script>
 {
  const params = new URLSearchParams(location.search);
  const camp = params.get('camp');
  const intent = params.get('intent');
  const choice = camp === 'middle' ? ['중학생','MY A.I 진로캠프'] : camp === 'high' ? ['고등학생','대입은 전략이다'] : null;
+ if(choice || intent === 'program'){
+   document.getElementById('contact-title').textContent=choice ? choice[1]+' 운영 문의' : '연계 진로교육 프로그램 문의';
+   document.getElementById('contact-price').textContent='130,000원';
+   document.getElementById('contact-unit').textContent='차시당 · VAT 포함';
+   document.getElementById('contact-price-detail').textContent='진로캠프 운영비이며, C-Finder 진단검사는 별도입니다.';
+ }
  if(choice){
    const grade=document.getElementById('inquiry-grade'), message=document.getElementById('inquiry-message');
    if(!grade.value) grade.value=choice[0];
