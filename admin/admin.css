@@ -18,3 +18,5 @@ nav button[aria-current],nav button[aria-pressed=true]{background:var(--pale);co
 [data-state=closed]{--ink:#536174;--wash:#edf0f4}
 span[data-state]{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:84px;padding:5px 10px;border-radius:20px;background:var(--wash);color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap}
 span[data-state]::before,.stats button:not(:first-child)::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+
+.dashboard-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.dashboard-panel-head h2{margin:0}.dashboard-panel-head button{font:inherit;font-size:13px;color:#1957ef;background:white;border:1px solid #dfe3ea;border-radius:6px;padding:8px 12px}.admin-frame aside nav button[aria-current]{background:#eef3ff;color:#1957ef}.admin-content h1{font-size:24px}.metrics strong{font-size:28px}
