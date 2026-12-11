@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="../assets/official-analysis.css?v=20261202-v05">
   <link rel="stylesheet" href="../assets/riasec-modal.css?v=20261202-v07">
   <link rel="stylesheet" href="../assets/report-programs.css?v=20261202-v10">
-  <link rel="stylesheet" href="../assets/design-refinement.css?v=20261211-header-report">
+  <link rel="stylesheet" href="../assets/design-refinement.css?v=20261211-split">
   
 <script type="module" src="../assets/measurement.js?v=20261210-contact-page"></script>
   <style>
@@ -88,6 +88,7 @@ body.cf-contact-page .contact-success p{font-size:15px;line-height:1.7;margin:0 
 body.cf-contact-page #inquiry-submit-status:empty{display:none}
 body.cf-contact-page #inquiry-submit-status{color:#b42318;font-size:14px;margin:12px 0 0}
 body.cf-contact-page .promo-header .promo-nav>a.service-link::after{content:none!important;display:none!important}
+body.cf-contact-page .promo-header .promo-nav>a.service-link[aria-current]{border-bottom:1px solid #1957ef!important;text-decoration:none!important;box-shadow:none!important;background-image:none!important}body.cf-contact-page .promo-header .promo-nav>a.service-link[aria-current]::before,body.cf-contact-page .promo-header .promo-nav>a.service-link[aria-current]::after{content:none!important;display:none!important}
 </style>
 <script type="module" src="../assets/firebase-visits.js?v=20261211"></script>
 </head>
@@ -99,7 +100,7 @@ body.cf-contact-page .promo-header .promo-nav>a.service-link::after{content:none
         <img class="brand-wordmark" src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38">
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="promo-nav" aria-label="메뉴 열기"><span></span><span></span></button>
-      <nav class="promo-nav" id="promo-nav" aria-label="주 메뉴"><a href="../#overview">검사 소개</a><a href="../#types">진로 유형</a><a href="../#report">결과지 예시</a><a href="../programs/">연계 프로그램</a><a href="../research/">개발 배경</a><a class="service-link" href="./#contact" aria-current="page">도입 문의</a></nav>
+      <nav class="promo-nav" id="promo-nav" aria-label="주 메뉴"><a href="../overview/">검사 소개</a><a href="../types/">진로 유형</a><a href="../#report">결과지 예시</a><a href="../programs/">연계 프로그램</a><a href="../research/">개발 배경</a><a class="service-link" href="./#contact" aria-current="page">도입 문의</a></nav>
     </div>
   </header>
 
@@ -120,8 +121,8 @@ body.cf-contact-page .promo-header .promo-nav>a.service-link::after{content:none
                   <label><input type="radio" name="role" value="기타" id="inquiry-role-other" required><span>기타</span></label>
                 </div>
               </fieldset>
-              <div class="field"><label for="inquiry-name">이름 <span>*</span></label><input id="inquiry-name" name="name" autocomplete="name" maxlength="60" required></div>
-              <div class="field full"><label for="inquiry-school">소속 학교 · 기관 (선택)</label><input id="inquiry-school" name="school" autocomplete="organization" maxlength="100" placeholder="소속이 있다면 입력해 주세요"></div>
+              <div class="field"><label for="inquiry-name">이름 <span>*</span></label><input id="inquiry-name" name="name" autocomplete="name" maxlength="60" placeholder="이름을 입력해 주세요" required></div>
+              <div class="field"><label for="inquiry-school">소속 학교 · 기관 (선택)</label><input id="inquiry-school" name="school" autocomplete="organization" maxlength="100" placeholder="소속이 있다면 입력해 주세요"></div>
               <div class="field"><label for="inquiry-phone">연락처 (선택)</label><input id="inquiry-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="예: 010-1234-5678"></div>
               <div class="field"><label for="inquiry-email">이메일 <span>*</span></label><input id="inquiry-email" name="email" type="email" autocomplete="email" maxlength="160" required placeholder="답변받을 이메일"></div>
               <div class="field"><label for="inquiry-grade">대상 학교급</label><select id="inquiry-grade" name="grade"><option value="">미정</option><option>중학생</option><option>고등학생</option><option>중학생 · 고등학생</option></select></div>
@@ -139,7 +140,7 @@ body.cf-contact-page .promo-header .promo-nav>a.service-link::after{content:none
       </div>
     </section>
   </main>
-  <footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="../#home" aria-label="C-Finder 홈"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="../#overview">검사 소개</a><a href="../#report">결과지 예시</a><a href="../#overview">도입 안내</a><a href="#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer>
+  <footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="../#home" aria-label="C-Finder 홈"><img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="../overview/">검사 소개</a><a href="../#report">결과지 예시</a><a href="../overview/">도입 안내</a><a href="#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer>
 <script>
 {
  const params = new URLSearchParams(location.search);
