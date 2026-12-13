@@ -194,9 +194,11 @@ try {
   assert.equal(await detail.locator('dd').filter({hasText:'<img src=x'}).innerText(),'<img src=x onerror="window.__adminQaXss=1">문의 내용');
   assert.equal(await detail.locator('img,script').count(),0,'inquiry content must remain escaped text');
   assert.equal(await page.evaluate(()=>window.__adminQaXss),undefined);
-  await detail.getByLabel('상태',{exact:true}).selectOption('confirmed');
-  await detail.getByLabel('상담 메모',{exact:true}).fill('  학교와 일정 확인  ');
-  await detail.getByRole('button',{name:'저장',exact:true}).click();
+  // The wrapping status label includes its option text; select the form's named control.
+  const consultation=detail.locator('#save-record');
+  await consultation.locator('select[name="status"]').selectOption('confirmed');
+  await consultation.locator('textarea[name="note"]').fill('  학교와 일정 확인  ');
+  await consultation.getByRole('button',{name:'저장',exact:true}).click();
   await detail.waitFor({state:'detached'});
   await page.locator('tbody [data-state="confirmed"]').waitFor();
   assert.deepEqual(await page.evaluate(()=>window.__cfinderAdminQa.calls.updates),[
