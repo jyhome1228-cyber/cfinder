@@ -27,8 +27,6 @@
     <link rel="icon" href="./assets/brand/cfinder-official-mark.svg" type="image/svg+xml" />
     <link rel="preload" href="./assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://nineworksdatabase.planus253.workers.dev" crossorigin />
-    <style>#app > .loading { display: none; }</style>
-    <noscript><style>#app > .loading { display: block; }</style></noscript>
     <link rel="stylesheet" href="./assets/styles.css" />
     <link rel="stylesheet" href="./assets/home.css" />
     <link rel="stylesheet" href="./assets/service.css" />
@@ -40,13 +38,13 @@
     <link rel="stylesheet" href="./assets/entry-refinement.css?v=20261124-1710" />
     <link rel="stylesheet" href="./assets/riasec-modal.css?v=20261202-v07" />
     <link rel="stylesheet" href="./assets/qa-mobile-layout.css?v=20261127-1444" />
-    <script src="./assets/app.js?v=20261211-copyflow" type="module"></script>
+    <script src="./assets/app.js?v=20261214-final" type="module"></script>
       <link rel="stylesheet" href="./assets/official-analysis.css?v=20261202-v05" />
     <link rel="stylesheet" href="./assets/report-programs.css?v=20261210-report-preview" />
     <link rel="stylesheet" href="./assets/maintenance-notice.css?v=20261202-1">
   <script type="module" src="./assets/maintenance-notice.js?v=20261210-entry"></script>
-  <link rel="stylesheet" href="./assets/design-refinement.css?v=20261211-copyflow">
-  <script type="module" src="./assets/report-gallery.js?v=20261203-ux12"></script>
+  <link rel="stylesheet" href="./assets/design-refinement.css?v=20261214-final">
+  <script type="module" src="./assets/report-gallery.js?v=20261214-final"></script>
 <script type="module" src="./assets/measurement.js?v=20261210-contact-page"></script>
 <style>#cf-maintenance-notice::backdrop{background:rgba(7,15,31,.66);backdrop-filter:blur(3px)}html:has(#cf-maintenance-notice[open]){overflow:hidden}#cf-maintenance-notice{max-width:calc(100vw - 36px);word-break:keep-all}</style><meta name="cf-publication" content="disabled">
     <script type="module" src="./assets/public-copy.js"></script>
@@ -89,22 +87,142 @@
     }
     </script>
   <script type="module" src="./assets/firebase-visits.js?v=20261211-channels"></script>
+<script id="cf-home-faq-schema" type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://cfinder.co.kr/#faq",
+  "url": "https://cfinder.co.kr/",
+  "inLanguage": "ko",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "누가 검사할 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "C-Finder는 중학생과 고등학생을 대상으로 합니다. 중등용과 고등용은 학교급에 맞는 문항으로 구성되어 있으며, 검사 결과는 중학교의 직업 탐색이나 고등학교의 계열 선택을 위한 참고 자료로 활용할 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "검사 시간은 얼마나 걸리나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "C-Finder 검사는 10분 이내에 마칠 수 있습니다. 학교에서 단체로 진행할 경우, 검사 시간과 별도로 참여 방법을 안내하고 검사 후 결과를 읽어 보는 시간을 마련할 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "어떤 내용을 검사하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "좋아하는 활동과 관심 분야를 보는 흥미, 잘한다고 느끼는 영역을 살펴보는 적성, 직업을 선택할 때 중요하게 여기는 기준인 가치관을 함께 분석합니다. 세 영역의 구성은 검사 소개에서 확인할 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "어떤 결과지를 받나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "개인별 결과지에는 흥미·적성·가치관의 세부 점수와 주요 요인, 최종 진로 유형 및 추천 직업이 담깁니다. 결과지 예시에서 각 영역이 어떻게 표시되고 최종 유형으로 어떻게 이어지는지 확인할 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "검사 비용은 얼마인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "검사 비용은 학생 1인당 3,000원이며, 검사와 학생별 결과지 제공이 포함됩니다. 학교나 기관에서 단체 검사를 계획 중이라면 도입 문의에서 참여 인원과 희망 일정을 알려주세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "학교나 개인은 어떻게 신청하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "학교나 기관은 대상 학교급, 참여 인원, 희망 일정을 적어 문의해 주세요. 개인 이용을 원하시면 학생의 학교급과 이용 목적을 남겨주세요. 문의는 도입 문의에서 작성할 수 있습니다."
+      }
+    }
+  ]
+}
+</script>
 </head>
   <body>
     <a class="skip-link" href="#main">본문으로 건너뛰기</a>
     <div id="brand-loader" class="cfinder-intro" hidden role="status" aria-label="C-Finder 로딩 중">
       <img src="./assets/brand/cfinder-loader.svg" alt="" width="427" height="107" aria-hidden="true" fetchpriority="high" />
     </div>
-    <div id="app">
-      <main id="main" class="loading">
-        <h1>C-Finder 중·고등학생용 통합 진로검사</h1>
-        <p>C-Finder는 중학생과 고등학생의 흥미·적성·가치관을 통합 분석하는 진로검사입니다.</p>
-        <p>사자가온다(주)는 아주대학교 심리학과 최윤영 교수(측정평가연구센터)와 C-Finder를 공동개발했습니다.</p>
-        <p>검사는 10분 이내이며 학생 1인당 3,000원에 검사와 결과지가 포함됩니다.</p>
-        <p><a href="./about/#report-reading">결과지 해석</a> · <a href="./about/#class-assessment">학급 검사 준비</a> · <a href="./about/#career-programs">진로캠프 연계</a> · <a href="./contact/#contact">학교·기관 도입 문의</a></p>
-      </main>
+    <!-- cf:public-start -->
+<div id="app" data-initial-page="home"><header class="site-header"><div class="header-inner">
+    <a class="brand" href="#home" aria-label="C-Finder 처음으로">
+      <img class="brand-wordmark" src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38">
+
+    </a>
+    <button class="cf-menu-toggle" type="button" aria-expanded="false" aria-controls="cf-main-nav" data-action="toggle-menu" aria-label="메뉴 열기"><span class="cf-menu-lines" aria-hidden="true"><i></i><i></i></span></button><nav id="cf-main-nav" class="main-nav" aria-label="주 메뉴"><a href="./overview/" >검사 소개</a><a href="./types/" >진로 유형</a><a href="#report" >결과지 예시</a><a href="./programs/" >연계 프로그램</a><a href="./research/" >개발 배경</a><a class="cf-nav-cta" href="./contact/#contact">도입 문의</a></nav>
+  </div></header><main id="main" class="shell shell-home" tabindex="-1"><div class="lab-home cf-editorial">
+ <section class="lab-hero" aria-labelledby="page-heading">
+   <div class="lab-hero-main">
+     <p class="cf-hero-kicker">중·고등학생용 통합 진로검사</p><h1 id="page-heading" class="cf-page-title" tabindex="-1">나를 발견하고,<br><span>나의 길을 찾다.</span></h1>
+     <p class="lab-hero-description"><span class="cf-copy-term">흥미·적성·가치관</span>을 통합 분석하여<br class="cf-copy-break"> 개인별 진로 프로파일을 제공합니다.</p>
+     <div class="lab-hero-actions"><a class="btn btn-primary lab-main-cta" href="./contact/?intent=assessment#contact">검사 도입 문의</a><a class="btn btn-outline cf-hero-secondary" href="#report">결과지 보기</a></div>
+   </div>
+   <div class="cf-hero-letter cf-hero-visual">
+     <span class="cf-hero-glow" aria-hidden="true"></span><span class="cf-impact-orb cf-impact-one" aria-hidden="true"></span><span class="cf-impact-orb cf-impact-two" aria-hidden="true"></span><span class="cf-impact-orb cf-impact-three" aria-hidden="true"></span>
+     <span class="cf-hero-spark cf-hero-spark-one" aria-hidden="true"></span>
+     <span class="cf-hero-spark cf-hero-spark-two" aria-hidden="true"></span>
+     <span class="cf-hero-spark cf-hero-spark-three" aria-hidden="true"></span>
+     <button class="cf-hero-character" type="button" data-action="play-hero-character" aria-label="C-Finder 캐릭터와 인사하기">
+       <span class="cf-letter cf-letter--hero" data-letter-code="C" aria-hidden="true">
+    <img class="cf-letter-img" data-letter-asset src="https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20261124-024618-0c11e54c-dd03-4f52-9700-318ed54c609f-a6a74dbc.webp" alt="" width="320" height="320" loading="eager" decoding="async" fetchpriority="high">
+    <span class="cf-letter-fallback">C</span>
+  </span>
+       <span class="cf-hero-reaction" role="status" aria-live="polite" aria-atomic="true"></span>
+     </button>
+   </div>
+ </section>
+ <section id="cf-purpose" class="cf-purpose" aria-labelledby="cf-purpose-title"><style>
+/* Dec 9 feedback: use the existing editorial scale and palette. */
+.cf-editorial .cf-purpose{box-sizing:border-box;width:100%;padding:clamp(24px,3.2vw,44px);background:#f4f7ff;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:clamp(24px,4vw,56px);word-break:keep-all;overflow-wrap:break-word;text-align:left}
+.cf-purpose>div{min-width:0}
+.cf-purpose h2{font-size:var(--cf-section-title,28px);line-height:1.38;letter-spacing:-.035em;margin:0;color:var(--cf-ink,#191919);font-weight:730}
+.cf-purpose h2 span{display:block;color:#1957ef;margin-top:12px}
+.cf-purpose p{font-size:var(--cf-body,16px);line-height:1.75;margin:0;color:#242424}
+.cf-purpose p+p{margin-top:10px}
+@media(max-width:850px){.cf-editorial .cf-purpose{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:480px){.cf-editorial .cf-purpose{padding:22px 18px;gap:16px}.cf-purpose h2 span{margin-top:8px}}
+</style><div><h2 id="cf-purpose-title">좋아하는 것, 잘하는 것, 중요하게 생각하는 것.<span>진로를 고를 때 모두 살펴보고 있나요?</span></h2></div><div><p>C-Finder는 영역별로 검사를 따로 받는 번거로움과 긴 검사 시간의 부담을 줄이기 위해 개발했습니다. <span class="cf-copy-term">흥미·적성·가치관</span>을 한 번에 살펴보고, 결과를 학교 진로교육과 개인별 상담에 활용할 수 있습니다.</p></div></section>
+ <section class="cf-home-links" aria-label="검사 및 연계 정보"><a href="./overview/"><strong>검사 소개</strong><span>흥미·적성·가치관 통합 검사</span></a><a href="./types/"><strong>진로 유형</strong><span>RIASEC 6가지 기본 유형</span></a><a href="./research/"><strong>개발 배경</strong><span>공동개발 · 795명 예비검사</span></a><a href="./programs/"><strong>연계 프로그램</strong><span>검사 결과에서 진로교육까지</span></a></section>
+ <section id="results-preview" class="lab-result-section cf-pdf-summary" aria-labelledby="lab-result-title">
+    <div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">실제 결과지 예시</h2><p>고등학생용 종합 분석 보고서 · 개인 식별정보 익명화</p></div></div>
+    <div class="cf-report-gallery" data-pdf-source="./assets/reports/cfinder-sample-high-v1-261123.pdf">
+      <a class="cf-report-sheet" href="./assets/reports/cfinder-sample-high-v1-261123.pdf#page=1" target="_blank" rel="noopener" aria-label="1페이지 통합 진로 프로파일 및 흥미 분석 보기">
+        <div class="cf-report-paper" data-pdf-page="1"><img src="./assets/reports/cfinder-sample-high-v1-261123-page-1.webp" width="1273" height="1800" loading="lazy" decoding="async" alt="고등학생용 샘플 결과지 1페이지"><span class="cf-report-placeholder" hidden>PDF 1페이지 열기</span></div>
+        <div class="cf-report-caption"><span>01</span><strong>통합 진로 프로파일 및 흥미 분석</strong></div>
+      </a><a class="cf-report-sheet" href="./assets/reports/cfinder-sample-high-v1-261123.pdf#page=2" target="_blank" rel="noopener" aria-label="2페이지 최상위 흥미 분야 및 적성 분석 보기">
+        <div class="cf-report-paper" data-pdf-page="2"><img src="./assets/reports/cfinder-sample-high-v1-261123-page-2.webp" width="1273" height="1800" loading="lazy" decoding="async" alt="고등학생용 샘플 결과지 2페이지"><span class="cf-report-placeholder" hidden>PDF 2페이지 열기</span></div>
+        <div class="cf-report-caption"><span>02</span><strong>최상위 흥미 분야 및 적성 분석</strong></div>
+      </a><a class="cf-report-sheet" href="./assets/reports/cfinder-sample-high-v1-261123.pdf#page=3" target="_blank" rel="noopener" aria-label="3페이지 가치관 분석 및 최종 진로 유형 보기">
+        <div class="cf-report-paper" data-pdf-page="3"><img src="./assets/reports/cfinder-sample-high-v1-261123-page-3.webp" width="1273" height="1800" loading="lazy" decoding="async" alt="고등학생용 샘플 결과지 3페이지"><span class="cf-report-placeholder" hidden>PDF 3페이지 열기</span></div>
+        <div class="cf-report-caption"><span>03</span><strong>가치관 분석 및 최종 진로 유형</strong></div>
+      </a>
     </div>
-    <noscript><style>#brand-loader{display:none!important}</style>전체 소개와 결과지 미리보기를 이용하려면 JavaScript를 켜주세요.</noscript>
+    <div class="cf-report-gallery-footer"><p><span class="cf-copy-term">흥미·적성·가치관</span> 영역별 세부 점수, 주요 요인 및 경향성,<br class="cf-copy-break"> 최종 진로 유형과 추천 직업을 확인할 수 있습니다.</p><div class="cf-pdf-actions"><a class="cf-program-btn" href="#report">결과지 보기</a><a class="cf-program-btn cf-program-outline" href="./assets/reports/cfinder-sample-high-v1-261123.pdf" download="C-Finder_샘플결과지_v1_261123.pdf">PDF 다운로드</a></div></div>
+  </section>
+ <section class="cf-home-followup" aria-labelledby="cf-followup-title"><div><h2 id="cf-followup-title">검사 결과를 상담과 진로교육으로 이어갑니다.</h2><p>개인별 진로 프로파일로 학생의 특성을 이해하고,<br class="cf-copy-break"> 결과 해석과 직업·학과 탐색을 학교급별 진로캠프에 연계할 수 있습니다.</p></div><a class="cf-program-btn cf-program-outline" href="./programs/">연계 프로그램 보기</a></section>
+ <section class="cf-purchase" aria-labelledby="lab-cta-title"><div class="cf-purchase-main"><h2 id="lab-cta-title">검사 구매 및 도입 안내</h2><div class="cf-purchase-price"><strong>3,000원</strong><span>학생 1인당</span></div><p>검사 및 결과 PDF 제공</p><a class="cf-program-btn" href="./contact/?intent=assessment#contact">검사 구매 및 도입 문의</a></div><dl class="cf-purchase-specs"><div><dt>대상</dt><dd>중학생 · 고등학생</dd></div><div><dt>검사 시간</dt><dd>10분 이내</dd></div><div><dt>검사 구성</dt><dd>학교급별 맞춤 문항</dd></div><div><dt>제공 결과</dt><dd>흥미·적성·가치관 분석 및 진로 유형</dd></div></dl></section>
+ <section id="faq" class="lab-faq" aria-labelledby="lab-faq-title">
+   <div class="lab-faq-intro"><h2 id="lab-faq-title" class="lab-section-heading">자주 묻는 질문</h2><a href="./contact/?intent=assessment#contact">검사 도입 문의</a></div>
+   <div class="lab-faq-list">
+<details><summary>누가 검사할 수 있나요?</summary><div class="lab-faq-answer"><p>C-Finder는 중학생과 고등학생을 대상으로 합니다. 중등용과 고등용은 학교급에 맞는 문항으로 구성되어 있으며, 검사 결과는 중학교의 직업 탐색이나 고등학교의 계열 선택을 위한 참고 자료로 활용할 수 있습니다.</p></div></details>
+<details><summary>검사 시간은 얼마나 걸리나요?</summary><div class="lab-faq-answer"><p>C-Finder 검사는 10분 이내에 마칠 수 있습니다. 학교에서 단체로 진행할 경우, 검사 시간과 별도로 참여 방법을 안내하고 검사 후 결과를 읽어 보는 시간을 마련할 수 있습니다.</p></div></details>
+<details><summary>어떤 내용을 검사하나요?</summary><div class="lab-faq-answer"><p>좋아하는 활동과 관심 분야를 보는 흥미, 잘한다고 느끼는 영역을 살펴보는 적성, 직업을 선택할 때 중요하게 여기는 기준인 가치관을 함께 분석합니다. 세 영역의 구성은 <a href="./overview/">검사 소개</a>에서 확인할 수 있습니다.</p></div></details>
+<details><summary>어떤 결과지를 받나요?</summary><div class="lab-faq-answer"><p>개인별 결과지에는 <span class="cf-copy-term">흥미·적성·가치관</span>의 세부 점수와 주요 요인, 최종 진로 유형 및 추천 직업이 담깁니다. <a href="#results-preview">결과지 예시</a>에서 각 영역이 어떻게 표시되고 최종 유형으로 어떻게 이어지는지 확인할 수 있습니다.</p></div></details>
+<details><summary>검사 비용은 얼마인가요?</summary><div class="lab-faq-answer"><p>검사 비용은 학생 1인당 3,000원이며, 검사와 학생별 결과지 제공이 포함됩니다. 학교나 기관에서 단체 검사를 계획 중이라면 <a href="./contact/?intent=assessment#contact">도입 문의</a>에서 참여 인원과 희망 일정을 알려주세요.</p></div></details>
+<details><summary>학교나 개인은 어떻게 신청하나요?</summary><div class="lab-faq-answer"><p>학교나 기관은 대상 학교급, 참여 인원, 희망 일정을 적어 문의해 주세요. 개인 이용을 원하시면 학생의 학교급과 이용 목적을 남겨주세요. 문의는 <a href="./contact/#contact">도입 문의</a>에서 작성할 수 있습니다.</p></div></details>
+</div>
+ </section>
+ </div></main><footer class="cf-company-footer"><div class="cf-company-footer-inner"><div class="cf-company-footer-top"><a href="./#home" aria-label="C-Finder 홈"><img src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="130" height="33" loading="lazy"></a><nav aria-label="하단 메뉴"><a href="./overview/">검사 소개</a><a href="./#report">결과지 예시</a><a href="./about/#guide">도입 안내</a><a href="./contact/#contact">도입 문의</a><a href="https://sjgod.kr" target="_blank" rel="noopener noreferrer">운영사 홈페이지</a></nav></div><div class="cf-company-footer-info"><strong>사자가온다(주)</strong><div class="cf-company-footer-line"><span>사업자등록번호 720-88-01853</span><a href="mailto:sajagaonda@gmail.com">sajagaonda@gmail.com</a></div><p>본사: 경기도 성남시 수정구 금토로 80번길 56, 위든타워 201호</p><p>서울지사: 서울특별시 광진구 광나루로19길 23, 가온누리1 203호</p></div><p class="cf-company-copyright">© 사자가온다(주). All rights reserved.</p></div></footer><noscript><style>.site-header :is(.cf-menu-toggle,.menu-toggle){display:none!important}.site-header .header-inner{height:auto!important;flex-wrap:wrap;padding-block:16px!important}.site-header .main-nav{display:flex!important;position:static!important;flex-flow:row wrap!important;max-height:none!important;width:100%!important;gap:8px 18px!important;padding:0!important;border:0!important;box-shadow:none!important}.site-header .main-nav>a{height:auto!important;min-height:40px!important}.cf-noscript-help,.cf-noscript-types{max-width:1440px;padding:24px var(--cf-frame-gutter);margin:0 auto;box-sizing:border-box}.cf-noscript-types article{padding:16px 0;border-bottom:1px solid #e2e6ed}</style><p class="cf-noscript-help">결과지는 <a href="./assets/reports/cfinder-sample-high-v1-261123.pdf">원본 PDF</a>로도 확인할 수 있습니다.</p></noscript></div>
+<!-- cf:public-end -->
     <dialog class="cf-maintenance-notice" id="cf-maintenance-notice" aria-labelledby="cf-maintenance-title" aria-describedby="cf-maintenance-copy"><div class="cf-maintenance-inner"><img src="./assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38"><h2 id="cf-maintenance-title">현재 홈페이지를 수정하고 있습니다.</h2><p id="cf-maintenance-copy">C-Finder 검사 안내와 진로캠프 정보를 업데이트하고 있습니다.<br>작업 중에는 일부 내용과 화면 구성이 달라질 수 있습니다.</p><form method="dialog"><button type="submit" autofocus>확인하고 둘러보기</button></form></div></dialog>
 </body>
 </html>

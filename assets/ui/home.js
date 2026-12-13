@@ -1,5 +1,6 @@
 import { letterArt } from './letter-art.js';
 import { escapeHtml as e } from './html.js';
+import { REPORT_PAGES, reportPdfHref, reportPageSrc } from './report-data.js';
 // Official type descriptions from the client's latest revision request.
 export const TYPES = Object.freeze([
   {
@@ -98,6 +99,19 @@ function typeDialog() {
   </dialog>`;
 }
 
+function reportGallery() {
+  return `<section id="results-preview" class="lab-result-section cf-pdf-summary" aria-labelledby="lab-result-title">
+    <div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">실제 결과지 예시</h2><p>고등학생용 종합 분석 보고서 · 개인 식별정보 익명화</p></div></div>
+    <div class="cf-report-gallery" data-pdf-source="${reportPdfHref()}">
+      ${REPORT_PAGES.map(({number, title}) => `<a class="cf-report-sheet" href="${reportPdfHref()}#page=${number}" target="_blank" rel="noopener" aria-label="${number}페이지 ${title} 보기">
+        <div class="cf-report-paper" data-pdf-page="${number}"><img src="${reportPageSrc(number)}" width="1273" height="1800" loading="lazy" decoding="async" alt="고등학생용 샘플 결과지 ${number}페이지"><span class="cf-report-placeholder" hidden>PDF ${number}페이지 열기</span></div>
+        <div class="cf-report-caption"><span>0${number}</span><strong>${title}</strong></div>
+      </a>`).join('')}
+    </div>
+    <div class="cf-report-gallery-footer"><p><span class="cf-copy-term">흥미·적성·가치관</span> 영역별 세부 점수, 주요 요인 및 경향성,<br class="cf-copy-break"> 최종 진로 유형과 추천 직업을 확인할 수 있습니다.</p><div class="cf-pdf-actions"><a class="cf-program-btn" href="#report">결과지 보기</a><a class="cf-program-btn cf-program-outline" href="${reportPdfHref()}" download="C-Finder_샘플결과지_v1_261123.pdf">PDF 다운로드</a></div></div>
+  </section>`;
+}
+
 export function renderHome() {
  return `<div class="lab-home cf-editorial">
  <section class="lab-hero" aria-labelledby="page-heading">
@@ -128,8 +142,9 @@ export function renderHome() {
 @media(max-width:850px){.cf-editorial .cf-purpose{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media(max-width:480px){.cf-editorial .cf-purpose{padding:22px 18px;gap:16px}.cf-purpose h2 span{margin-top:8px}}
 </style><div><h2 id="cf-purpose-title">좋아하는 것, 잘하는 것, 중요하게 생각하는 것.<span>진로를 고를 때 모두 살펴보고 있나요?</span></h2></div><div><p>C-Finder는 영역별로 검사를 따로 받는 번거로움과 긴 검사 시간의 부담을 줄이기 위해 개발했습니다. <span class="cf-copy-term">흥미·적성·가치관</span>을 한 번에 살펴보고, 결과를 학교 진로교육과 개인별 상담에 활용할 수 있습니다.</p></div></section>
- <section class="cf-home-links" aria-label="검사 정보"><a href="./overview/"><strong>검사 소개</strong><span>흥미·적성·가치관 통합 검사</span></a><a href="./types/"><strong>진로 유형</strong><span>RIASEC 6가지 기본 유형</span></a></section>
- <section id="results-preview" class="lab-result-section cf-pdf-summary" aria-labelledby="lab-result-title"><div class="lab-section-headline"><div><h2 id="lab-result-title" class="lab-section-heading">실제 결과지 예시</h2><p>고등학생용 종합 분석 보고서 · 개인 식별정보 익명화</p></div></div><div class="cf-report-gallery" data-pdf-source="./assets/reports/cfinder-sample-high-v1-261123.pdf"><a class="cf-report-sheet" href="./assets/reports/cfinder-sample-high-v1-261123.pdf#page=1" target="_blank" rel="noopener" aria-label="1페이지 통합 진로 프로파일 및 흥미 분석 PDF 열기"><div class="cf-report-paper" data-pdf-page="1"><canvas aria-hidden="true"></canvas><span class="cf-report-placeholder">PDF 1페이지 열기</span></div><div class="cf-report-caption"><span>01</span><strong>통합 진로 프로파일 및 흥미 분석</strong></div></a><a class="cf-report-sheet" href="./assets/reports/cfinder-sample-high-v1-261123.pdf#page=2" target="_blank" rel="noopener" aria-label="2페이지 최상위 흥미 분야 및 적성 분석 PDF 열기"><div class="cf-report-paper" data-pdf-page="2"><canvas aria-hidden="true"></canvas><span class="cf-report-placeholder">PDF 2페이지 열기</span></div><div class="cf-report-caption"><span>02</span><strong>최상위 흥미 분야 및 적성 분석</strong></div></a><a class="cf-report-sheet" href="./assets/reports/cfinder-sample-high-v1-261123.pdf#page=3" target="_blank" rel="noopener" aria-label="3페이지 가치관 분석 및 최종 진로 유형 PDF 열기"><div class="cf-report-paper" data-pdf-page="3"><canvas aria-hidden="true"></canvas><span class="cf-report-placeholder">PDF 3페이지 열기</span></div><div class="cf-report-caption"><span>03</span><strong>가치관 분석 및 최종 진로 유형</strong></div></a></div><div class="cf-report-gallery-footer"><p><span class="cf-copy-term">흥미·적성·가치관</span> 영역별 세부 점수, 주요 요인 및 경향성,<br class="cf-copy-break"> 최종 진로 유형과 추천 직업을 확인할 수 있습니다.</p><div class="cf-pdf-actions"><a class="cf-program-btn" href="#report">결과지 보기</a><a class="cf-program-btn cf-program-outline" href="./assets/reports/cfinder-sample-high-v1-261123.pdf" download="C-Finder_샘플결과지_v1_261123.pdf">PDF 다운로드</a></div></div></section>
+ <section class="cf-home-links" aria-label="검사 및 연계 정보"><a href="./overview/"><strong>검사 소개</strong><span>흥미·적성·가치관 통합 검사</span></a><a href="./types/"><strong>진로 유형</strong><span>RIASEC 6가지 기본 유형</span></a><a href="./research/"><strong>개발 배경</strong><span>공동개발 · 795명 예비검사</span></a><a href="./programs/"><strong>연계 프로그램</strong><span>검사 결과에서 진로교육까지</span></a></section>
+ ${reportGallery()}
+ <section class="cf-home-followup" aria-labelledby="cf-followup-title"><div><h2 id="cf-followup-title">검사 결과를 상담과 진로교육으로 이어갑니다.</h2><p>개인별 진로 프로파일로 학생의 특성을 이해하고,<br class="cf-copy-break"> 결과 해석과 직업·학과 탐색을 학교급별 진로캠프에 연계할 수 있습니다.</p></div><a class="cf-program-btn cf-program-outline" href="./programs/">연계 프로그램 보기</a></section>
  <section class="cf-purchase" aria-labelledby="lab-cta-title"><div class="cf-purchase-main"><h2 id="lab-cta-title">검사 구매 및 도입 안내</h2><div class="cf-purchase-price"><strong>3,000원</strong><span>학생 1인당</span></div><p>검사 및 결과 PDF 제공</p><a class="cf-program-btn" href="./contact/?intent=assessment#contact">검사 구매 및 도입 문의</a></div><dl class="cf-purchase-specs"><div><dt>대상</dt><dd>중학생 · 고등학생</dd></div><div><dt>검사 시간</dt><dd>10분 이내</dd></div><div><dt>검사 구성</dt><dd>학교급별 맞춤 문항</dd></div><div><dt>제공 결과</dt><dd>흥미·적성·가치관 분석 및 진로 유형</dd></div></dl></section>
  <section id="faq" class="lab-faq" aria-labelledby="lab-faq-title">
    <div class="lab-faq-intro"><h2 id="lab-faq-title" class="lab-section-heading">자주 묻는 질문</h2><a href="./contact/?intent=assessment#contact">검사 도입 문의</a></div>

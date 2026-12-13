@@ -46,10 +46,12 @@ function setupInquiry(inquiryForm) {
   const recipient = 'sajagaonda@gmail.com';
   let draftText = '';
 
-  // Validate locally, with visible Korean messages. No form data is sent or persisted.
+  // Validate locally before the selected inquiry method handles the submission.
   const errorSummary = document.querySelector('#inquiry-errors');
   inquiryForm.noValidate = true;
-  prepareButton.disabled = false;
+  const directIntake = inquiryForm.dataset.intake === 'direct';
+  prepareButton.disabled = directIntake && inquiryForm.dataset.intakeReady !== 'true';
+  inquiryForm.addEventListener('cfinder:intake-ready', () => { prepareButton.disabled = false; });
   const roleGroup = inquiryForm.querySelector('#inquiry-role');
   const fields = ['role','name','email','phone','count','consent'];
   const fieldMessages = {
@@ -129,7 +131,7 @@ function setupInquiry(inquiryForm) {
   document.querySelector('#edit-inquiry').addEventListener('click', () => {
     draftPanel.hidden = true;
     inquiryForm.hidden = false;
-    inquiryForm.elements.namedItem('role').focus();
+    (inquiryForm.querySelector('[name=role]:checked') || inquiryForm.querySelector('[name=role]'))?.focus();
   });
   document.querySelector('#copy-draft').addEventListener('click', async () => {
     try {

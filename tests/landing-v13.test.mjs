@@ -1,35 +1,261 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { renderHome,TYPES } from '../assets/ui/home.js';
+import { createHash } from 'node:crypto';
+import { renderHome, renderOverview, renderTypes, TYPES } from '../assets/ui/home.js';
 import { renderSampleReport } from '../assets/ui/sample-report.js';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const home=renderHome(), report=renderSampleReport(), about=read('about/index.html'), contact=read('contact/index.html'), programs=read('programs/index.html'), research=read('research/index.html'), app=read('assets/app.js');
-test('official public facts and analysis counts',()=>{for(const h of [home]){for(const word of ['10분 이내','3,000','홀랜드의 성격유형(RIASEC)','개인이 선호하거나 관심을 가지는 활동 및 직업 영역','자신이 잘한다고 생각하거나 능력을 발휘할 수 있는 영역','개인의 직업 선택과 행동을 결정하는 신념과 기준','<strong>27</strong>','<strong>13</strong>','<strong>9</strong>','49개','다른 사람을 설득하고 이끌어 함께 목표를 달성하고 돕는 사람'])assert.ok(h.includes(word),word);}});
-test('six official types and five related jobs per type',()=>{assert.deepEqual(TYPES.map(t=>t.code),['R','I','A','S','E','C']);for(const t of TYPES){assert.ok(t.trait);assert.ok(t.activity);assert.equal(t.jobs.length,5);}assert.equal((home.match(/data-action="open-riasec"/g)||[]).length,6);assert.ok(app.includes('jobs.replaceChildren'));});
-test('retired assessment has no entry or runtime imports',()=>{for(const h of [home,report,about,read('assets/ui/views.js')])assert.doesNotMatch(h,/href="(?:\.\.\/)?#start"|대학생용|49항목 비공식|data-action="select-grade"/);assert.doesNotMatch(app,/import .*core\/assessment|import .*core\/storage|window\.print\(/);assert.ok(app.includes("!['home','report','programs','research'].includes(route.page)"));});
-test('original PDF and three browser-independent report pages',()=>{const pdf=readFileSync(new URL('../assets/reports/cfinder-sample-high-v1-261123.pdf',import.meta.url));assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert.equal(pdf.length,402530);assert.doesNotMatch(report,/<object|<iframe/);for(let page=1;page<=3;page++){const path=`assets/reports/cfinder-sample-high-v1-261123-page-${page}.webp`;assert.ok(report.includes(path));const image=readFileSync(new URL("../"+path,import.meta.url));assert.equal(image.subarray(8,12).toString(),"WEBP");}assert.match(report,/download=/);assert.match(report,/개인 식별정보 익명화/);});
-test('navigation section IDs and real inquiry destination',()=>{for(const id of ['overview','types','results-preview','guide','faq'])assert.ok(home.includes('id="'+id+'"'),id);assert.doesNotMatch(about,/id="inquiry-form"/);assert.match(about,/href="..\/contact\/#contact"/);assert.match(contact,/id="contact"/);assert.match(contact,/id="inquiry-form"/);assert.match(contact,/메일 앱에서 전송을 완료해 주세요/);});
+import { renderView } from '../assets/ui/views.js';
+import { legacyPublicDestination } from '../assets/core/public-routes.js';
 
-test('integrated infographic and six original character gallery cards',()=>{for(const h of [home]){assert.ok(h.includes('cf-integration-diagram'));assert.ok(h.includes('cf-integration-result'));assert.doesNotMatch(h,/class="cf-analysis-domains"/);}assert.ok(home.includes('cf-character-gallery'));assert.equal((home.match(/cf-letter--gallery/g)||[]).length,6);});
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const text = html => html
+  .replace(/<(?:style|script)\b[^>]*>[\s\S]*?<\/(?:style|script)>/gi, '')
+  .replace(/<br\b[^>]*>|<\/(?:p|h[1-6]|li|div|section|article|dt|dd)>/gi, ' ')
+  .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+  .replace(/\s+/g, ' ').trim();
+const home = renderHome(), overview = renderOverview(), types = renderTypes(), report = renderSampleReport();
+const about = read('about/index.html'), contact = read('contact/index.html');
+const programs = read('programs/index.html'), research = read('research/index.html'), app = read('assets/app.js');
+const tenant = { logoText: 'C-Finder', isPreview: false };
 
-test('D05–D06: original ES assets and three linked PDF pages',()=>{for(const h of [home]){assert.ok(h.includes('cf-pair-layout'));assert.ok(h.includes('138점'));assert.ok(h.includes('127점'));assert.equal((h.match(/data-pdf-page="[123]"/g)||[]).length,3);for(let i=1;i<=3;i++)assert.ok(h.includes('cfinder-sample-high-v1-261123.pdf#page='+i));}});
-
-test('research and camp content each have a dedicated page',()=>{
- for(const marker of ['cf-research-data','cf-research-timeline','cf-credit','school-links'])assert.ok(research.includes(marker),marker);
- assert.doesNotMatch(home,/id="programs"|id="research"|class="cf-options"/);
- assert.match(programs,/rel="canonical" href="https:\/\/cfinder\.co\.kr\/programs\/"/);
- for(const marker of ['cf-education-flow','cf-education-tools','cf-options','?camp=middle#contact','?camp=high#contact','MY A.I 진로캠프','대입은 전략이다','AI직업카드','AI학과카드'])assert.ok(programs.includes(marker),marker);
+test('approved assessment facts remain on their public pages', () => {
+  for (const phrase of ['중학생', '고등학생', '10분 이내', '3,000원', '검사 및 결과 PDF 제공']) {
+    assert.ok(text(home).includes(phrase), phrase);
+  }
+  for (const phrase of ['홀랜드의 성격유형(RIASEC)', '흥미·적성·가치관',
+    '개인이 선호하거나 관심을 가지는 활동 및 직업 영역',
+    '자신이 잘한다고 생각하거나 능력을 발휘할 수 있는 영역',
+    '개인의 직업 선택과 행동을 결정하는 신념과 기준', '49개']) {
+    assert.ok(text(overview).includes(phrase), phrase);
+  }
+  for (const count of [27, 13, 9]) assert.ok(overview.includes('<strong>' + count + '</strong>'));
+  assert.match(overview, /cf-integration-diagram/);
+  assert.match(overview, /cf-integration-result/);
 });
 
-test('D09–D10 guide and price',()=>{for(const h of [home,about]){assert.ok(h.includes('cf-use-guide'));assert.ok(h.includes('3,000원'));}assert.ok(home.includes('검사 및 개인별 결과지 제공'));assert.ok(home.includes('class="cf-purchase"'));});
+test('six approved types and five related jobs are available on the type page', () => {
+  assert.deepEqual(TYPES.map(type => type.code), ['R', 'I', 'A', 'S', 'E', 'C']);
+  for (const type of TYPES) {
+    assert.ok(type.trait && type.activity);
+    assert.equal(type.jobs.length, 5);
+    assert.equal(new Set(type.jobs).size, 5);
+  }
+  assert.equal((types.match(/data-action="open-riasec"/g) || []).length, 6);
+  assert.equal((types.match(/cf-letter--gallery/g) || []).length, 6);
+  assert.match(types, /cf-character-gallery/);
+  assert.match(types, /data-action="step-riasec"/);
+  assert.match(types, /id="cf-riasec-title" tabindex="-1"/);
+  assert.match(app, /jobs\.replaceChildren/);
+});
 
-test('UX01–02: concise actions and operator footer',()=>{const views=read('assets/ui/views.js');for(const h of [home,about]){assert.doesNotMatch(h,/나를 이해하는 세 가지 단서|실제 개인 점수와 무관한 구성 예시|C-Finder가 살피는 것/);}for(const h of [views,about]){assert.ok(h.includes('cf-company-footer'));assert.ok(h.includes('720-88-01853'));assert.ok(h.includes('위든타워 201호'));assert.ok(h.includes('sajagaonda@gmail.com'));}assert.match(contact,/메일 앱에서 전송을 완료해 주세요/);});
+test('the approved ES example is distinct from the home navigation', () => {
+  for (const phrase of ['138점', '127점', 'ES', '설득하는 조력가',
+    '다른 사람을 설득하고 이끌어 함께 목표를 달성하고 돕는 사람']) {
+    assert.ok(text(types).includes(phrase), phrase);
+  }
+  assert.match(types, /cf-pair-layout/);
+  assert.match(types, /고등학생용 결과지 예시/);
+  assert.doesNotMatch(home, /id="types"|id="overview"|class="cf-options"/);
+  for (const path of ['overview/', 'types/', 'programs/', 'research/']) {
+    assert.ok(home.includes('href="./' + path + '"'), path);
+  }
+});
 
-test('UX03–04: distinct adoption page links back to complete landing content',()=>{assert.doesNotMatch(home,/class="cf-quick-paths"/);assert.ok(about.includes('cf-adoption-hero'));for(const id of ['overview','types','results-preview']){assert.ok(about.includes('../#'+id));assert.ok(home.includes('id="'+id+'"'));}assert.ok(about.includes('../programs/'));assert.ok(about.includes('../research/'));assert.doesNotMatch(about,/class="cf-integration-diagram"|class="cf-pair-layout"|class="cf-report-gallery"|class="cf-research-story"/);assert.match(about,/학생 1인당 3,000원/);assert.match(about,/id="guide"/);assert.match(contact,/id="contact"/);});
+test('retired assessment entry points and scoring modules stay out of the public runtime', () => {
+  for (const html of [home, overview, types, report, about, read('assets/ui/views.js')]) {
+    assert.doesNotMatch(html, /href="(?:\.\.\/)?#start"|대학생용|49항목 비공식|data-action="select-grade"/);
+  }
+  assert.doesNotMatch(app, /import .*core\/assessment|import .*core\/storage|window\.print\(/);
+});
 
-test('UX05–06: modal navigation and original PDF viewer',()=>{assert.match(home,/data-action="step-riasec"/);assert.match(home,/id="cf-riasec-title" tabindex="-1"/);const script=read('assets/report-gallery.js');assert.match(script,/cf-report-dialog/);assert.match(script,/page\.render/);assert.match(script,/미리보기를 불러오지 못했습니다/);assert.match(report,/href="#results-preview"/);});
+test('shared navigation resolves to dedicated pages and current page semantics', () => {
+  for (const page of ['home', 'overview', 'types', 'report', 'programs', 'research']) {
+    const html = renderView({ page }, { tenant, standaloneContent: '<section>본문</section>' });
+    const nav = html.match(/<nav id="cf-main-nav"[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(nav, page);
+    const base = new URL(page === 'home' || page === 'report' ? '/' : '/' + page + '/', 'https://cfinder.co.kr');
+    const destinations = [...nav.matchAll(/href="([^"]+)"/g)].map(match => new URL(match[1], base).href);
+    assert.deepEqual(destinations, [
+      'https://cfinder.co.kr/overview/', 'https://cfinder.co.kr/types/', 'https://cfinder.co.kr/#report',
+      'https://cfinder.co.kr/programs/', 'https://cfinder.co.kr/research/', 'https://cfinder.co.kr/contact/#contact'
+    ]);
+    if (page !== 'home') assert.match(nav, /aria-current="page"/);
+  }
+});
 
-test('UX07–08: visible form errors, optional phone and concise FAQ',()=>{assert.match(contact,/id="inquiry-errors"/);assert.match(contact,/연락처 \(선택\)/);assert.match(contact,/아직 발송되지 않았습니다/);assert.match(contact,/교육기관 담당자/);const script=read('assets/promo/promo_v1_261123.js');assert.match(script,/function markField/);assert.match(script,/aria-invalid/);assert.match(script,/inquiryForm.noValidate = true/);assert.equal((home.match(/<details>/g)||[]).length,6);const faq=JSON.parse(about.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(faq.mainEntity.length,13);for(const item of faq.mainEntity){assert.ok(about.includes('<summary>'+item.name+'</summary>'));assert.ok(about.includes('<p>'+item.acceptedAnswer.text+'</p>'));}});
+test('old public deep links preserve query parameters when moving to dedicated pages', () => {
+  const routes = {
+    '#overview': './overview/', '#types': './types/', '#programs': './programs/',
+    '#research': './research/', '#guide': './about/#guide', '#contact': './contact/#contact',
+    '#institutions': './about/'
+  };
+  for (const [hash, destination] of Object.entries(routes)) {
+    assert.equal(legacyPublicDestination(hash), destination);
+    const expected = new URL(destination, 'https://cfinder.co.kr/');
+    expected.search = '?utm_source=qa&camp=high';
+    assert.equal(new URL(legacyPublicDestination(hash, '?utm_source=qa&camp=high'), 'https://cfinder.co.kr/').href, expected.href);
+  }
+  for (const hash of ['', '#home', '#report', '#results-preview', '#faq', '#unknown']) {
+    assert.equal(legacyPublicDestination(hash), null, hash);
+  }
+});
 
-test('UX09–12 shared frame and navigation',()=>{const css=read('assets/design-refinement.css');assert.match(css,/--cf-frame-width:1440px/);assert.match(css,/--cf-frame-gutter/);assert.match(app,/renderedPage!==route.page/);assert.match(app,/aria-current/);assert.match(about,/<main id="main" tabindex="-1">/);});
+test('the client supplied PDF and all three original page images remain intact', () => {
+  const pdf = readFileSync(new URL('../assets/reports/cfinder-sample-high-v1-261123.pdf', import.meta.url));
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  assert.equal(createHash('sha256').update(pdf).digest('hex'), 'c67ee4a0b817476de8e65780fa68881a7a28c83e0b9cc699f308a29229115ffc');
+  assert.doesNotMatch(report, /<object|<iframe/);
+  for (let page = 1; page <= 3; page++) {
+    const path = 'assets/reports/cfinder-sample-high-v1-261123-page-' + page + '.webp';
+    const image = readFileSync(new URL('../' + path, import.meta.url));
+    assert.equal(image.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(image.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(report.includes(path), 'report ' + path);
+    assert.ok(home.includes(path), 'gallery ' + path);
+    assert.ok(home.includes('cfinder-sample-high-v1-261123.pdf#page=' + page));
+  }
+  assert.match(report, /download=/);
+  assert.match(report, /개인 식별정보 익명화/);
+  assert.match(report, /href="#results-preview"/);
+});
+
+test('gallery navigation and image preview do not depend on an external PDF runtime', () => {
+  assert.equal((home.match(/class="cf-report-sheet"/g) || []).length, 3);
+  const gallery = read('assets/report-gallery.js');
+  assert.match(gallery, /cf-report-dialog/);
+  for (const action of ['prev', 'next', 'in', 'out', 'close']) {
+    assert.ok(gallery.includes('data-report-action="' + action + '"'), action);
+  }
+  assert.match(gallery, /미리보기를 불러오지 못했습니다/);
+  assert.doesNotMatch(gallery, /pdfjs-dist|pdf\.getPage|page\.render\(/);
+});
+
+test('research restores the requested introduction and keeps documented evidence', () => {
+  assert.ok(text(research).includes('사자가온다(주)는 대학 심리학 연구팀과 함께 학생을 위한 진로검사를 개발했습니다.'));
+  for (const phrase of ['795', '400명', '395명', '현직 진로교사 FGI',
+    '통계적 문항 분석', '학교와 함께하는 진로교육',
+    '아주대 심리학과 최윤영 교수님(측정평가연구센터)과 공동개발했습니다.']) {
+    assert.ok(text(research).includes(phrase), phrase);
+  }
+  for (const marker of ['cf-research-data', 'cf-research-timeline', 'cf-credit', 'school-links']) assert.ok(research.includes(marker));
+  assert.match(research, /id="page-heading"[^>]*tabindex="-1"/);
+  assert.match(research, /rel="canonical" href="https:\/\/cfinder\.co\.kr\/research\/"/);
+});
+
+test('camp V5 preserves scope, exact prices, teaching steps and tool destinations', () => {
+  assert.match(programs, /rel="canonical" href="https:\/\/cfinder\.co\.kr\/programs\/"/);
+  assert.match(programs, /id="page-heading"[^>]*tabindex="-1"/);
+  assert.equal((programs.match(/C-Finder 진단검사 후, 결과를 해석하는 강의로 이어지는/g) || []).length, 2);
+  assert.equal((programs.match(/차시당 130,000원<\/strong>/g) || []).length, 2);
+  assert.equal((programs.match(/<small>VAT 포함<\/small>/g) || []).length, 2);
+  assert.doesNotMatch(programs, /교구몰 보기|학생 1인당 3,000원/);
+  const sequences = [...programs.matchAll(/<ol class="camp-sequence">([\s\S]*?)<\/ol>/g)];
+  assert.equal(sequences.length, 2);
+  assert.equal((sequences[0][1].match(/<li>/g) || []).length, 6);
+  assert.equal((sequences[1][1].match(/<li>/g) || []).length, 4);
+  assert.match(text(sequences[1][1]), /질의응답과 학습 동기부여/);
+  for (const [id, label] of [[317, 'AI직업카드'], [318, 'AI학과카드']]) {
+    const links = [...programs.matchAll(/<a\b([^>]+)>([\s\S]*?)<\/a>/g)]
+      .filter(match => match[1].includes('https://q-shop.kr/shop_view/?idx=' + id));
+    assert.equal(links.length, 2);
+    for (const link of links) {
+      assert.match(link[1], /target="_blank"/);
+      assert.match(link[1], /rel="noopener noreferrer"/);
+      assert.ok(text(link[2]).includes(label));
+    }
+  }
+  assert.equal((programs.match(/<span>활동지<small>/g) || []).length, 2);
+  for (const phrase of ['AI 이해와 자기 이해', 'AI 도구 활용', 'AI 리터러시·윤리',
+    'SKY·KAIST 멘토 30명', '학교가 고른 계열로 학급별 멘토 배정', '고교학점제 탐구 주제 연계']) {
+    assert.ok(text(programs).includes(phrase), phrase);
+  }
+  for (const href of ['../contact/?camp=middle#contact', '../contact/?camp=high#contact', '../contact/?intent=program#contact']) {
+    assert.ok(programs.includes('href="' + href + '"'));
+  }
+  for (const [name, sha256] of [
+    ['camp-middle.webp', '3bade60da8158d8cba56d14bf9c51f1a25664dfc743818a17d44a1136cf1a673'],
+    ['camp-high.webp', '918c082b1a8aeed8ebcbd977b09d0beec621e6b9e6ec89113add04202f0babab']
+  ]) {
+    assert.ok(programs.includes('src="../assets/programs/' + name + '"'));
+    const photo = readFileSync(new URL('../assets/programs/' + name, import.meta.url));
+    assert.equal(createHash('sha256').update(photo).digest('hex'), sha256, name + ' preserves the supplied image');
+  }
+});
+
+test('adoption guide retains four operating steps and six working detail links', () => {
+  assert.match(about, /cf-adoption-hero/);
+  assert.match(about, /id="guide"/);
+  for (const html of [overview, about]) {
+    const steps = html.match(/<ol class="cf-use-steps">([\s\S]*?)<\/ol>/)?.[1];
+    assert.ok(steps);
+    assert.equal((steps.match(/<li>/g) || []).length, 4);
+  }
+  const links = about.match(/<nav aria-label="검사 상세 정보">([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(links);
+  assert.equal((links.match(/<a /g) || []).length, 6);
+  for (const href of ['../overview/', '../types/', '../#results-preview', '../programs/', '../research/']) {
+    assert.ok(links.includes('href="' + href + '"'), href);
+  }
+  assert.match(about, /학생 1인당 3,000원/);
+  assert.doesNotMatch(about, /id="inquiry-form"|class="cf-integration-diagram"|class="cf-report-gallery"/);
+  assert.match(about, /href="\.\.\/contact\/#contact"/);
+});
+
+test('direct inquiry has validation, success, recoverable failure and camp context', () => {
+  assert.match(contact, /id="inquiry-form" data-intake="direct"/);
+  assert.match(contact, /id="inquiry-errors"/);
+  assert.match(contact, /연락처 \(선택\)/);
+  assert.match(contact, /교육기관 담당자/);
+  assert.match(contact, /id="inquiry-success"[^>]*hidden/);
+  assert.match(contact, /문의가 접수되었습니다\./);
+  assert.match(contact, /id="inquiry-submit-status"[^>]*role="status"/);
+  assert.match(contact, /id="inquiry-alternative"/);
+  assert.match(contact, /진로캠프 운영비이며, C-Finder 진단검사는 별도입니다\./);
+  const validation = read('assets/promo/promo_v1_261123.js'), intake = read('assets/firebase-intake.js');
+  assert.match(validation, /aria-invalid/);
+  assert.match(validation, /inquiryForm\.noValidate = true/);
+  assert.match(validation, /cfinder:inquiry-valid/);
+  assert.match(intake, /await addDoc/);
+  assert.match(intake, /문의 접수를 완료하지 못했습니다/);
+  assert.match(intake, /중복 접수를 막기 위해 잠시 기다려 주세요/);
+  assert.doesNotMatch(text(contact), /Firebase|파이어베이스|SDK|Firestore/);
+});
+
+test('home FAQ and adoption structured answers match their visible answers', () => {
+  assert.equal((home.match(/<details>/g) || []).length, 6);
+  for (const [visible, document, count] of [[home, read('index.html'), 6], [about, about, 13]]) {
+    const data = [...document.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1]));
+    const faq = data.find(item => item['@type'] === 'FAQPage');
+    assert.ok(faq);
+    assert.equal(faq.mainEntity.length, count);
+    const details = [...visible.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)].map(match => match[1]);
+    for (const item of faq.mainEntity) {
+      const detail = details.find(fragment => text(fragment.match(/<summary>([\s\S]*?)<\/summary>/)?.[1] || '') === item.name);
+      assert.ok(detail, item.name);
+      assert.ok(text(detail).includes(text(item.acceptedAnswer.text)), item.name + ' answer');
+    }
+  }
+});
+
+test('shared operator footer and content frame remain consistent', () => {
+  for (const html of [read('assets/ui/views.js'), about, contact]) {
+    for (const phrase of ['cf-company-footer', '720-88-01853', '위든타워 201호', 'sajagaonda@gmail.com']) assert.ok(html.includes(phrase), phrase);
+  }
+  const css = read('assets/design-refinement.css');
+  assert.match(css, /--cf-frame-width:\s*1440px/);
+  assert.match(css, /--cf-frame-gutter/);
+  assert.match(about, /<main id="main" tabindex="-1">/);
+  assert.match(contact, /<main id="main" tabindex="-1">/);
+});
+
+test('public entry HTML contains usable content before JavaScript runs', () => {
+  for (const [path, phrases] of [
+    ['index.html', ['나를 발견하고,', 'cf-purpose', '실제 결과지 예시']],
+    ['overview/index.html', ['검사 소개', 'cf-integration-diagram', '49개']],
+    ['types/index.html', ['진로 유형', '현실형', '관습형', 'cf-combination']]
+  ]) {
+    const html = read(path);
+    for (const phrase of phrases) assert.ok(html.includes(phrase), path + ': ' + phrase);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, path);
+  }
+});
