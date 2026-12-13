@@ -172,6 +172,14 @@ test('camp V5 preserves scope, exact prices, teaching steps and tool destination
   for (const href of ['../contact/?camp=middle#contact', '../contact/?camp=high#contact', '../contact/?intent=program#contact']) {
     assert.ok(programs.includes('href="' + href + '"'));
   }
+  for (const [name, sha256] of [
+    ['camp-middle.webp', '3bade60da8158d8cba56d14bf9c51f1a25664dfc743818a17d44a1136cf1a673'],
+    ['camp-high.webp', '918c082b1a8aeed8ebcbd977b09d0beec621e6b9e6ec89113add04202f0babab']
+  ]) {
+    assert.ok(programs.includes('src="../assets/programs/' + name + '"'));
+    const photo = readFileSync(new URL('../assets/programs/' + name, import.meta.url));
+    assert.equal(createHash('sha256').update(photo).digest('hex'), sha256, name + ' preserves the supplied image');
+  }
 });
 
 test('adoption guide retains four operating steps and six working detail links', () => {

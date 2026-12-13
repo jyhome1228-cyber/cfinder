@@ -62,6 +62,51 @@ async function fitsViewport(page, label) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), label + ' document overflow');
 }
 
+async function screenshotFromTop(page, path, fullPage = true) {
+  await page.evaluate(async () => {
+    const heading = document.querySelector('#page-heading, h1');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({preventScroll: true});
+    }
+    window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await page.screenshot({path, fullPage});
+}
+
+function observeImages(page) {
+  const network = new Map();
+  page.on('response', response => {
+    if (response.request().resourceType() === 'image') {
+      network.set(response.url(), {status: response.status()});
+    }
+  });
+  page.on('requestfailed', request => {
+    if (request.resourceType() === 'image') {
+      network.set(request.url(), {failure: request.failure()?.errorText});
+    }
+  });
+  return network;
+}
+
+async function checkCampPhotos(page, imageNetwork, label) {
+  const photos = page.locator('.camp-photo img');
+  assert.equal(await photos.count(), 2);
+  for (const image of await photos.all()) {
+    const source = await image.evaluate(element => element.currentSrc || element.src);
+    assert.equal(new URL(source).origin, origin, label + ' uses the locally preserved source photo');
+    await image.scrollIntoViewIfNeeded();
+    try {
+      await image.evaluate(element => element.decode());
+    } catch (error) {
+      const state = await image.evaluate(element => ({complete: element.complete, width: element.naturalWidth, height: element.naturalHeight}));
+      throw new Error(label + ' photo failed to decode: ' + source + ' ' + JSON.stringify({...state, ...imageNetwork.get(source)}), {cause: error});
+    }
+    assert.equal(await image.evaluate(element => element.complete && element.naturalWidth > 0 && element.naturalHeight > 0), true, label + ' decoded photo ' + source);
+  }
+}
+
 async function appPage(page, path, label) {
   await page.goto(base + path, {waitUntil: 'domcontentloaded'});
   const pageName = path === '#report' ? 'report' : path === '#home' ? 'home' : path.split('/')[0];
@@ -136,8 +181,9 @@ try {
     await isolateNetwork(context, network);
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
+    const imageNetwork = observeImages(page);
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => errors.push({url: page.url(), message: error.message, stack: error.stack}));
 
     try {
       await appPage(page, '#home', 'home ' + width);
@@ -187,6 +233,7 @@ try {
 
       await appPage(page, 'programs/', 'programs ' + width);
       assert.equal(await page.locator('.cf-options > div').count(), 2);
+      await checkCampPhotos(page, imageNetwork, 'programs ' + width);
       const highSteps = page.locator('.cf-options > div').nth(1).locator('.camp-sequence li');
       assert.equal(await highSteps.count(), 4);
       assert.equal(await highSteps.last().innerText(), '질의응답과 학습 동기부여');
@@ -205,7 +252,7 @@ try {
         assert.match(await card.locator('.camp-fee').innerText(), /130,000원/);
         assert.match(await card.locator('.camp-fee').innerText(), /VAT 포함/);
       }
-      await page.screenshot({path: 'qa-artifacts/programs-' + width + '.png', fullPage: true});
+      await screenshotFromTop(page, 'qa-artifacts/programs-' + width + '.png');
 
       await appPage(page, 'research/', 'research ' + width);
       assert.equal(await page.locator('.cf-program-heading p').innerText(), '사자가온다(주)는 대학 심리학 연구팀과 함께 학생을 위한 진로검사를 개발했습니다.');
@@ -247,7 +294,7 @@ try {
       await previewLoaded(page, 3);
       await page.keyboard.press('Escape');
       await viewer.waitFor({state: 'hidden'});
-      await page.screenshot({path: 'qa-artifacts/home-' + width + '.png', fullPage: true});
+      await screenshotFromTop(page, 'qa-artifacts/home-' + width + '.png');
 
       await appPage(page, '#report', 'report page ' + width);
       assert.equal(await page.locator('.cf-pdf-pages img').count(), 3);
@@ -322,7 +369,7 @@ try {
       await page.evaluate(() => window.__qaIntake.resolve());
       await assertSuccess(page);
       await fitsViewport(page, 'inquiry success ' + width);
-      await page.screenshot({path: 'qa-artifacts/contact-success-' + width + '.png', fullPage: true});
+      await screenshotFromTop(page, 'qa-artifacts/contact-success-' + width + '.png');
 
       await readyInquiry(page, '?camp=high#contact');
       assert.equal(await page.locator('#inquiry-grade').inputValue(), '고등학생');
@@ -395,11 +442,64 @@ try {
       assert.deepEqual(errors, [], 'uncaught page errors at ' + width);
       console.log('Public pages, previews, legacy links and isolated inquiry flows passed at ' + width + 'px');
     } catch (error) {
-      await page.screenshot({path: 'qa-artifacts/failure-' + width + '.png', fullPage: true}).catch(() => {});
+      await screenshotFromTop(page, 'qa-artifacts/failure-' + width + '.png').catch(() => {});
       throw error;
     } finally {
       await context.close();
     }
+  }
+
+  // Exercise the optional cross-document animation with actual navigation links.
+  // Reduced-motion coverage above must not conceal errors in normal navigation.
+  const motion = await browser.newContext({
+    viewport: {width: 1280, height: 900},
+    reducedMotion: 'no-preference',
+    serviceWorkers: 'block'
+  });
+  await isolateNetwork(motion);
+  await motion.addInitScript(() => {
+    window.__qaPageRevealed = false;
+    window.__qaViewTransitionSeen = false;
+    window.addEventListener('pagereveal', event => {
+      window.__qaPageRevealed = true;
+      window.__qaViewTransitionSeen = Boolean(event.viewTransition);
+    });
+  });
+  const motionPage = await motion.newPage();
+  motionPage.setDefaultTimeout(15000);
+  const motionImages = observeImages(motionPage);
+  const motionErrors = [];
+  motionPage.on('pageerror', error => motionErrors.push({url: motionPage.url(), message: error.message, stack: error.stack}));
+  try {
+    await appPage(motionPage, 'overview/', 'normal-motion overview');
+    await motionPage.waitForFunction(() => window.__qaPageRevealed && !document.activeViewTransition);
+    let transitions = 0;
+    for (const [name, destination] of [
+      ['진로 유형', '/types/'], ['연계 프로그램', '/programs/'],
+      ['개발 배경', '/research/'], ['도입 문의', '/contact/']
+    ]) {
+      await motionPage.locator('#cf-main-nav').getByRole('link', {name, exact: true}).click();
+      await motionPage.waitForURL(url => url.pathname === destination, {waitUntil: 'domcontentloaded'});
+      await motionPage.waitForFunction(() => window.__qaPageRevealed && !document.activeViewTransition);
+      transitions += await motionPage.evaluate(() => Number(window.__qaViewTransitionSeen));
+      await fitsViewport(motionPage, 'normal-motion ' + destination);
+      if (destination === '/contact/') {
+        await motionPage.waitForFunction(() => document.querySelector('#inquiry-form')?.dataset.intakeReady === 'true');
+        assert.equal(await motionPage.evaluate(() => window.__qaIntake.calls.length), 0);
+      } else {
+        await motionPage.waitForFunction(() => document.activeElement.id === 'page-heading');
+      }
+      if (destination === '/programs/') await checkCampPhotos(motionPage, motionImages, 'normal-motion programs');
+    }
+    assert.deepEqual(motionErrors, [], 'uncaught page errors during normal-motion navigation');
+    assert.ok(transitions > 0, 'normal-motion navigation exercised a cross-document view transition');
+    await screenshotFromTop(motionPage, 'qa-artifacts/contact-normal-motion.png');
+    console.log('Normal-motion navigation passed four actual links with ' + transitions + ' cross-document transitions.');
+  } catch (error) {
+    await screenshotFromTop(motionPage, 'qa-artifacts/failure-normal-motion.png').catch(() => {});
+    throw error;
+  } finally {
+    await motion.close();
   }
 
   // Static public content remains useful without JavaScript. Full private admin
@@ -418,7 +518,7 @@ try {
   assert.equal(await staticPage.getByRole('heading', {name: '관리자 로그인'}).count(), 1);
   assert.match(await staticPage.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
   assert.equal(await staticPage.locator('.admin-frame').count(), 0);
-  await staticPage.screenshot({path: 'qa-artifacts/admin-login.png'});
+  await screenshotFromTop(staticPage, 'qa-artifacts/admin-login.png', false);
   await noScript.close();
   console.log('Public browser QA passed at five widths; all inquiry writes were in-memory mocks.');
 } finally {
