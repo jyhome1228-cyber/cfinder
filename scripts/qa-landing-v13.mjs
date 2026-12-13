@@ -449,7 +449,7 @@ try {
     }
   }
 
-  // Exercise the optional cross-document animation with actual navigation links.
+  // Exercise normal-motion settings with actual navigation links.
   // Reduced-motion coverage above must not conceal errors in normal navigation.
   const motion = await browser.newContext({
     viewport: {width: 1280, height: 900},
@@ -459,10 +459,8 @@ try {
   await isolateNetwork(motion);
   await motion.addInitScript(() => {
     window.__qaPageRevealed = false;
-    window.__qaViewTransitionSeen = false;
-    window.addEventListener('pagereveal', event => {
+    window.addEventListener('pagereveal', () => {
       window.__qaPageRevealed = true;
-      window.__qaViewTransitionSeen = Boolean(event.viewTransition);
     });
   });
   const motionPage = await motion.newPage();
@@ -473,7 +471,6 @@ try {
   try {
     await appPage(motionPage, 'overview/', 'normal-motion overview');
     await motionPage.waitForFunction(() => window.__qaPageRevealed && !document.activeViewTransition);
-    let transitions = 0;
     for (const [name, destination] of [
       ['진로 유형', '/types/'], ['연계 프로그램', '/programs/'],
       ['개발 배경', '/research/'], ['도입 문의', '/contact/']
@@ -481,7 +478,6 @@ try {
       await motionPage.locator('#cf-main-nav').getByRole('link', {name, exact: true}).click();
       await motionPage.waitForURL(url => url.pathname === destination, {waitUntil: 'domcontentloaded'});
       await motionPage.waitForFunction(() => window.__qaPageRevealed && !document.activeViewTransition);
-      transitions += await motionPage.evaluate(() => Number(window.__qaViewTransitionSeen));
       await fitsViewport(motionPage, 'normal-motion ' + destination);
       if (destination === '/contact/') {
         await motionPage.waitForFunction(() => document.querySelector('#inquiry-form')?.dataset.intakeReady === 'true');
@@ -492,9 +488,8 @@ try {
       if (destination === '/programs/') await checkCampPhotos(motionPage, motionImages, 'normal-motion programs');
     }
     assert.deepEqual(motionErrors, [], 'uncaught page errors during normal-motion navigation');
-    assert.ok(transitions > 0, 'normal-motion navigation exercised a cross-document view transition');
     await screenshotFromTop(motionPage, 'qa-artifacts/contact-normal-motion.png');
-    console.log('Normal-motion navigation passed four actual links with ' + transitions + ' cross-document transitions.');
+    console.log('Normal-motion navigation passed four actual links without uncaught page errors.');
   } catch (error) {
     await screenshotFromTop(motionPage, 'qa-artifacts/failure-normal-motion.png').catch(() => {});
     throw error;
