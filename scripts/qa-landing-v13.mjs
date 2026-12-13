@@ -513,7 +513,8 @@ try {
   assert.equal(await staticPage.getByRole('heading', {name: '관리자 로그인'}).count(), 1);
   assert.match(await staticPage.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
   assert.equal(await staticPage.locator('.admin-frame').count(), 0);
-  await screenshotFromTop(staticPage, 'qa-artifacts/admin-login.png', false);
+  // Script-disabled documents do not run animation-frame callbacks.
+  await staticPage.screenshot({path: 'qa-artifacts/admin-login.png'});
   await noScript.close();
   console.log('Public browser QA passed at five widths; all inquiry writes were in-memory mocks.');
 } finally {
