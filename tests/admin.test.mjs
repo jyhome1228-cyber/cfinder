@@ -1,5 +1,97 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {metricValue,validAdminSession,endpoint,MENU} from '../admin/model.js';import {adminConfig} from '../admin/config.js';test('unconfigured admin remains locked',()=>{assert.equal(adminConfig.apiBase,'');assert.equal(validAdminSession(null),false);assert.equal(validAdminSession({authenticated:true,user:{role:'user'}}),false);assert.equal(validAdminSession({authenticated:true,user:{role:'admin'}}),true);assert.throws(()=>endpoint('','auth/session'));assert.throws(()=>endpoint('http://example.com','auth/session'));});test('no fictional statistics',()=>{assert.equal(metricValue(null),'—');assert.equal(metricValue(undefined),'—');assert.equal(metricValue(0),'0');assert.equal(metricValue(1234),'1,234');assert.equal(MENU.length,10);});test('login has no hardcoded credential or local storage auth',()=>{const js=readFileSync(new URL('../admin/admin.js',import.meta.url),'utf8');assert.doesNotMatch(js,/localStorage|sessionStorage/);assert.match(js,/credentials:'include'/);assert.match(js,/validAdminSession/);});
-import {listPath,validList,renderRecords,renderDetail,formatDate} from '../admin/inquiries.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {metricValue,validAdminSession,endpoint,MENU} from '../admin/model.js';
+import {adminConfig} from '../admin/config.js';
+import {listPath,validList,renderRecords,renderDetail,formatDate,escapeHtml,STATUSES} from '../admin/inquiries.js';
+
+// The optional OIDC backend model remains covered here and by backend-*.test.mjs.
+// The public /admin/ entry now uses Firebase; it does not consume this apiBase.
+test('unconfigured optional admin API remains locked',()=>{assert.equal(adminConfig.apiBase,'');assert.equal(validAdminSession(null),false);assert.equal(validAdminSession({authenticated:true,user:{role:'user'}}),false);assert.equal(validAdminSession({authenticated:true,user:{role:'admin'}}),true);assert.throws(()=>endpoint('','auth/session'));assert.throws(()=>endpoint('http://example.com','auth/session'));});
+test('no fictional statistics',()=>{assert.equal(metricValue(null),'—');assert.equal(metricValue(undefined),'—');assert.equal(metricValue(0),'0');assert.equal(metricValue(1234),'1,234');assert.equal(MENU.length,10);});
+
+const firebaseAdminSource = readFileSync(new URL('../admin/firebase-admin.js',import.meta.url),'utf8');
+
+test('current and cached admin entries load the same Firebase UI without a preset password',()=>{
+  for(const file of ['../admin/index.html','../admin/admin.js']){
+    assert.match(readFileSync(new URL(file,import.meta.url),'utf8'),/import\(["']\.\/firebase-admin\.js\?/);
+  }
+  assert.doesNotMatch(firebaseAdminSource,/<input\b[^>]*type=["']password["'][^>]*\bvalue\s*=/i);
+  const storageCalls = [...firebaseAdminSource.matchAll(/(?:localStorage|sessionStorage)\.(?:getItem|setItem)\(\s*(['"])(.*?)\1/g)];
+  assert.ok(storageCalls.length > 0, 'the optional sound preference may be stored');
+  assert.ok(storageCalls.every(match=>match[2]==='cfinder-admin-sound'), 'application storage must not be an authentication flag');
+});
+
+// Run the shipped module with SDK boundaries and a minimal DOM replaced, not the
+// authentication branch itself. No Firebase service or real account is contacted.
+function firebaseAdminHarness(){
+  const listeners = new Map(), subscriptions = [], calls = [], storageReads = [];
+  const root = {innerHTML:'',querySelector:()=>null,addEventListener:(type,listener)=>listeners.set(type,listener)};
+  const auth = {currentUser:null};
+  let authChanged;
+  const context = {
+    auth,db:{},adminUid:'fixture-admin',esc:escapeHtml,formatDate,STATUSES,
+    document:{querySelector:()=>root,querySelectorAll:()=>[],addEventListener:()=>{},activeElement:null},
+    window:{addEventListener:()=>{}},location:{hash:''},setTimeout,
+    localStorage:{getItem:key=>{storageReads.push(key);return '{"authenticated":true,"role":"admin"}';},setItem:()=>{}},
+    onAuthStateChanged:(_auth,next)=>{authChanged=next;},
+    signOut:async()=>{calls.push('signOut');auth.currentUser=null;},
+    setPersistence:async(_auth,persistence)=>{calls.push(['persistence',persistence]);},
+    browserSessionPersistence:'session',
+    signInWithEmailAndPassword:async(_auth,email,password)=>{calls.push(['signIn',email,password]);},
+    collection:(_db,name)=>({name}),query:(ref,...constraints)=>({...ref,constraints}),
+    orderBy:(...values)=>({kind:'order',values}),where:(...values)=>({kind:'where',values}),limit:value=>({kind:'limit',value}),
+    onSnapshot:(ref)=>{const subscription={ref,active:true};subscriptions.push(subscription);return()=>{subscription.active=false;};},
+    doc:()=>{},updateDoc:()=>{},deleteDoc:()=>{},serverTimestamp:()=>{}
+  };
+  runInNewContext(firebaseAdminSource.replace(/^import .*;\s*$/gm,''),context,{timeout:1000,filename:'firebase-admin.js'});
+  return {root,auth,calls,storageReads,subscriptions,listeners,emitAuth(user){auth.currentUser=user;authChanged(user);}};
+}
+
+test('Firebase admin starts locked and rejects a signed-in user without the configured UID',()=>{
+  const h=firebaseAdminHarness();
+  assert.equal(h.subscriptions.length,0);
+  h.emitAuth(null);
+  assert.match(h.root.innerHTML,/관리자 로그인/);
+  assert.doesNotMatch(h.root.innerHTML,/admin-frame/);
+  h.emitAuth({uid:'not-the-admin',email:'outsider@example.invalid'});
+  assert.equal(h.subscriptions.length,0,'an unauthorized identity must never subscribe to private collections');
+  assert.deepEqual(h.calls,['signOut']);
+  assert.match(h.root.innerHTML,/관리자 권한이 없습니다/);
+  assert.deepEqual(h.storageReads,['cfinder-admin-sound']);
+});
+
+test('login requests session persistence but waits for authenticated UID before loading private data',async()=>{
+  const h=firebaseAdminHarness();
+  h.emitAuth(null);
+  const button={disabled:false};
+  await h.listeners.get('submit')({preventDefault(){},target:{id:'fb-login',querySelector:()=>button,email:{value:'admin@example.invalid'},password:{value:'synthetic-test-password'}}});
+  assert.deepEqual(h.calls,[['persistence','session'],['signIn','admin@example.invalid','synthetic-test-password']]);
+  assert.equal(h.subscriptions.length,0,'a resolved sign-in call alone must not grant dashboard access');
+  assert.equal(button.disabled,false);
+  h.emitAuth({uid:'fixture-admin',email:'admin@example.invalid'});
+  assert.deepEqual(h.subscriptions.map(s=>s.ref.name),['inquiries','page_views']);
+  assert.match(h.root.innerHTML,/admin-frame/);
+  h.emitAuth(null);
+  assert.ok(h.subscriptions.every(s=>!s.active),'revocation must stop all private subscriptions');
+  assert.match(h.root.innerHTML,/관리자 로그인/);
+  assert.doesNotMatch(h.root.innerHTML,/admin-frame|admin@example\.invalid/);
+});
+
+test('Firestore rule source keeps private access UID-scoped and unknown paths denied',()=>{
+  const config=readFileSync(new URL('../assets/firebase.js',import.meta.url),'utf8');
+  const rules=readFileSync(new URL('../firestore.rules',import.meta.url),'utf8');
+  const uid=config.match(/adminUid\s*=\s*["']([^"']+)["']/)?.[1];
+  assert.ok(uid,'the configured administrator UID must be explicit');
+  const guard=rules.match(/function isAdmin\(\)\s*\{([^}]+)\}/)?.[1]||'';
+  assert.match(guard,/request\.auth\s*!=\s*null/);
+  assert.ok(guard.includes("request.auth.uid == '"+uid+"'"),'client and checked-in rule administrator IDs must agree');
+  assert.match(rules,/allow read, update, delete:\s*if isAdmin\(\);/);
+  assert.match(rules,/allow read, delete:\s*if isAdmin\(\);/);
+  assert.match(rules,/match \/\{document=\*\*\}\s*\{\s*allow read, write:\s*if false;/);
+  // This source regression check does not claim that these rules are deployed.
+});
 test('inquiry/customer filtering and safe server paths',()=>{assert.match(listPath('inquiries',{role:'교사',status:'new',q:'학교'}),/status=new/);assert.doesNotMatch(listPath('customers',{status:'new'}),/status=/);assert.throws(()=>listPath('../auth'));assert.equal(validList({items:[]}),true);assert.equal(validList({items:[{}]}),false);});
 test('empty, loading, unavailable and escaped records are distinct',()=>{assert.match(renderRecords('inquiries',{data:{items:[]}}),/조회된 문의가 없습니다/);assert.match(renderRecords('customers',{loading:true}),/불러오는 중/);assert.match(renderRecords('customers',{error:'연결 실패'}),/연결 실패/);assert.doesNotMatch(renderDetail('inquiries',{name:'<script>alert(1)</script>'}),/<script>/);assert.equal(formatDate('bad'),'—');});
 

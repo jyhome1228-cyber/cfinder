@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
-    "check": "node scripts/check.mjs",
-    "test": "node --test tests/landing-v13.test.mjs tests/admin.test.mjs tests/backend-*.test.mjs",
+    "render:public": "node scripts/render-public-pages.mjs",
+    "check": "node scripts/render-public-pages.mjs --check && node scripts/check.mjs",
+    "test": "node --test tests/landing-v13.test.mjs tests/contact-intake.test.mjs tests/admin.test.mjs tests/backend-*.test.mjs",
     "test:legacy": "node --test",
     "start:admin": "node backend/server.mjs"
   },

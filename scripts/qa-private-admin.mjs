@@ -1,148 +1,241 @@
 import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { mkdir, readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { chromium } from 'playwright';
-import { PGlite } from '@electric-sql/pglite';
-import { AuthError } from '../backend/auth.mjs';
-import { createAdminServer } from '../backend/server.mjs';
+import {once} from 'node:events';
+import {mkdir, readFile, realpath, stat} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import {dirname, extname, resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright';
 
-const db = new PGlite();
-const origin = new URL('http://127.0.0.1');
-const provider = createServer((_req, res) => {
-  res.writeHead(303, {Location: new URL('/api/auth/callback', origin).href});
-  res.end();
+// /admin/ is the shipped Firebase UI. Its SDK and data are isolated fixtures;
+// application markup, event handlers, filtering and dialogs run unchanged.
+// Never contact the production project or claim this validates deployed rules.
+// The optional OIDC/SQL API is covered separately by tests/backend-*.test.mjs;
+// it no longer has the former settings/export/account UI in this public entry.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const server = createServer(async (req,res)=>{
+  try {
+    assert.equal(req.method,'GET');
+    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    assert.ok(/^\/(?:admin|assets)\//.test(pathname));
+    let file=resolve(root,'.'+pathname);
+    assert.ok(file.startsWith(root+sep));
+    if((await stat(file)).isDirectory())file=resolve(file,'index.html');
+    file=await realpath(file);
+    assert.ok(file.startsWith(root+sep));
+    const body=await readFile(file);
+    res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'});
+    res.end(body);
+  } catch {
+    res.writeHead(404,{'Content-Type':'text/plain'});
+    res.end('Not found');
+  }
 });
-let loggedIn = false;
-let nativePostOrigin;
-const sessionCookie = 'qa-session=active';
-const cookie = value => value + '; Path=/; HttpOnly; SameSite=Lax';
-const hasCookie = (req, value) => (req.headers.get('cookie') || '').split('; ').includes(value);
-function checkSession(req) {
-  if (!loggedIn || !hasCookie(req, sessionCookie)) throw new AuthError(401, '테스트 세션이 만료되었습니다.');
-}
-function checkWrite(req) {
-  if (req.headers.get('origin') !== origin.origin || req.headers.get('x-csrf-token') !== 'qa-csrf') {
-    throw new AuthError(403, '브라우저 요청을 확인할 수 없습니다.');
-  }
+
+function installFixture(){
+  const now=new Date().toISOString();
+  const state={
+    auth:{currentUser:null},adminUid:'fixture-admin',rejectLogin:false,
+    signInUser:{uid:'fixture-admin',email:'admin@example.invalid'},
+    authListeners:[],subscriptions:[],calls:{signIns:[],persistence:[],signOuts:0,updates:[],deletes:[]},
+    data:{
+      inquiries:[
+        {id:'fixture-new',kind:'assessment',createdAt:now,status:'new',fields:{role:'교사',name:'테스트 교사',school:'가상중학교',email:'teacher@example.invalid',grade:'중학교',count:30,message:'<img src=x onerror="window.__adminQaXss=1">문의 내용',consent:true}},
+        {id:'fixture-consulting',kind:'high',createdAt:now,status:'consulting',fields:{role:'교육기관 담당자',name:'테스트 담당자',school:'가상고등학교',email:'staff@example.invalid',message:'고등학교 캠프 문의',consent:true}}
+      ],
+      page_views:[
+        {id:'view-1',createdAt:now,page:'home',sessionStart:true,channel:'chatgpt'},
+        {id:'view-2',createdAt:now,page:'programs',sessionStart:false,channel:'chatgpt'}
+      ]
+    },
+    setUser(user){this.auth.currentUser=user;for(const next of this.authListeners)next(user);},
+    snapshot(name){
+      const docs=this.data[name].map(record=>({id:record.id,data:()=>({...record,createdAt:{toDate:()=>new Date(record.createdAt)}})}));
+      return {docs,size:docs.length,metadata:{fromCache:false}};
+    },
+    emit(name){for(const subscription of this.subscriptions){if(subscription.active&&subscription.ref.name===name)subscription.next(this.snapshot(name));}}
+  };
+  window.__cfinderAdminQa=state;
+  // Forged local flags must not turn an anonymous Firebase session into an admin.
+  localStorage.setItem('cfinder-admin-session',JSON.stringify({authenticated:true,user:{role:'admin'}}));
+  sessionStorage.setItem('adminSession','authenticated');
+  // Keep automated pointer interactions from enabling an audible notification.
+  localStorage.setItem('cfinder-admin-sound','off');
 }
 
-// Only the identity provider and session clock are fixtures. Navigation, cookies, API and SQL are real.
-const auth = {
-  begin(req) {
-    nativePostOrigin = req.headers.get('origin');
-    if (nativePostOrigin !== origin.origin) throw new AuthError(403, '로그인 요청 출처를 확인해 주세요.');
-    return {authorizationUrl: 'http://127.0.0.1:' + provider.address().port, cookie: cookie('qa-flow=started')};
-  },
-  callback(req) {
-    if (!hasCookie(req, 'qa-flow=started')) throw new AuthError(401, '로그인을 다시 시작해 주세요.');
-    loggedIn = true;
-    return {cookies: [cookie('qa-flow=; Max-Age=0'), cookie(sessionCookie)]};
-  },
-  session(req) {
-    checkSession(req);
-    return {authenticated: true, user: {role: 'admin', email: 'qa@example.invalid'}, csrfToken: 'qa-csrf'};
-  },
-  authorize(req) {
-    checkSession(req);
-    if (req.method !== 'GET') checkWrite(req);
-    return {actor: 'browser-qa'};
-  },
-  logout(req) {
-    this.authorize(req);
-    loggedIn = false;
-    return {cookie: cookie('qa-session=; Max-Age=0')};
+const configModule="const f=window.__cfinderAdminQa;export const auth=f.auth,db={},adminUid=f.adminUid;";
+const authModule=`
+  const f=window.__cfinderAdminQa;
+  export const browserSessionPersistence={type:'SESSION'};
+  export function onAuthStateChanged(auth,next){f.authListeners.push(next);queueMicrotask(()=>next(auth.currentUser));return()=>{f.authListeners=f.authListeners.filter(item=>item!==next);};}
+  export async function setPersistence(auth,persistence){f.calls.persistence.push(persistence.type);}
+  export async function signInWithEmailAndPassword(auth,email,password){
+    f.calls.signIns.push({email,passwordLength:password.length});
+    if(f.rejectLogin)throw Object.assign(new Error('Fixture login rejected'),{code:'auth/invalid-credential'});
+    f.setUser(f.signInUser);return {user:f.signInUser};
   }
-};
-const query = db.query.bind(db);
-const pool = {query, connect: async () => ({query, release() {}})};
-const server = createAdminServer({pool, auth, origin, allowedHosts: new Set(['school.example']), publishSettings: true});
+  export async function signOut(){f.calls.signOuts++;f.setUser(null);}
+`;
+const firestoreModule=`
+  const f=window.__cfinderAdminQa;
+  function authorized(){if(f.auth.currentUser?.uid!==f.adminUid)throw Object.assign(new Error('Fixture access denied'),{code:'permission-denied'});}
+  export const collection=(db,name)=>({name});
+  export const query=(ref,...constraints)=>({...ref,constraints});
+  export const orderBy=(field,direction)=>({kind:'orderBy',field,direction});
+  export const where=(field,operator,value)=>({kind:'where',field,operator,value});
+  export const limit=value=>({kind:'limit',value});
+  export function onSnapshot(ref,...args){
+    authorized();
+    const offset=typeof args[0]==='function'?0:1;
+    const subscription={ref,next:args[offset],fail:args[offset+1],active:true};
+    f.subscriptions.push(subscription);
+    queueMicrotask(()=>{if(subscription.active)subscription.next(f.snapshot(ref.name));});
+    return()=>{subscription.active=false;};
+  }
+  export const doc=(db,name,id)=>({name,id});
+  export const serverTimestamp=()=>({fixtureServerTimestamp:true});
+  export async function updateDoc(ref,patch){
+    authorized();f.calls.updates.push({ref,patch});
+    const row=f.data[ref.name].find(item=>item.id===ref.id);
+    if(!row)throw new Error('Fixture document missing');
+    Object.assign(row,patch);f.emit(ref.name);
+  }
+  export async function deleteDoc(ref){
+    authorized();f.calls.deletes.push(ref);
+    f.data[ref.name]=f.data[ref.name].filter(item=>item.id!==ref.id);f.emit(ref.name);
+  }
+`;
+
 let browser;
 try {
-  for (const file of ['schema.sql', '004-operations.sql', '005-initialize-settings.sql']) {
-    await db.exec(await readFile(new URL('../backend/' + file, import.meta.url), 'utf8'));
-  }
-  await db.exec(`
-    WITH customer AS (
-      INSERT INTO customers (role, name, email) VALUES ('교사','브라우저 테스트','qa@example.invalid') RETURNING id
-    ) INSERT INTO inquiries (customer_id, role, name, email, consent_at, consent_version, created_at)
-      SELECT id, '교사', '브라우저 테스트', 'qa@example.invalid', now(), 'fixture', '2026-12-06 15:00:00Z' FROM customer;
-    INSERT INTO inquiries (customer_id, role, name, email, consent_at, consent_version, created_at)
-      SELECT id, '교사', '집계 테스트', 'qa@example.invalid', now(), 'fixture', '2026-12-08 00:00:00Z'
-      FROM customers CROSS JOIN generate_series(1, 10000);
-  `);
-  await Promise.all([provider, server].map(async listener => {
-    listener.listen(0, '127.0.0.1');
-    await once(listener, 'listening');
-  }));
-  origin.port = String(server.address().port);
-  browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined});
-  const page = await browser.newPage({viewport: {width: 390, height: 844}});
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const origin=new URL('http://127.0.0.1:'+server.address().port);
+  browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
+  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+  await context.addInitScript(installFixture);
+  const externalRequests=[];
+  await context.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    let module;
+    if(url.origin===origin.origin){
+      if(url.pathname==='/assets/firebase.js')module=configModule;
+      else return route.continue();
+    } else if(url.origin==='https://www.gstatic.com'&&/^\/firebasejs\/[^/]+\/firebase-(?:auth|firestore)\.js$/.test(url.pathname)) {
+      module=url.pathname.endsWith('/firebase-auth.js')?authModule:firestoreModule;
+    } else {
+      externalRequests.push(url.origin+url.pathname);
+      return route.abort('blockedbyclient');
+    }
+    await route.fulfill({status:200,contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:module});
+  });
+  const page=await context.newPage();
   page.setDefaultTimeout(8000);
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  const login = page.getByRole('button', {name: '조직 계정으로 로그인'});
-  const nav = page.getByRole('navigation', {name: '관리자 메뉴'});
-  const settings = page.getByRole('textbox', {name: '중학생용 검사 URL'});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const login=page.getByRole('button',{name:'로그인',exact:true});
+  const nav=page.locator('.admin-frame aside nav');
+  const submitLogin=async()=>{
+    await page.getByLabel('이메일',{exact:true}).fill('admin@example.invalid');
+    await page.getByLabel('비밀번호',{exact:true}).fill('synthetic-test-password');
+    await login.click();
+  };
 
-  await page.goto(new URL('/api/auth/callback', origin).href);
-  await page.getByText('로그인하지 못했습니다.', {exact: false}).waitFor();
-  assert.equal(new URL(page.url()).search, '');
-  await page.reload();
+  await page.goto(new URL('/admin/',origin).href);
   await login.waitFor();
-  assert.equal(await page.locator('input').count(), 0);
-  assert.equal(await page.getByText('관리자 권한을 확인해 주세요.', {exact: false}).count(), 0);
-  await Promise.all([page.waitForResponse(response => response.url().endsWith('/api/auth/login')), login.click()]);
-  assert.equal(nativePostOrigin, origin.origin, 'native login POST must include the browser origin');
-  await settings.waitFor();
-  assert.deepEqual(await nav.getByRole('button').allTextContents(), ['사이트 설정', '데이터 관리', '관리자 설정']);
+  assert.equal(await page.getByLabel('비밀번호',{exact:true}).inputValue(),'');
+  assert.equal(await nav.count(),0);
+  assert.equal(await page.evaluate(()=>window.__cfinderAdminQa.subscriptions.length),0);
 
-  const savedUrl = 'https://school.example/middle';
-  await page.getByLabel('수정 중 안내 팝업 표시').uncheck();
-  await settings.fill('https://unapproved.example/middle');
-  await page.getByRole('button', {name: '설정 저장'}).click();
-  await page.getByText('허용된 도메인의 HTTPS 주소만 저장할 수 있습니다.', {exact: false}).waitFor();
-  await settings.fill(savedUrl);
-  await page.getByRole('button', {name: '설정 저장'}).click();
-  await page.getByText('설정을 저장했습니다.', {exact: false}).waitFor();
-  const snapshot = await page.request.get(new URL('/api/settings', origin).href);
-  assert.deepEqual(await snapshot.json(), {maintenanceEnabled: false, middleUrl: savedUrl, highUrl: '', purchaseUrl: ''});
-  await page.reload();
-  await settings.waitFor();
-  assert.equal(await settings.inputValue(), savedUrl);
-  await mkdir('qa-artifacts', {recursive: true});
-  await page.screenshot({path: 'qa-artifacts/private-admin-settings.png', fullPage: true});
+  await page.evaluate(()=>{window.__cfinderAdminQa.rejectLogin=true;});
+  await submitLogin();
+  await page.getByText('로그인에 실패했습니다. 이메일과 비밀번호를 확인해 주세요.').waitFor();
+  assert.equal(await nav.count(),0);
+  assert.equal(await page.evaluate(()=>window.__cfinderAdminQa.subscriptions.length),0);
 
-  await nav.getByRole('button', {name: '데이터 관리'}).click();
-  await page.getByLabel('시작일').fill('2026-12-07');
-  await page.getByLabel('종료일').fill('2026-12-08');
-  await page.getByRole('button', {name: 'CSV 다운로드'}).click();
-  await page.getByText('조회 결과가 10,000건을 넘습니다.', {exact: false}).waitFor();
-  await page.getByLabel('종료일').fill('2026-12-07');
-  const [download] = await Promise.all([
-    page.waitForEvent('download'), page.getByRole('button', {name: 'CSV 다운로드'}).click()
+  await page.evaluate(()=>{
+    const f=window.__cfinderAdminQa;f.rejectLogin=false;f.signInUser={uid:'not-the-admin',email:'outsider@example.invalid'};
+  });
+  await submitLogin();
+  await page.waitForFunction(()=>window.__cfinderAdminQa.calls.signOuts===1);
+  await login.waitFor();
+  assert.equal(await nav.count(),0);
+  assert.equal(await page.evaluate(()=>window.__cfinderAdminQa.subscriptions.length),0,'unauthorized users must not read private collections');
+
+  await page.evaluate(()=>{const f=window.__cfinderAdminQa;f.signInUser={uid:f.adminUid,email:'admin@example.invalid'};});
+  await submitLogin();
+  await page.getByRole('heading',{name:'대시보드',exact:true}).waitFor();
+  await page.getByRole('cell',{name:'테스트 교사',exact:true}).waitFor();
+  assert.deepEqual(await nav.getByRole('button').allTextContents(),['대시보드','방문 통계','문의 접수']);
+  assert.deepEqual(await page.evaluate(()=>window.__cfinderAdminQa.calls.persistence),['SESSION','SESSION','SESSION']);
+  assert.deepEqual(await page.evaluate(()=>window.__cfinderAdminQa.subscriptions.map(s=>({name:s.ref.name,limit:s.ref.constraints.find(c=>c.kind==='limit')?.value}))),[
+    {name:'inquiries',limit:500},{name:'page_views',limit:10000}
   ]);
-  assert.equal(download.suggestedFilename(), 'cfinder-inquiries-2026-12-07-2026-12-07.csv');
-  const csv = await readFile(await download.path(), 'utf8');
-  assert.match(csv, /브라우저 테스트/);
-  assert.doesNotMatch(csv, /qa@example.invalid/);
+  assert.equal(await page.locator('.metrics article').filter({hasText:'오늘 방문 세션'}).locator('strong').innerText(),'1');
+  assert.equal(await page.locator('.metrics article').filter({hasText:'오늘 페이지뷰'}).locator('strong').innerText(),'2');
+  assert.equal(await page.locator('.metrics article').filter({hasText:'신규 문의'}).locator('strong').innerText(),'1');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile admin should not overflow the viewport');
+  await mkdir('qa-artifacts',{recursive:true});
+  await page.screenshot({path:'qa-artifacts/firebase-admin-mobile.png',fullPage:true});
 
-  await nav.getByRole('button', {name: '관리자 설정'}).click();
-  await page.getByRole('heading', {name: '현재 관리자 계정'}).waitFor();
-  await page.locator('header').getByRole('button', {name: '로그아웃'}).click();
-  await page.getByText('로그아웃되었습니다.').waitFor();
-  assert.equal((await page.context().cookies()).some(item => item.name === 'qa-session'), false);
-  await login.click();
-  await settings.waitFor();
-  loggedIn = false;
-  await nav.getByRole('button', {name: '사이트 설정'}).click();
-  await page.getByText('로그인이 만료되었습니다.', {exact: false}).waitFor();
-  assert.equal(await nav.count(), 0);
-  assert.deepEqual(errors, []);
-  console.log('Private admin browser QA passed (native login, settings, public snapshot, CSV, logout and expiry).');
+  await nav.getByRole('button',{name:'방문 통계',exact:true}).click();
+  await page.getByRole('heading',{name:'일별 방문 추이',exact:true}).waitFor();
+  await page.getByRole('button',{name:'최근 30일',exact:true}).click();
+  assert.equal(await page.locator('.analytics-day').count(),30);
+  assert.equal(await page.locator('.acquisition-row strong').innerText(),'ChatGPT');
+
+  await nav.getByRole('button',{name:'문의 접수',exact:true}).click();
+  await page.getByLabel('검색',{exact:true}).fill('가상중학교');
+  await page.getByRole('button',{name:'검색',exact:true}).click();
+  assert.equal(await page.locator('tbody tr').count(),1);
+  await page.getByRole('button',{name:'보기',exact:true}).click();
+  const detail=page.locator('dialog.record-dialog');
+  await detail.waitFor();
+  assert.equal(await detail.locator('dd').filter({hasText:'<img src=x'}).innerText(),'<img src=x onerror="window.__adminQaXss=1">문의 내용');
+  assert.equal(await detail.locator('img,script').count(),0,'inquiry content must remain escaped text');
+  assert.equal(await page.evaluate(()=>window.__adminQaXss),undefined);
+  await detail.getByLabel('상태',{exact:true}).selectOption('confirmed');
+  await detail.getByLabel('상담 메모',{exact:true}).fill('  학교와 일정 확인  ');
+  await detail.getByRole('button',{name:'저장',exact:true}).click();
+  await detail.waitFor({state:'detached'});
+  await page.locator('tbody [data-state="confirmed"]').waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.__cfinderAdminQa.calls.updates),[
+    {ref:{name:'inquiries',id:'fixture-new'},patch:{status:'confirmed',note:'학교와 일정 확인',updatedAt:{fixtureServerTimestamp:true}}}
+  ]);
+
+  await page.getByRole('button',{name:'삭제',exact:true}).click();
+  let popup=page.getByRole('dialog',{name:'문의를 삭제하시겠습니까?'});
+  await popup.getByRole('button',{name:'취소',exact:true}).click();
+  await popup.waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>window.__cfinderAdminQa.calls.deletes.length),0,'cancel must not delete an inquiry');
+  await page.getByRole('button',{name:'삭제',exact:true}).click();
+  popup=page.getByRole('dialog',{name:'문의를 삭제하시겠습니까?'});
+  await popup.getByRole('button',{name:'삭제',exact:true}).click();
+  await page.getByRole('dialog',{name:'문의가 삭제되었습니다.'}).getByRole('button',{name:'확인',exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>window.__cfinderAdminQa.calls.deletes),[{name:'inquiries',id:'fixture-new'}]);
+  await page.getByText('검색 결과가 없습니다.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'초기화',exact:true}).click();
+  await page.getByRole('cell',{name:'테스트 담당자',exact:true}).waitFor();
+  await page.setViewportSize({width:1280,height:900});
+  await page.screenshot({path:'qa-artifacts/firebase-admin-inquiries.png',fullPage:true});
+
+  await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+  await login.waitFor();
+  assert.equal(await nav.count(),0);
+  assert.ok(await page.evaluate(()=>window.__cfinderAdminQa.subscriptions.every(s=>!s.active)),'logout must unsubscribe from private data');
+  assert.equal(await page.getByText('테스트 담당자',{exact:true}).count(),0);
+
+  await submitLogin();
+  await page.getByRole('heading',{name:'문의 접수',exact:true}).waitFor();
+  await page.getByRole('cell',{name:'테스트 담당자',exact:true}).waitFor();
+  await page.evaluate(()=>window.__cfinderAdminQa.setUser(null));
+  await login.waitFor();
+  assert.equal(await nav.count(),0);
+  assert.ok(await page.evaluate(()=>window.__cfinderAdminQa.subscriptions.every(s=>!s.active)),'auth revocation must unsubscribe from private data');
+  assert.deepEqual(externalRequests,[],'browser QA must not call any live third-party service');
+  assert.deepEqual(errors,[]);
+  console.log('Firebase admin browser QA passed with isolated SDK fixtures (anonymous/denied login, UID gate, reads, filters, escaped details, save/delete dialogs, logout and revocation). Optional OIDC API coverage remains in backend tests.');
 } finally {
   await browser?.close();
-  await Promise.all([server, provider].filter(listener => listener.listening).map(listener =>
-    new Promise(resolve => {listener.close(resolve); listener.closeAllConnections();})));
-  await db.close();
+  if(server.listening)await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
 }

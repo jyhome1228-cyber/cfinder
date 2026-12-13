@@ -1,16 +1,21 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261211-copyflow';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261211-copyflow';
+import { legacyPublicDestination } from './core/public-routes.js';
+import { renderView, pageTitle } from './ui/views.js?v=20261214-final';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261214-final';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
+const defaultPageTitle = document.title;
 const standalonePage = ['programs', 'research', 'overview', 'types'].includes(document.body.dataset.page) ? document.body.dataset.page : null;
 const standaloneContent = standalonePage ? app.querySelector('.cf-editorial')?.outerHTML : null;
 // Preserve a usable type label if an externally hosted letter image is unavailable.
 document.addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement && event.target.hasAttribute('data-letter-asset')) {
     event.target.closest('.cf-letter')?.classList.add('is-fallback');
+  }
+  if (event.target instanceof HTMLImageElement && event.target.closest('.cf-pair-art')) {
+    event.target.closest('.cf-pair-art').classList.add('is-unavailable');
   }
 }, true);
 const introLoader = document.querySelector('#brand-loader');
@@ -45,10 +50,12 @@ const tenant = resolveTenant('');
 applyTenantTheme(tenant);
 document.querySelector('meta[name="theme-color"]').content = tenant.primaryColor;
 let renderedPage;
+let revealObserver;
 function setMenu(open){const button=app.querySelector('[data-action="toggle-menu"]');if(!button)return;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');app.querySelector('#cf-main-nav')?.classList.toggle('is-open',open);}
 function render() {
-  if (!standalonePage && ['#programs', '#research', '#overview', '#types'].includes(location.hash)) {
-    location.replace('./' + location.hash.slice(1) + '/' + location.search);
+  const legacyDestination = !standalonePage && legacyPublicDestination(location.hash, location.search);
+  if (legacyDestination) {
+    location.replace(legacyDestination);
     return;
   }
   let route = standalonePage ? {page:standalonePage} : parseRoute(location.hash);
@@ -56,11 +63,22 @@ function render() {
     history.replaceState(null, '', location.pathname + location.search + '#home');
     route = {page:'home'};
   }
-  document.title = 'C-Finder | ' + pageTitle(route.page);
+  document.title = route.page === 'report' ? 'C-Finder | ' + pageTitle(route.page) : defaultPageTitle;
   const isNavigation = renderedPage !== undefined;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(renderedPage!==route.page){
-  app.innerHTML = renderView(route, {tenant,standaloneContent});
+  revealObserver?.disconnect();
+  if (renderedPage === undefined && app.dataset.initialPage === route.page) {
+    delete app.dataset.initialPage;
+  } else {
+    app.innerHTML = renderView(route, {tenant,standaloneContent});
+  }
+  for (const img of app.querySelectorAll('img[data-letter-asset], .cf-pair-art img')) {
+    if (img.complete && !img.naturalWidth) {
+      img.closest('.cf-letter')?.classList.add('is-fallback');
+      img.closest('.cf-pair-art')?.classList.add('is-unavailable');
+    }
+  }
   renderedPage=route.page;
   if (isNavigation && !reduceMotion) {
     app.querySelector('main')?.animate(
@@ -69,14 +87,14 @@ function render() {
     );
   }
   if ('IntersectionObserver' in window && !reduceMotion) {
-    const observer = new IntersectionObserver(entries => {
+    revealObserver = new IntersectionObserver(entries => {
       for (const {target, isIntersecting} of entries) {
         if (isIntersecting) target.classList.add('is-in-view');
-        if (isIntersecting || !target.isConnected) observer.unobserve(target);
+        if (isIntersecting || !target.isConnected) revealObserver.unobserve(target);
       }
     }, { threshold: 0.25 });
     for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline, .cf-program-method .cf-education-flow, .school-links dl')) {
-      observer.observe(target);
+      revealObserver.observe(target);
     }
   }
   app.querySelector('#cf-riasec-dialog')?.addEventListener('close', () => {

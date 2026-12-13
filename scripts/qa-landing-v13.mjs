@@ -1,24 +1,426 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-const base='http://127.0.0.1:8000/';
-await mkdir('qa-artifacts',{recursive:true});
-const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,args:['--no-sandbox']});
-try{
- for(const width of [360,390,768,1280,1440]){
-  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
-  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'#home');await page.locator('#page-heading').waitFor();assert.equal(await page.locator('#cf-maintenance-notice').isVisible(),false);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'home overflow '+width);assert.ok(await page.evaluate(()=>{const x=e=>e.getBoundingClientRect().left+parseFloat(getComputedStyle(e).paddingLeft);return Math.abs(x(document.querySelector('.header-inner'))-x(document.querySelector('.shell')))<2&&Math.abs(x(document.querySelector('.shell'))-x(document.querySelector('.cf-company-footer-inner')))<2;}),'frame alignment '+width);
-  if(width<=950){await page.locator('.cf-menu-toggle').click();assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'false');await page.locator('.cf-menu-toggle').click();}
-  await page.locator('#cf-main-nav a[href="#types"]').click();await page.waitForURL(/#types$/);await page.locator('#cf-main-nav a[href="#types"][aria-current="location"]').waitFor({state:'attached'});assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'),'false');
-  for(const code of ['R','I','A','S','E','C']){await page.locator('[data-action="open-riasec"][data-type="'+code+'"]').click();const d=page.locator('#cf-riasec-dialog');await d.waitFor({state:'visible'});assert.equal(await d.locator('[data-riasec-jobs] li').count(),5);await d.locator('[data-action="close-riasec"]').first().click();await d.waitFor({state:'hidden'});}
-  await page.locator('[data-action="open-riasec"][data-type="R"]').click();await page.locator('[data-action="step-riasec"][data-step="1"]').click();assert.equal(await page.locator('#cf-riasec-title').innerText(),'탐구형');await page.keyboard.press('Escape');await page.locator('#cf-riasec-dialog').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>document.activeElement.dataset.type),'R');
-  await page.goto(base+'#guide');await page.locator('.cf-use-guide').waitFor();assert.equal(await page.locator('.cf-use-steps li').count(),4);assert.ok(await page.locator('.cf-purchase').isVisible());await page.goto(base+'#results-preview');await page.locator('.cf-report-gallery').waitFor();assert.equal(await page.locator('.cf-report-sheet').count(),3);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'gallery overflow '+width);await page.locator('.cf-report-sheet').first().click();const viewer=page.locator('.cf-report-dialog');await viewer.waitFor({state:'visible'});assert.equal(await viewer.locator('[data-report-count]').innerText(),'1 / 3');await viewer.locator('[data-report-action="next"]').click();assert.equal(await viewer.locator('[data-report-count]').innerText(),'2 / 3');await viewer.locator('[data-report-action="in"]').click();assert.equal(await viewer.locator('[data-report-zoom]').innerText(),'125%');await viewer.locator('[data-report-action="close"]').click();await viewer.waitFor({state:'hidden'});await page.screenshot({path:'qa-artifacts/home-'+width+'.png',fullPage:true});
-  await page.goto(base+'#start');await page.waitForURL(/#home$/);assert.equal(await page.locator('[data-question]').count(),0);
-  await page.goto(base+'#report');await page.locator('.cf-pdf-pages img').first().waitFor();const pdf=await page.request.get(base+'assets/reports/cfinder-sample-high-v1-261123.pdf');assert.equal(pdf.status(),200);assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
-  await page.goto(base+'about/#guide');await page.locator('.cf-adoption-hero').waitFor();assert.equal(await page.locator('.cf-adoption-links nav a').count(),6);assert.equal(await page.locator('.cf-use-steps li').count(),4);await page.goto(base+'contact/#contact');await page.locator('#inquiry-form').waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'about overflow '+width);
-  await page.locator('.form-submit').click();await page.locator('#inquiry-errors').waitFor({state:'visible'});assert.equal(await page.locator('#inquiry-role').getAttribute('aria-invalid'),'true');await page.locator('#inquiry-role label').filter({hasText: /^교사$/}).click();await page.locator('#inquiry-name').fill('QA 테스트');await page.locator('#inquiry-phone').fill('abc');await page.locator('#inquiry-email').fill('qa@example.com');await page.locator('#inquiry-consent').check();await page.locator('.form-submit').click();assert.equal(await page.locator('#inquiry-phone').getAttribute('aria-invalid'),'true');await page.locator('#inquiry-phone').fill('');await page.locator('.form-submit').click();await page.locator('#inquiry-draft').waitFor({state:'visible'});assert.match(await page.locator('#draft-mailto').getAttribute('href'),/^mailto:sajagaonda@gmail.com/);assert.deepEqual(errors,[]);await page.screenshot({path:'qa-artifacts/about-'+width+'.png',fullPage:true});await context.close();
- }
- const admin=await browser.newPage({viewport:{width:390,height:844}});await admin.goto(base+'admin/');await admin.getByRole('heading',{name:'관리자 로그인'}).waitFor();assert.equal(await admin.locator('#login-form button').isDisabled(),true);assert.equal(await admin.locator('.admin-frame').count(),0);await admin.screenshot({path:'qa-artifacts/admin-login.png'});await admin.close();console.log('Landing browser QA passed at five viewport widths');
-}finally{await browser.close();}
+
+const base = 'http://127.0.0.1:8000/';
+const origin = new URL(base).origin;
+const widths = [360, 390, 768, 1280, 1440];
+const pdfPath = 'assets/reports/cfinder-sample-high-v1-261123.pdf';
+await mkdir('qa-artifacts', { recursive: true });
+
+// Exercise the real inquiry handler and validation. Only its remote database
+// dependencies are replaced: no request in this suite can create a real inquiry.
+const firestoreMock = [
+  'export const collection = (_db, name) => ({name});',
+  'export const serverTimestamp = () => "qa-server-time";',
+  'export const addDoc = (reference, payload) => {',
+  ' const qa = window.__qaIntake;',
+  ' qa.calls.push({collection: reference.name, payload});',
+  ' if (qa.mode === "reject") return Promise.reject({code:"permission-denied"});',
+  ' if (qa.mode === "pending") return new Promise((resolve,reject) => {',
+  '   qa.resolve = () => resolve({id:"qa-inquiry"});',
+  '   qa.reject = () => reject({code:"unavailable"});',
+  ' });',
+  ' return Promise.resolve({id:"qa-inquiry"});',
+  '};'
+].join('\n');
+
+async function isolateNetwork(context, controls = {}) {
+  await context.addInitScript(() => {
+    window.__qaIntake = {mode: 'success', calls: []};
+  });
+  await context.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin === origin) {
+      if (url.pathname === '/assets/firebase-visits.js' || url.pathname === '/assets/measurement.js') {
+        return route.fulfill({contentType: 'application/javascript', body: 'export {};'});
+      }
+      if (url.pathname === '/assets/firebase.js') {
+        return route.fulfill({contentType: 'application/javascript', body: 'export const db = {};'});
+      }
+      return route.continue();
+    }
+    if (url.hostname === 'www.gstatic.com' && /^\/firebasejs\/[^/]+\/firebase-firestore\.js$/.test(url.pathname)) {
+      if (controls.failClient) return route.abort('failed');
+      return route.fulfill({
+        contentType: 'application/javascript',
+        headers: {'Access-Control-Allow-Origin': '*'},
+        body: firestoreMock
+      });
+    }
+    // Preserve actual supplied character/photo assets when they are available.
+    // All analytics, auth, database endpoints and other external scripts fail closed.
+    if (url.hostname === 'nineworksdatabase.planus253.workers.dev' && request.resourceType() === 'image') {
+      return route.continue();
+    }
+    return route.abort('blockedbyclient');
+  });
+}
+
+async function fitsViewport(page, label) {
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), label + ' document overflow');
+}
+
+async function appPage(page, path, label) {
+  await page.goto(base + path, {waitUntil: 'domcontentloaded'});
+  const pageName = path === '#report' ? 'report' : path === '#home' ? 'home' : path.split('/')[0];
+  await page.locator('main.shell-' + pageName).waitFor();
+  await page.locator('#page-heading').waitFor();
+  await page.waitForFunction(() => document.activeElement.id === 'page-heading');
+  await fitsViewport(page, label);
+}
+
+async function checkMenu(page, selector) {
+  const toggle = page.locator(selector);
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(await toggle.evaluate(element => document.activeElement === element), true);
+  }
+}
+
+async function readyInquiry(page, query = '') {
+  await page.goto(base + 'contact/' + query, {waitUntil: 'domcontentloaded'});
+  await page.waitForFunction(() => document.querySelector('#inquiry-form')?.dataset.intakeReady === 'true');
+  assert.equal(await page.locator('.form-submit').isEnabled(), true);
+}
+
+async function fillInquiry(page) {
+  await page.locator('label:has(#inquiry-role-teacher)').click();
+  await page.locator('#inquiry-name').fill('QA 문의 확인');
+  await page.locator('#inquiry-email').fill('qa@example.com');
+  await page.locator('#inquiry-consent').check();
+}
+
+async function awaitWrites(page, count) {
+  await page.waitForFunction(expected => window.__qaIntake.calls.length === expected, count);
+}
+
+async function assertSuccess(page) {
+  await page.locator('#inquiry-success').waitFor({state: 'visible'});
+  assert.equal(await page.locator('#inquiry-success-title').innerText(), '문의가 접수되었습니다.');
+  assert.equal(await page.locator('#inquiry-form').isVisible(), false);
+  assert.equal(await page.locator('#inquiry-draft').isVisible(), false);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-success');
+}
+
+async function previewLoaded(page, number) {
+  const viewer = page.locator('.cf-report-dialog');
+  await page.waitForFunction(() => {
+    const stage = document.querySelector('.cf-report-stage');
+    const image = document.querySelector('[data-report-image]');
+    return stage?.getAttribute('aria-busy') === 'false' && image && !image.hidden && image.complete && image.naturalWidth > 0;
+  });
+  assert.equal(await viewer.locator('[data-report-count]').innerText(), number + ' / 3');
+  assert.match(await viewer.locator('[data-report-image]').getAttribute('alt'), new RegExp(number + '페이지'));
+  return viewer;
+}
+
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+  args: ['--no-sandbox']
+});
+
+try {
+  for (const width of widths) {
+    const context = await browser.newContext({
+      viewport: {width, height: 900},
+      reducedMotion: 'reduce',
+      serviceWorkers: 'block'
+    });
+    const network = {failClient: false};
+    await isolateNetwork(context, network);
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+
+    try {
+      await appPage(page, '#home', 'home ' + width);
+      assert.equal(await page.locator('#cf-maintenance-notice').isVisible(), false);
+      assert.ok(await page.evaluate(() => {
+        const left = element => element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft);
+        const header = left(document.querySelector('.header-inner'));
+        const main = left(document.querySelector('.shell'));
+        const footer = left(document.querySelector('.cf-company-footer-inner'));
+        return Math.abs(header - main) < 2 && Math.abs(main - footer) < 2;
+      }), 'shared frame ' + width);
+      assert.equal(await page.locator('.cf-home-links > a').count(), 4);
+      assert.equal(await page.locator('#faq details').count(), 6);
+      await page.locator('#faq summary').first().click();
+      assert.equal(await page.locator('#faq details').first().getAttribute('open'), '');
+      await checkMenu(page, '.cf-menu-toggle');
+      if (await page.locator('.cf-menu-toggle').isVisible()) await page.locator('.cf-menu-toggle').click();
+      await page.locator('#cf-main-nav').getByRole('link', {name: '진로 유형', exact: true}).click();
+      await page.waitForURL(url => url.pathname === '/types/');
+      await page.waitForFunction(() => document.activeElement.id === 'page-heading');
+      assert.equal(await page.locator('#cf-main-nav [aria-current="page"]').innerText(), '진로 유형');
+      assert.equal(await page.locator('.cf-menu-toggle').getAttribute('aria-expanded'), 'false');
+      await fitsViewport(page, 'types ' + width);
+
+      for (const code of ['R', 'I', 'A', 'S', 'E', 'C']) {
+        const trigger = page.locator('[data-action="open-riasec"][data-type="' + code + '"]');
+        await trigger.click();
+        const dialog = page.locator('#cf-riasec-dialog');
+        await dialog.waitFor({state: 'visible'});
+        assert.equal(await dialog.locator('[data-riasec-jobs] li').count(), 5);
+        assert.equal(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth + 2), true);
+        await dialog.locator('[data-action="close-riasec"]').first().click();
+        await dialog.waitFor({state: 'hidden'});
+        assert.equal(await trigger.evaluate(element => document.activeElement === element), true);
+      }
+      await page.locator('[data-action="open-riasec"][data-type="R"]').click();
+      await page.locator('[data-action="step-riasec"][data-step="1"]').click();
+      assert.equal(await page.locator('#cf-riasec-title').innerText(), '탐구형');
+      await page.keyboard.press('Escape');
+      await page.locator('#cf-riasec-dialog').waitFor({state: 'hidden'});
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.type), 'R');
+
+      await appPage(page, 'overview/', 'overview ' + width);
+      assert.equal(await page.locator('.cf-integration-domains article').count(), 3);
+      assert.equal(await page.locator('.cf-use-steps li').count(), 4);
+      assert.equal(await page.locator('#cf-main-nav [aria-current="page"]').innerText(), '검사 소개');
+
+      await appPage(page, 'programs/', 'programs ' + width);
+      assert.equal(await page.locator('.cf-options > div').count(), 2);
+      const highSteps = page.locator('.cf-options > div').nth(1).locator('.camp-sequence li');
+      assert.equal(await highSteps.count(), 4);
+      assert.equal(await highSteps.last().innerText(), '질의응답과 학습 동기부여');
+      const tops = await highSteps.evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+      assert.ok(Math.abs(tops[0] - tops[1]) < 2 && Math.abs(tops[2] - tops[3]) < 2 && tops[2] > tops[0], 'high camp two rows ' + width);
+      const photos = await page.locator('.camp-photo').evaluateAll(items => items.map(item => {
+        const rect = item.getBoundingClientRect();
+        return {width: rect.width, height: rect.height};
+      }));
+      for (const photo of photos) assert.ok(Math.abs(photo.width / photo.height - 16 / 9) < .02, 'camp photo ratio ' + width);
+      for (const [index, id] of [[0, 317], [1, 318]]) {
+        const card = page.locator('.cf-options > div').nth(index);
+        assert.equal(await card.locator('.kit a').getAttribute('href'), 'https://q-shop.kr/shop_view/?idx=' + id);
+        assert.equal(await card.locator('.kit a').getAttribute('target'), '_blank');
+        assert.equal(await card.locator('.kit > span a').count(), 0);
+        assert.match(await card.locator('.camp-fee').innerText(), /130,000원/);
+        assert.match(await card.locator('.camp-fee').innerText(), /VAT 포함/);
+      }
+      await page.screenshot({path: 'qa-artifacts/programs-' + width + '.png', fullPage: true});
+
+      await appPage(page, 'research/', 'research ' + width);
+      assert.equal(await page.locator('.cf-program-heading p').innerText(), '사자가온다(주)는 대학 심리학 연구팀과 함께 학생을 위한 진로검사를 개발했습니다.');
+      assert.match(await page.locator('.cf-research-sample').innerText(), /795/);
+      assert.match(await page.locator('.cf-research-sample').innerText(), /400명/);
+      assert.match(await page.locator('.cf-research-sample').innerText(), /395명/);
+      assert.equal(await page.locator('.cf-credit img').evaluate(element => Math.round(element.getBoundingClientRect().height)), 52);
+
+      await page.goto(base + '#results-preview', {waitUntil: 'domcontentloaded'});
+      await page.locator('.cf-report-gallery').waitFor();
+      const sheets = page.locator('.cf-report-sheet');
+      assert.equal(await sheets.count(), 3);
+      for (const image of await page.locator('.cf-report-paper img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(element => element.decode());
+        assert.equal(await image.evaluate(element => element.naturalWidth > 0), true);
+      }
+      await fitsViewport(page, 'report gallery ' + width);
+      await sheets.first().click();
+      const viewer = await previewLoaded(page, 1);
+      assert.equal(await viewer.locator('[data-report-action="prev"]').isDisabled(), true);
+      assert.equal(await viewer.locator('[data-report-action="out"]').isDisabled(), true);
+      await viewer.locator('[data-report-action="next"]').click();
+      await previewLoaded(page, 2);
+      await viewer.locator('[data-report-action="close"]').focus();
+      await page.keyboard.press('ArrowRight');
+      await previewLoaded(page, 3);
+      assert.equal(await viewer.locator('[data-report-action="next"]').isDisabled(), true);
+      await page.keyboard.press('ArrowLeft');
+      await previewLoaded(page, 2);
+      await viewer.locator('[data-report-action="in"]').click();
+      await previewLoaded(page, 2);
+      assert.equal(await viewer.locator('[data-report-zoom]').innerText(), '125%');
+      await fitsViewport(page, 'zoomed report ' + width);
+      await viewer.locator('[data-report-action="close"]').click();
+      await viewer.waitFor({state: 'hidden'});
+      assert.equal(await sheets.first().evaluate(element => document.activeElement === element), true);
+      await sheets.last().click();
+      await previewLoaded(page, 3);
+      await page.keyboard.press('Escape');
+      await viewer.waitFor({state: 'hidden'});
+      await page.screenshot({path: 'qa-artifacts/home-' + width + '.png', fullPage: true});
+
+      await appPage(page, '#report', 'report page ' + width);
+      assert.equal(await page.locator('.cf-pdf-pages img').count(), 3);
+      for (const image of await page.locator('.cf-pdf-pages img').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(element => element.decode());
+      }
+      const pdf = await page.request.get(base + pdfPath);
+      assert.equal(pdf.status(), 200);
+      assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
+
+      await page.goto(base + 'about/#guide', {waitUntil: 'domcontentloaded'});
+      await page.locator('.cf-adoption-hero').waitFor();
+      assert.equal(await page.locator('.cf-adoption-links nav a').count(), 6);
+      assert.equal(await page.locator('.cf-use-steps li').count(), 4);
+      await fitsViewport(page, 'adoption ' + width);
+      await checkMenu(page, '.menu-toggle');
+
+      for (const [hash, destination] of Object.entries({
+        '#overview': 'overview/', '#types': 'types/', '#programs': 'programs/',
+        '#research': 'research/', '#guide': 'about/#guide',
+        '#contact': 'contact/#contact', '#institutions': 'about/'
+      })) {
+        const expected = new URL(destination, base);
+        expected.search = '?utm_source=qa';
+        await page.goto(base + '?utm_source=qa' + hash, {waitUntil: 'commit'});
+        await page.waitForURL(url => url.href === expected.href, {waitUntil: 'domcontentloaded'});
+        await page.locator('main').waitFor();
+        await fitsViewport(page, 'legacy ' + hash + ' ' + width);
+      }
+      await page.goto(base + '#start', {waitUntil: 'domcontentloaded'});
+      await page.waitForURL(url => url.hash === '#home');
+      assert.equal(await page.locator('[data-question]').count(), 0);
+
+      await readyInquiry(page, '?intent=assessment#contact');
+      await fitsViewport(page, 'inquiry ' + width);
+      await checkMenu(page, '.menu-toggle');
+      await page.locator('.form-submit').click();
+      await page.locator('#inquiry-errors').waitFor({state: 'visible'});
+      assert.equal(await page.locator('#inquiry-role').getAttribute('aria-invalid'), 'true');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'inquiry-role-teacher');
+      assert.equal(await page.evaluate(() => window.__qaIntake.calls.length), 0);
+      await fillInquiry(page);
+      await page.locator('#inquiry-phone').fill('abc');
+      await page.locator('#inquiry-count').fill('1.5');
+      await page.locator('.form-submit').click();
+      assert.equal(await page.locator('#inquiry-phone').getAttribute('aria-invalid'), 'true');
+      assert.equal(await page.locator('#inquiry-count').getAttribute('aria-invalid'), 'true');
+      assert.equal(await page.evaluate(() => window.__qaIntake.calls.length), 0);
+      await page.locator('#inquiry-phone').fill('');
+      await page.locator('#inquiry-count').fill('25');
+      await page.locator('#inquiry-grade-toggle').click();
+      await page.keyboard.press('End');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#inquiry-grade').inputValue(), '중학생 · 고등학생');
+      assert.equal(await page.locator('#inquiry-grade-options').isVisible(), false);
+      await page.evaluate(() => { window.__qaIntake.mode = 'pending'; });
+      await page.locator('.form-submit').click();
+      await awaitWrites(page, 1);
+      assert.equal(await page.locator('#inquiry-form').getAttribute('aria-busy'), 'true');
+      assert.equal(await page.locator('.form-submit').isDisabled(), true);
+      assert.equal(await page.locator('#inquiry-name').isDisabled(), true);
+      assert.equal(await page.locator('#inquiry-success').isVisible(), false);
+      await page.evaluate(() => document.querySelector('#inquiry-form').requestSubmit());
+      assert.equal(await page.evaluate(() => window.__qaIntake.calls.length), 1);
+      const write = await page.evaluate(() => window.__qaIntake.calls[0]);
+      assert.equal(write.collection, 'inquiries');
+      assert.equal(write.payload.kind, 'assessment');
+      assert.equal(write.payload.fields.grade, '중학생 · 고등학생');
+      assert.equal(write.payload.fields.count, '25');
+      assert.equal(write.payload.fields.consent, true);
+      await page.evaluate(() => window.__qaIntake.resolve());
+      await assertSuccess(page);
+      await fitsViewport(page, 'inquiry success ' + width);
+      await page.screenshot({path: 'qa-artifacts/contact-success-' + width + '.png', fullPage: true});
+
+      await readyInquiry(page, '?camp=high#contact');
+      assert.equal(await page.locator('#inquiry-grade').inputValue(), '고등학생');
+      assert.equal(await page.locator('#contact-price').innerText(), '130,000원');
+      assert.match(await page.locator('#contact-price-detail').innerText(), /진단검사는 별도/);
+      await fillInquiry(page);
+      const originalMessage = await page.locator('#inquiry-message').inputValue();
+      await page.evaluate(() => { window.__qaIntake.mode = 'reject'; });
+      await page.locator('.form-submit').click();
+      await awaitWrites(page, 1);
+      await page.waitForFunction(() => !document.querySelector('.form-submit').disabled);
+      const failure = await page.locator('#inquiry-submit-status').innerText();
+      assert.match(failure, /완료하지 못했습니다/);
+      assert.doesNotMatch(failure, /Firebase|Firestore|SDK|permission-denied|서버|오류 코드/i);
+      assert.equal(await page.locator('#inquiry-name').inputValue(), 'QA 문의 확인');
+      assert.equal(await page.locator('#inquiry-message').inputValue(), originalMessage);
+      assert.equal(await page.locator('#inquiry-grade').inputValue(), '고등학생');
+      assert.equal(await page.locator('#inquiry-success').isVisible(), false);
+      assert.equal(await page.locator('#inquiry-alternative').isVisible(), true);
+      await page.evaluate(() => { window.__qaIntake.mode = 'pending'; });
+      await page.locator('.form-submit').click();
+      await awaitWrites(page, 2);
+      assert.equal(await page.evaluate(() => window.__qaIntake.calls[1].payload.kind), 'high');
+      await page.evaluate(() => window.__qaIntake.resolve());
+      await assertSuccess(page);
+
+      for (const [query, kind, grade] of [
+        ['?camp=middle#contact', 'middle', '중학생'],
+        ['?intent=program#contact', 'program', '']
+      ]) {
+        await readyInquiry(page, query);
+        assert.equal(await page.locator('#contact-price').innerText(), '130,000원');
+        assert.equal(await page.locator('#inquiry-grade').inputValue(), grade);
+        await fillInquiry(page);
+        await page.locator('.form-submit').click();
+        await assertSuccess(page);
+        assert.equal(await page.evaluate(() => window.__qaIntake.calls.length), 1);
+        assert.equal(await page.evaluate(() => window.__qaIntake.calls[0].payload.kind), kind);
+        assert.equal(await page.evaluate(() => window.__qaIntake.calls[0].payload.fields.grade), grade);
+      }
+
+      if (width === 360) {
+        network.failClient = true;
+        await readyInquiry(page, '#contact');
+        await fillInquiry(page);
+        await page.locator('.form-submit').click();
+        await page.waitForFunction(() => document.querySelector('#inquiry-submit-status').textContent.includes('완료하지 못했습니다'));
+        assert.equal(await page.locator('.form-submit').isEnabled(), true);
+        assert.equal(await page.locator('#inquiry-name').inputValue(), 'QA 문의 확인');
+        assert.equal(await page.locator('#inquiry-success').isVisible(), false);
+        assert.equal(await page.evaluate(() => window.__qaIntake.calls.length), 0);
+        network.failClient = false;
+      }
+      if (width === 1440) {
+        await readyInquiry(page, '#contact');
+        await page.clock.install();
+        await fillInquiry(page);
+        await page.evaluate(() => { window.__qaIntake.mode = 'pending'; });
+        await page.locator('.form-submit').click();
+        await awaitWrites(page, 1);
+        await page.clock.runFor(15100);
+        assert.match(await page.locator('#inquiry-submit-status').innerText(), /접수 확인이 늦어지고 있습니다/);
+        assert.equal(await page.locator('.form-submit').isDisabled(), true);
+        assert.equal(await page.locator('#inquiry-success').isVisible(), false);
+        await page.evaluate(() => document.querySelector('#inquiry-form').dispatchEvent(new CustomEvent('cfinder:inquiry-valid')));
+        assert.equal(await page.evaluate(() => window.__qaIntake.calls.length), 1);
+        await page.evaluate(() => window.__qaIntake.resolve());
+        await assertSuccess(page);
+      }
+      assert.deepEqual(errors, [], 'uncaught page errors at ' + width);
+      console.log('Public pages, previews, legacy links and isolated inquiry flows passed at ' + width + 'px');
+    } catch (error) {
+      await page.screenshot({path: 'qa-artifacts/failure-' + width + '.png', fullPage: true}).catch(() => {});
+      throw error;
+    } finally {
+      await context.close();
+    }
+  }
+
+  // Static public content remains useful without JavaScript. Full private admin
+  // authentication/authorization is separately exercised by qa-private-admin.mjs.
+  const noScript = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
+  await isolateNetwork(noScript);
+  const staticPage = await noScript.newPage();
+  for (const path of ['', 'overview/', 'types/']) {
+    await staticPage.goto(base + path, {waitUntil: 'domcontentloaded'});
+    assert.equal(await staticPage.locator('h1').count(), 1);
+    assert.ok((await staticPage.locator('main').innerText()).length > 100);
+    assert.equal(await staticPage.locator('.cf-company-footer').count(), 1);
+    await fitsViewport(staticPage, 'no JavaScript ' + path);
+  }
+  await staticPage.goto(base + 'admin/', {waitUntil: 'domcontentloaded'});
+  assert.equal(await staticPage.getByRole('heading', {name: '관리자 로그인'}).count(), 1);
+  assert.match(await staticPage.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+  assert.equal(await staticPage.locator('.admin-frame').count(), 0);
+  await staticPage.screenshot({path: 'qa-artifacts/admin-login.png'});
+  await noScript.close();
+  console.log('Public browser QA passed at five widths; all inquiry writes were in-memory mocks.');
+} finally {
+  await browser.close();
+}

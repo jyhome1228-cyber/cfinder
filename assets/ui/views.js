@@ -1,5 +1,5 @@
-import { renderHome, renderOverview, renderTypes } from './home.js?v=20261211-copyflow';
-import { renderSampleReport } from './sample-report.js?v=20261210-report-preview';
+import { renderHome, renderOverview, renderTypes } from './home.js?v=20261214-final';
+import { renderSampleReport } from './sample-report.js?v=20261214-final';
 import { escapeHtml as e } from './html.js';
 
 const PAGE_TITLES = {home:'진로검사 소개',overview:'검사 소개',types:'진로 유형',report:'결과지 미리보기',programs:'연계 진로교육 프로그램',research:'검사 개발 배경',};
