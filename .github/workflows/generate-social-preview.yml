@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - share-card/index.html
+      - assets/brand-experience.css
+      - assets/characters/**
       - assets/brand/cfinder-official-logo.svg
       - assets/brand/cfinder-official-mark.svg
       - scripts/render-share-og.mjs
@@ -34,7 +36,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/share/cfinder-social-blue-20261214.png
+          git add assets/share/cfinder-social-team-20261214.png
           if ! git diff --cached --quiet; then
             git commit -m "Generate C-Finder branded Kakao share preview"
             git push origin HEAD:main

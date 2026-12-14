@@ -1,0 +1,36 @@
+/* C-Finder brand experience: the brand mark stays distinct from six type illustrations. */
+.cf-character-cluster{position:relative;display:block;width:100%;height:100%;isolation:isolate;pointer-events:none}
+.cf-cluster-member{position:absolute;display:block;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r,0deg));z-index:var(--z,1)}
+.cf-cluster-member img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 11px #2452ad15)}
+.cf-member-R{--x:24%;--y:34%;--w:45%;--r:-9deg;--z:2;--delay:0ms}
+.cf-member-I{--x:49%;--y:24%;--w:41%;--r:-4deg;--z:1;--delay:75ms}
+.cf-member-E{--x:76%;--y:34%;--w:45%;--r:9deg;--z:2;--delay:150ms}
+.cf-member-A{--x:22%;--y:67%;--w:45%;--r:-7deg;--z:3;--delay:225ms}
+.cf-member-S{--x:50%;--y:72%;--w:48%;--r:3deg;--z:4;--delay:300ms}
+.cf-member-C{--x:78%;--y:66%;--w:45%;--r:8deg;--z:3;--delay:375ms}
+.shell-home .cf-editorial .cf-hero-letter.cf-hero-visual{width:min(100%,560px);min-height:0;margin-inline:auto;pointer-events:auto}
+.shell-home .cf-editorial .cf-hero-character{width:100%;height:auto;max-width:560px;aspect-ratio:1.20;border-radius:24px;overflow:visible}
+.cf-hero-character .cf-character-cluster{width:100%;height:100%;position:absolute;inset:0}
+.cf-hero-character .cf-hero-reaction{right:8%;top:4%;z-index:6}
+.cf-hero-visual .cf-hero-glow{width:95%;height:90%;opacity:.65}
+.cf-hero-visual .cf-impact-orb{display:none}
+.cf-hero-character:hover .cf-cluster-member img{filter:drop-shadow(0 10px 15px #2452ad26)}
+#brand-loader.cfinder-intro{background:#eef4ff;color:#214ff2;gap:14px}
+#brand-loader .cf-intro-logo{width:clamp(118px,16vw,160px);height:auto;max-height:45px;object-fit:contain}
+#brand-loader .cf-intro-cluster{width:clamp(146px,23vw,204px);aspect-ratio:1.20}
+#brand-loader .cf-cluster-member img{filter:none}
+.cf-brand-cursor{position:fixed;left:0;top:0;width:24px;height:24px;z-index:990;pointer-events:none!important;contain:layout style paint;will-change:transform}
+.cf-brand-cursor[hidden]{display:none!important}
+.cf-brand-cursor-icon{display:block;width:100%;height:100%;background:var(--cf-cursor-color,#214ff2);-webkit-mask:url("./brand/cfinder-official-mark.svg?v=20261214-brand") center/contain no-repeat;mask:url("./brand/cfinder-official-mark.svg?v=20261214-brand") center/contain no-repeat;transition:background-color .16s ease,scale .16s ease}
+.cf-brand-cursor.is-clicked .cf-brand-cursor-icon{scale:1.27}
+@media(prefers-reduced-motion:no-preference){
+  .cf-hero-character .cf-cluster-member img{animation:cfTeamFloat 4.4s ease-in-out infinite;animation-delay:calc(-1 * var(--delay) - 800ms)}
+  #brand-loader .cf-cluster-member img{animation:cfIntroPop .45s cubic-bezier(.2,.72,.32,1.24) both;animation-delay:var(--delay)}
+}
+@keyframes cfTeamFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}} 
+@keyframes cfIntroPop{0%{opacity:0;transform:translateY(12px) scale(.7)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:899px){.shell-home .cf-editorial .cf-hero-letter.cf-hero-visual{width:min(100%,460px);margin-top:20px}}
+@media(max-width:600px){.shell-home .cf-editorial .cf-hero-letter.cf-hero-visual{width:min(100%,330px);margin:12px auto 0}.shell-home .cf-editorial .cf-hero-character{width:100%;aspect-ratio:1.24}.cf-hero-visual .cf-hero-spark{display:none}}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.cf-brand-cursor{display:none!important}}
+@media(prefers-reduced-motion:reduce){.cf-cluster-member img{animation:none!important}.cf-brand-cursor-icon{transition:none}}
+@media print{.cf-brand-cursor,#brand-loader{display:none!important}}

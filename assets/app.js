@@ -1,8 +1,8 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
 import { legacyPublicDestination } from './core/public-routes.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261214-final';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261214-final';
+import { renderView, pageTitle } from './ui/views.js?v=20261214-team';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261214-team';
 import { letterArt } from './ui/letter-art.js';
 
 const app = document.querySelector('#app');
@@ -29,7 +29,7 @@ if (introLoader) {
   // Don't interrupt a return from an internal page.
   let alreadyShown = true;
   try {
-    alreadyShown = sessionStorage.getItem('cfinder:brand-intro:v2') === 'seen';
+    alreadyShown = sessionStorage.getItem('cfinder:brand-intro:v3') === 'seen';
   } catch { /* storage restricted; skip optional brand animation */ }
   const isHomeEntry = location.hash === '' || location.hash === '#home';
   const fromInternalPage = ['about/', 'contact/', 'programs/', 'research/', 'overview/', 'types/'].some(path =>
@@ -41,7 +41,7 @@ if (introLoader) {
     introLoader.remove();
   } else {
     introLoader.hidden = false;
-    try { sessionStorage.setItem('cfinder:brand-intro:v2', 'seen'); } catch { /* optional visual state */ }
+    try { sessionStorage.setItem('cfinder:brand-intro:v3', 'seen'); } catch { /* optional visual state */ }
     window.setTimeout(closeBrandIntro, 760);
   }
 }

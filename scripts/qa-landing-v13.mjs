@@ -188,6 +188,11 @@ try {
     try {
       await appPage(page, '#home', 'home ' + width);
       assert.equal(await page.locator('#cf-maintenance-notice').isVisible(), false);
+      const heroImages = page.locator('.cf-hero-character .cf-cluster-member img');
+      assert.equal(await heroImages.count(), 6);
+      for (const image of await heroImages.all()) await image.evaluate(element=>element.decode());
+      assert.equal(await page.locator('.cf-brand-cursor:visible').count(), 0);
+      assert.equal(await page.locator('.cf-hero-character').evaluate(el=>el.getBoundingClientRect().width <= innerWidth),true);
       assert.ok(await page.evaluate(() => {
         const left = element => element.getBoundingClientRect().left + parseFloat(getComputedStyle(element).paddingLeft);
         const header = left(document.querySelector('.header-inner'));
@@ -469,6 +474,17 @@ try {
   const motionErrors = [];
   motionPage.on('pageerror', error => motionErrors.push({url: motionPage.url(), message: error.message, stack: error.stack}));
   try {
+    await motionPage.goto(base,{waitUntil:'domcontentloaded'});
+    await motionPage.locator('#brand-loader').waitFor({state:'detached'});
+    await motionPage.mouse.move(180,220);
+    const cursor=motionPage.locator('.cf-brand-cursor');
+    await cursor.waitFor({state:'visible'});
+    assert.equal(await cursor.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    await motionPage.mouse.click(180,220);
+    assert.equal(await cursor.getAttribute('data-color-index'),'1');
+    await motionPage.emulateMedia({reducedMotion:'reduce'});
+    await cursor.waitFor({state:'hidden'});
+    await motionPage.emulateMedia({reducedMotion:'no-preference'});
     await appPage(motionPage, 'overview/', 'normal-motion overview');
     await motionPage.waitForFunction(() => window.__qaPageRevealed && !document.activeViewTransition);
     for (const [name, destination] of [

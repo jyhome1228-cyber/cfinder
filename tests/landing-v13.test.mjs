@@ -269,7 +269,8 @@ test('approved December 14 identity is shared without replacing the RIASEC C cha
   assert.ok(shape && logo.includes(shape) && loader.includes(shape));
   assert.ok(logo.includes('viewBox="0 0 164.36 43.39"'));
   assert.ok(logo.includes('#214ff2') && mark.includes('#214ff2'));
-  assert.ok(home.includes('src="./assets/brand/cfinder-official-mark.svg?v=20261214-brand"'));
+  assert.equal((home.match(/class="cf-cluster-member cf-member-/g) || []).length, 6);
+  for (const code of ['R','I','A','S','E','C']) assert.ok(home.includes('./assets/characters/' + code + '.webp'));
   assert.ok(types.includes('20261124-024618-0c11e54c-dd03-4f52-9700-318ed54c609f-a6a74dbc.webp'));
 });
 
@@ -282,4 +283,19 @@ test('new share image is a 1200 by 630 PNG and all public pages use it', () => {
   for (const path of ['index.html','overview/index.html','types/index.html','programs/index.html','research/index.html','about/index.html','contact/index.html']) {
     assert.ok(read(path).includes('https://cfinder.co.kr/assets/share/cfinder-social-blue-20261214.png'), path);
   }
+});
+
+
+test('six original illustrations and dedicated brand icon are present in the hero and intro', () => {
+  for (const code of ['R','I','A','S','E','C']) {
+    const asset = readFileSync(new URL('../assets/characters/' + code + '.webp', import.meta.url));
+    assert.equal(asset.subarray(0,4).toString(), 'RIFF');
+    assert.equal(asset.subarray(8,12).toString(), 'WEBP');
+    assert.ok(read('share-card/index.html').includes('../assets/characters/' + code + '.webp'));
+  }
+  const html = read('index.html');
+  assert.equal((html.match(/class="cf-cluster-member cf-member-/g) || []).length,12);
+  assert.match(read('assets/brand/cfinder-favicon.svg'), /viewBox="0 0 64 64"/);
+  assert.match(read('assets/brand-experience.css'), /pointer-events:none!important/);
+  assert.match(read('assets/brand-experience.js'), /event.pointerType/);
 });

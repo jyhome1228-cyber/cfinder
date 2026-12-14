@@ -13,6 +13,6 @@ try{
  const rect=await body.boundingBox();
  if(!rect||Math.round(rect.width)!==1200||Math.round(rect.height)!==630)throw new Error('Social preview canvas must be 1200x630');
  await mkdir('assets/share',{recursive:true});
- await body.screenshot({path:'assets/share/cfinder-social-blue-20261214.png',animations:'disabled'});
+ await body.screenshot({path:'assets/share/cfinder-social-team-20261214.png',animations:'disabled'});
  console.log('SOCIAL_PREVIEW_RENDERED_1200x630');
 }finally{await browser.close();}
