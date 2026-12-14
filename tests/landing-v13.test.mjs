@@ -325,3 +325,17 @@ test('hero speech keeps bottom-row introductions below the characters', () => {
   assert.match(css, /\.cf-hero-speech:is\(\[data-character="A"\],\[data-character="S"\],\[data-character="C"\]\)\{\s*bottom:auto;top:calc\(100% \+ 2px\)/);
   assert.match(css, /On stacked layouts keep all introductions beneath the group/);
 });
+
+
+test('main introduction follows the approved four semantic lines', () => {
+  const intro = home.match(/<p>C-Finder는 영역별로 검사를 따로 받는 번거로움과[\s\S]*?<\/p>/)?.[0];
+  assert.ok(intro);
+  const lines=intro.replace(/^<p>|<\/p>$/g,'').split('<br class="cf-copy-break"> ').map(line=>line.replace(/<[^>]+>/g,''));
+  assert.deepEqual(lines,[
+    'C-Finder는 영역별로 검사를 따로 받는 번거로움과',
+    '긴 검사 시간의 부담을 줄이기 위해 개발했습니다.',
+    '흥미·적성·가치관을 한 번에 살펴보고,',
+    '결과를 학교 진로교육과 개인별 상담에 활용할 수 있습니다.'
+  ]);
+  assert.match(read('assets/design-refinement.css'), /@media\(max-width:1199px\)\{\s*body #main \.cf-copy-break\{display:none\}/);
+});

@@ -813,3 +813,16 @@ html:has(.cf-report-dialog[open],.cf-riasec-dialog[open]){overflow:hidden}
 @media(min-width:1100px){.cf-home-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.cf-home-links a{border-top:1px solid #e2e6ed}}
 @media(max-width:760px){.cf-home-followup{flex-direction:column;align-items:stretch;gap:20px;padding:22px 0}.cf-home-followup>a{align-self:flex-start}}
 @media(max-width:600px){.cf-home-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.cf-home-links a strong{font-size:17px}.cf-home-links a span{line-height:1.6}}
+
+
+/* Editorial line breaks: explicit semantic breaks on desktop, natural wrapping on narrow screens. */
+body #main .cf-copy-break{display:none}
+@media(min-width:1200px){
+  body #main .cf-copy-break{display:inline}
+  body #main p:has(> .cf-copy-break){text-wrap:wrap}
+}
+@media(max-width:1199px){
+  body #main .cf-copy-break{display:none}
+  body #main p:has(> .cf-copy-break){text-wrap:pretty}
+}
+body #main .cf-purpose p{min-width:0;line-height:1.75;word-break:keep-all;overflow-wrap:break-word}
