@@ -269,6 +269,17 @@ test('approved December 14 identity is shared without replacing the RIASEC C cha
   assert.ok(shape && logo.includes(shape) && loader.includes(shape));
   assert.ok(logo.includes('viewBox="0 0 164.36 43.39"'));
   assert.ok(logo.includes('#214ff2') && mark.includes('#214ff2'));
-  assert.ok(home.includes('src="./assets/brand/cfinder-official-mark.svg"'));
+  assert.ok(home.includes('src="./assets/brand/cfinder-official-mark.svg?v=20261214-brand"'));
   assert.ok(types.includes('20261124-024618-0c11e54c-dd03-4f52-9700-318ed54c609f-a6a74dbc.webp'));
+});
+
+
+test('new share image is a 1200 by 630 PNG and all public pages use it', () => {
+  const image = readFileSync(new URL('../assets/share/cfinder-social-blue-20261214.png', import.meta.url));
+  assert.deepEqual(image.subarray(0,8), Buffer.from([137,80,78,71,13,10,26,10]));
+  assert.equal(image.readUInt32BE(16),1200);
+  assert.equal(image.readUInt32BE(20),630);
+  for (const path of ['index.html','overview/index.html','types/index.html','programs/index.html','research/index.html','about/index.html','contact/index.html']) {
+    assert.ok(read(path).includes('https://cfinder.co.kr/assets/share/cfinder-social-blue-20261214.png'), path);
+  }
 });

@@ -126,7 +126,7 @@ export function renderHome() {
      <span class="cf-hero-spark cf-hero-spark-two" aria-hidden="true"></span>
      <span class="cf-hero-spark cf-hero-spark-three" aria-hidden="true"></span>
      <button class="cf-hero-character" type="button" data-action="play-hero-character" aria-label="C-Finder 캐릭터와 인사하기">
-       ${letterArt('C', 'hero', true).replace(LETTER_IMAGES.C, './assets/brand/cfinder-official-mark.svg')}
+       ${letterArt('C', 'hero', true).replace(LETTER_IMAGES.C, './assets/brand/cfinder-official-mark.svg?v=20261214-brand')}
        <span class="cf-hero-reaction" role="status" aria-live="polite" aria-atomic="true"></span>
      </button>
    </div>

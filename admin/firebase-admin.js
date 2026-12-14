@@ -5,7 +5,7 @@ import {escapeHtml as esc,formatDate,STATUSES} from './inquiries.js';
 const root=document.querySelector('#admin-root');
 let pendingAlerts=[],popupBusy=false,audioCtx=null,soundEnabled=false, soundWanted=true;
 let stop=[],rows=[],views=[],active='dashboard',err='',ready=false,visReady=false,seen=new Set(),initial=true,notice='',period=7,search='',filter='';
-const logo='<img src="../assets/brand/cfinder-official-logo.svg" alt="C-Finder" width="152" height="38">';
+const logo='<img src="../assets/brand/cfinder-official-logo.svg?v=20261214-brand" alt="C-Finder" width="152" height="38">';
 const day=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 const date=x=>x?.toDate?.()||null;
 const num=n=>n.toLocaleString('ko-KR');
