@@ -485,6 +485,12 @@ try {
       assert.equal(await heroSpeech.isVisible(),true);
       assert.equal(await heroTeam.locator('.cf-hero-speech').getAttribute('data-character'),code);
       assert.equal(await heroTeam.locator('.cf-character-hit[aria-pressed="true"]').count(),1);
+      const groupRect=await heroTeam.boundingBox(), speechRect=await heroSpeech.boundingBox();
+      assert.ok(groupRect && speechRect);
+      const lower=['A','S','C'].includes(code);
+      assert.ok(lower ? speechRect.y>=groupRect.y+groupRect.height-2 : speechRect.y+speechRect.height<=groupRect.y+13, 'speech is outside the selected row: '+code);
+      assert.ok(speechRect.x>=0 && speechRect.x+speechRect.width<=1280, 'speech fits the viewport: '+code);
+
     }
     await motionPage.keyboard.press('Escape');
     assert.equal(await heroSpeech.isVisible(),false);
@@ -575,6 +581,10 @@ try {
         assert.equal(await hit.getAttribute('aria-pressed'),'true');
         assert.equal(await hero.locator('.cf-character-hit[aria-pressed="true"]').count(),1);
         assert.equal(await speech.isVisible(),true);
+        const groupRect=await hero.boundingBox(), bubbleRect=await speech.boundingBox();
+        assert.ok(groupRect && bubbleRect && bubbleRect.y>=groupRect.y+groupRect.height-2,'touch speech is below group '+code);
+        assert.ok(bubbleRect.x>=0 && bubbleRect.x+bubbleRect.width<=width+1,'touch speech fits viewport '+code);
+
         await fitsViewport(page,'touch greeting '+width+' '+code);
       }
       await hero.locator('[data-action="introduce-hero-character"][data-character="C"]').tap();

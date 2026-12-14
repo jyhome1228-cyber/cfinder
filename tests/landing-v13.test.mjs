@@ -319,3 +319,9 @@ test('hero introductions use six separate accessible buttons without changing th
   assert.match(read('assets/app.js'), /function introduceHeroCharacter/);
   assert.match(read('assets/brand-experience.css'), /cfCharacterHello/);
 });
+
+test('hero speech keeps bottom-row introductions below the characters', () => {
+  const css = read('assets/brand-experience.css');
+  assert.match(css, /\.cf-hero-speech:is\(\[data-character="A"\],\[data-character="S"\],\[data-character="C"\]\)\{\s*bottom:auto;top:calc\(100% \+ 2px\)/);
+  assert.match(css, /On stacked layouts keep all introductions beneath the group/);
+});

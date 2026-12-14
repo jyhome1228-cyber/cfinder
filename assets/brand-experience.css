@@ -165,3 +165,37 @@
   .cf-hero-team .cf-cluster-member img,.cf-hero-team .cf-cluster-member.is-speaking img{animation:none!important;transition:none!important;scale:1;translate:0}
   .cf-hero-speech-inner{animation:none!important}
 }
+
+/* Place introductions on the outside of their character row, not over the group. */
+.cf-hero-team .cf-hero-speech{--cf-tail-x:50%}
+.cf-hero-team .cf-hero-speech-inner::after{left:calc(var(--cf-tail-x) - 5px)}
+.cf-hero-team .cf-hero-speech[data-character="R"],
+.cf-hero-team .cf-hero-speech[data-character="A"]{
+  left:clamp(min(155px,50%),24%,max(50%,calc(100% - 155px)));
+  --cf-tail-x:32%;
+}
+.cf-hero-team .cf-hero-speech[data-character="E"],
+.cf-hero-team .cf-hero-speech[data-character="C"]{
+  left:clamp(min(155px,50%),76%,max(50%,calc(100% - 155px)));
+  --cf-tail-x:68%;
+}
+.cf-hero-team .cf-hero-speech:is([data-character="A"],[data-character="S"],[data-character="C"]){
+  bottom:auto;top:calc(100% + 2px);
+}
+.cf-hero-team .cf-hero-speech:is([data-character="A"],[data-character="S"],[data-character="C"]) .cf-hero-speech-inner::after{
+  bottom:auto;top:-6px;transform:rotate(225deg);
+}
+@media(min-width:900px){
+  .shell-home .cf-editorial .cf-hero-character.cf-hero-team:has(.cf-hero-speech:is([data-character="A"],[data-character="S"],[data-character="C"])){
+    margin-bottom:96px;
+  }
+}
+@media(max-width:899px){
+  /* On stacked layouts keep all introductions beneath the group, away from the CTAs. */
+  .cf-hero-team .cf-hero-speech[data-character]{
+    left:50%;bottom:auto;top:calc(100% + 2px);width:min(310px,100%);
+  }
+  .cf-hero-team .cf-hero-speech:is([data-character="R"],[data-character="A"]){--cf-tail-x:24%}
+  .cf-hero-team .cf-hero-speech:is([data-character="E"],[data-character="C"]){--cf-tail-x:76%}
+  .shell-home .cf-editorial .cf-hero-character.cf-hero-team:has(.cf-hero-speech[data-character]){margin-bottom:108px}
+}
