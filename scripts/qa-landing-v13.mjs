@@ -531,6 +531,66 @@ try {
     await motion.close();
   }
 
+  // Touch-first mobile verification with motion enabled (not just desktop resizing).
+  for (const width of [360, 390, 768]) {
+    const touch = await browser.newContext({
+      viewport:{width,height:width===768?1024:844},
+      deviceScaleFactor:2,isMobile:true,hasTouch:true,
+      reducedMotion:'no-preference',serviceWorkers:'block'
+    });
+    await isolateNetwork(touch);
+    const page = await touch.newPage();
+    page.setDefaultTimeout(15000);
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    try {
+      await page.goto(base,{waitUntil:'domcontentloaded'});
+      await page.locator('#brand-loader').waitFor({state:'detached'});
+      await fitsViewport(page,'touch home '+width);
+      assert.equal(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches),true);
+      const hero=page.locator('.cf-hero-character');
+      assert.equal(await hero.locator('.cf-cluster-member img').count(),6);
+      for(const img of await hero.locator('img').all()) await img.evaluate(el=>el.decode());
+      await hero.tap();
+      assert.equal(await hero.locator('.cf-hero-reaction').innerText(),'반가워요!');
+      assert.equal(await page.locator('.cf-brand-cursor:visible').count(),0);
+      await page.goto(base+'types/',{waitUntil:'domcontentloaded'});
+      const gallery=page.locator('.cf-character-gallery');
+      await gallery.waitFor();
+      await gallery.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(()=>document.querySelector('.cf-character-gallery')?.classList.contains('is-in-view'));
+      const cards=gallery.locator('.cf-type-trigger');
+      assert.equal(await cards.count(),6);
+      assert.equal(await gallery.locator('.cf-letter-img').first().evaluate(el=>getComputedStyle(el).animationName),'cfTypeGreeting');
+      assert.equal(await gallery.locator('.cf-letter-img').last().evaluate(el=>getComputedStyle(el).animationDelay),'0.45s');
+      await fitsViewport(page,'touch gallery '+width);
+      for(const card of await cards.all()) {
+        await card.tap();
+        const dialog=page.locator('#cf-riasec-dialog');
+        await dialog.waitFor({state:'visible'});
+        assert.equal(await dialog.locator('.cf-letter-img').evaluate(el=>getComputedStyle(el).animationName),'cfModalGreeting');
+        assert.equal(await dialog.locator('[data-riasec-jobs] li').count(),5);
+        assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
+        await dialog.locator('[data-action="close-riasec"]').first().tap();
+        await dialog.waitFor({state:'hidden'});
+      }
+      const pair=page.locator('.cf-pair-layout');
+      await pair.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForFunction(()=>document.querySelector('.cf-pair-layout')?.classList.contains('is-in-view'));
+      assert.equal(await pair.locator('.cf-pair-code').evaluate(el=>getComputedStyle(el).animationName),'cfPairCode');
+      await fitsViewport(page,'touch pair '+width);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal(await gallery.locator('.cf-letter-img').first().evaluate(el=>getComputedStyle(el).animationName),'none');
+      assert.equal(await pair.locator('.cf-pair-code').evaluate(el=>getComputedStyle(el).animationName),'none');
+      assert.equal(await page.locator('.cf-brand-cursor:visible').count(),0);
+      await screenshotFromTop(page,'qa-artifacts/types-touch-'+width+'.png');
+      assert.deepEqual(errors,[]);
+      console.log('Touch mobile motion, six dialogs, hero, pair and reduced-motion passed at '+width+'px');
+    } finally {
+      await touch.close();
+    }
+  }
+
   // Static public content remains useful without JavaScript. Full private admin
   // authentication/authorization is separately exercised by qa-private-admin.mjs.
   const noScript = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
