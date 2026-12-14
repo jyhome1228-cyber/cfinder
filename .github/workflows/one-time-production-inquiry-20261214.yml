@@ -1,0 +1,40 @@
+name: One-time live inquiry and public search audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/one-time-production-inquiry-20261214.yml
+permissions:
+  contents: read
+jobs:
+  public-search:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Run authorized one-time C-Finder production QA'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/qa-public-search.mjs
+  inquiry-once:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Run authorized one-time C-Finder production QA'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CFINDER_ONE_TEST: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Submit one labeled synthetic inquiry on the production website
+        run: node scripts/qa-production-inquiry.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-inquiry-synthetic
+          path: qa-artifacts/production-inquiry.png
+          if-no-files-found: ignore

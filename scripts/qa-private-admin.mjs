@@ -17,7 +17,7 @@ const server = createServer(async (req,res)=>{
   try {
     assert.equal(req.method,'GET');
     const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-    assert.ok(/^\/(?:admin|assets)\//.test(pathname));
+    assert.ok(/^\/(?:admin|assets|contact)\//.test(pathname));
     let file=resolve(root,'.'+pathname);
     assert.ok(file.startsWith(root+sep));
     if((await stat(file)).isDirectory())file=resolve(file,'index.html');
@@ -220,6 +220,86 @@ try {
   await page.getByRole('cell',{name:'테스트 담당자',exact:true}).waitFor();
   await page.setViewportSize({width:1280,height:900});
   await page.screenshot({path:'qa-artifacts/firebase-admin-inquiries.png',fullPage:true});
+
+  // End-to-end UI regression: the real public contact form writes into the
+  // isolated shared fixture, which emits the resulting snapshot to the logged-in
+  // admin. No real credentials, private data, or production rules are involved.
+  const contactContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+  try {
+    const contactPage=await contactContext.newPage();
+    contactPage.setDefaultTimeout(15000);
+    const forwarded=[];
+    await contactPage.exposeFunction('__qaForwardInquiry',async ({name,payload})=>{
+      assert.equal(name,'inquiries');
+      assert.equal(payload.kind,'high');
+      assert.equal(payload.status,'new');
+      assert.equal(payload.source,'/contact/');
+      assert.equal(payload.createdAt,'fixture-server-time');
+      assert.equal(payload.fields.name,'QA 통합 문의');
+      assert.equal(payload.fields.email,'qa@example.invalid');
+      assert.equal(payload.fields.consent,true);
+      assert.equal(payload.fields.count,'30');
+      assert.equal(payload.fields.message,'통합 검증용 문의입니다.');
+      forwarded.push(payload);
+      assert.equal(forwarded.length,1,'only one synthetic inquiry must be written');
+      await page.evaluate(record=>{
+        const f=window.__cfinderAdminQa;
+        f.data.inquiries.unshift({...record,id:'fixture-integrated',createdAt:new Date().toISOString()});
+        f.emit('inquiries');
+      },payload);
+      return {id:'fixture-integrated'};
+    });
+    await contactContext.route('**/*',async route=>{
+      const url=new URL(route.request().url());
+      let body;
+      if(url.origin===origin.origin){
+        if(url.pathname==='/assets/firebase.js')body='export const db={};';
+        else if(['/assets/firebase-visits.js','/assets/measurement.js'].includes(url.pathname))body='export {};';
+        else return route.continue();
+      }else if(url.origin==='https://www.gstatic.com'&&/^\/firebasejs\/[^/]+\/firebase-firestore\.js$/.test(url.pathname)){
+        body='export const collection=(_db,name)=>({name});export const serverTimestamp=()=>"fixture-server-time";export const addDoc=(ref,payload)=>window.__qaForwardInquiry({name:ref.name,payload});';
+      }else return route.abort('blockedbyclient');
+      return route.fulfill({status:200,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body});
+    });
+    await contactPage.goto(new URL('/contact/?camp=high#contact',origin).href,{waitUntil:'domcontentloaded'});
+    await contactPage.locator('label:has(#inquiry-role-teacher)').click();
+    await contactPage.locator('#inquiry-name').fill('QA 통합 문의');
+    await contactPage.locator('#inquiry-school').fill('가상 QA 학교');
+    await contactPage.locator('#inquiry-email').fill('qa@example.invalid');
+    await contactPage.locator('#inquiry-grade').selectOption({label:'고등학생'});
+    await contactPage.locator('#inquiry-count').fill('30');
+    await contactPage.locator('#inquiry-message').fill('통합 검증용 문의입니다.');
+    await contactPage.locator('#inquiry-consent').check();
+    await contactPage.locator('#inquiry-form button[type=submit]').click();
+    await contactPage.locator('#inquiry-success').waitFor({state:'visible'});
+    assert.equal(await contactPage.locator('#inquiry-success-title').innerText(),'문의가 접수되었습니다.');
+    assert.equal(forwarded.length,1);
+    const notice=page.getByRole('dialog',{name:'새로운 문의가 접수되었습니다.'});
+    await notice.waitFor({state:'visible'});
+    assert.match(await notice.innerText(),/신규 문의 1건/);
+    await page.screenshot({path:'qa-artifacts/inquiry-live-fixture-notification.png',fullPage:true});
+    await notice.getByRole('button',{name:'문의 확인',exact:true}).click();
+    await notice.waitFor({state:'detached'});
+    const newRow=page.locator('tbody tr').filter({has:page.getByRole('cell',{name:'QA 통합 문의',exact:true})});
+    await newRow.waitFor({state:'visible'});
+    assert.match(await newRow.innerText(),/고등 캠프/);
+    assert.equal(await newRow.locator('[data-state="new"]').count(),1);
+    await newRow.getByRole('button',{name:'보기',exact:true}).click();
+    const newDetail=page.locator('dialog.record-dialog');
+    await newDetail.waitFor({state:'visible'});
+    assert.match(await newDetail.innerText(),/통합 검증용 문의입니다\./);
+    assert.match(await newDetail.innerText(),/qa@example\.invalid/);
+    await page.screenshot({path:'qa-artifacts/inquiry-live-fixture-detail.png',fullPage:true});
+    await newDetail.evaluate(el=>el.close());
+    await newDetail.waitFor({state:'detached'});
+    await newRow.getByRole('button',{name:'삭제',exact:true}).click();
+    await page.getByRole('dialog',{name:'문의를 삭제하시겠습니까?'}).getByRole('button',{name:'삭제',exact:true}).click();
+    await page.getByRole('dialog',{name:'문의가 삭제되었습니다.'}).getByRole('button',{name:'확인',exact:true}).click();
+    await newRow.waitFor({state:'detached'});
+    console.log('INQUIRY_TO_ADMIN_FIXTURE_PASS: public form -> acknowledged shared fixture -> realtime admin row and alert -> details -> cleanup.');
+  } finally {
+    await contactContext.close();
+  }
 
   await page.getByRole('button',{name:'로그아웃',exact:true}).click();
   await login.waitFor();
