@@ -276,12 +276,12 @@ test('approved December 14 identity is shared without replacing the RIASEC C cha
 
 
 test('new share image is a 1200 by 630 PNG and all public pages use it', () => {
-  const image = readFileSync(new URL('../assets/share/cfinder-social-blue-20261214.png', import.meta.url));
+  const image = readFileSync(new URL('../assets/share/cfinder-social-team-20261214.png', import.meta.url));
   assert.deepEqual(image.subarray(0,8), Buffer.from([137,80,78,71,13,10,26,10]));
   assert.equal(image.readUInt32BE(16),1200);
   assert.equal(image.readUInt32BE(20),630);
   for (const path of ['index.html','overview/index.html','types/index.html','programs/index.html','research/index.html','about/index.html','contact/index.html']) {
-    assert.ok(read(path).includes('https://cfinder.co.kr/assets/share/cfinder-social-blue-20261214.png'), path);
+    assert.ok(read(path).includes('https://cfinder.co.kr/assets/share/cfinder-social-team-20261214.png'), path);
   }
 });
 
