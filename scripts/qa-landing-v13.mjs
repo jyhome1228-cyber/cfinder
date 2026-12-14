@@ -260,7 +260,7 @@ try {
       await screenshotFromTop(page, 'qa-artifacts/programs-' + width + '.png');
 
       await appPage(page, 'research/', 'research ' + width);
-      assert.equal(await page.locator('.cf-program-heading p').innerText(), '사자가온다(주)는 대학 심리학 연구팀과 함께 학생을 위한 진로검사를 개발했습니다.');
+      assert.equal((await page.locator('.cf-program-heading p').innerText()).replace(/\s+/g,' ').trim(), '사자가온다(주)는 대학 심리학 연구팀과 함께 학생을 위한 진로검사를 개발했습니다.');
       assert.match(await page.locator('.cf-research-sample').innerText(), /795/);
       assert.match(await page.locator('.cf-research-sample').innerText(), /400명/);
       assert.match(await page.locator('.cf-research-sample').innerText(), /395명/);
@@ -485,6 +485,7 @@ try {
       assert.equal(await heroSpeech.isVisible(),true);
       assert.equal(await heroTeam.locator('.cf-hero-speech').getAttribute('data-character'),code);
       assert.equal(await heroTeam.locator('.cf-character-hit[aria-pressed="true"]').count(),1);
+      await heroSpeech.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
       const groupRect=await heroTeam.boundingBox(), speechRect=await heroSpeech.boundingBox();
       assert.ok(groupRect && speechRect);
       const lower=['A','S','C'].includes(code);
@@ -581,6 +582,7 @@ try {
         assert.equal(await hit.getAttribute('aria-pressed'),'true');
         assert.equal(await hero.locator('.cf-character-hit[aria-pressed="true"]').count(),1);
         assert.equal(await speech.isVisible(),true);
+        await speech.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
         const groupRect=await hero.boundingBox(), bubbleRect=await speech.boundingBox();
         assert.ok(groupRect && bubbleRect && bubbleRect.y>=groupRect.y+groupRect.height-2,'touch speech is below group '+code);
         assert.ok(bubbleRect.x>=0 && bubbleRect.x+bubbleRect.width<=width+1,'touch speech fits viewport '+code);

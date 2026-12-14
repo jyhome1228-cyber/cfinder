@@ -145,7 +145,7 @@ test('research restores the requested introduction and keeps documented evidence
 test('camp V5 preserves scope, exact prices, teaching steps and tool destinations', () => {
   assert.match(programs, /rel="canonical" href="https:\/\/cfinder\.co\.kr\/programs\/"/);
   assert.match(programs, /id="page-heading"[^>]*tabindex="-1"/);
-  assert.equal((programs.match(/C-Finder 진단검사 후, 결과를 해석하는 강의로 이어지는/g) || []).length, 2);
+  assert.equal((text(programs).match(/C-Finder 진단검사 후, 결과를 해석하는 강의로 이어지는/g) || []).length, 2);
   assert.equal((programs.match(/차시당 130,000원<\/strong>/g) || []).length, 2);
   assert.equal((programs.match(/<small>VAT 포함<\/small>/g) || []).length, 2);
   assert.doesNotMatch(programs, /교구몰 보기|학생 1인당 3,000원/);

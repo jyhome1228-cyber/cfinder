@@ -199,3 +199,10 @@
   .cf-hero-team .cf-hero-speech:is([data-character="E"],[data-character="C"]){--cf-tail-x:76%}
   .shell-home .cf-editorial .cf-hero-character.cf-hero-team:has(.cf-hero-speech[data-character]){margin-bottom:108px}
 }
+
+/* Reserve a little clearance above the top-row speech rather than hiding it beneath the sticky header. */
+@media(min-width:900px){
+  .shell-home .cf-editorial .cf-hero-character.cf-hero-team:has(.cf-hero-speech:is([data-character="R"],[data-character="I"],[data-character="E"])){
+    margin-top:84px;
+  }
+}
