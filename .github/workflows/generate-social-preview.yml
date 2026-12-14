@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - share-card/index.html
+      - assets/brand/cfinder-official-logo.svg
+      - assets/brand/cfinder-official-mark.svg
       - scripts/render-share-og.mjs
       - .github/workflows/generate-social-preview.yml
   workflow_dispatch:
@@ -21,6 +23,8 @@ jobs:
           node-version: '22'
       - name: Install screenshot runner
         run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Render preview PNG
         run: |
           npm run start -- --port 8000 >/tmp/cfinder-preview.log 2>&1 &
@@ -30,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/share/cfinder-social-20261125.png
+          git add assets/share/cfinder-social-blue-20261214.png
           if ! git diff --cached --quiet; then
             git commit -m "Generate C-Finder branded Kakao share preview"
             git push origin HEAD:main

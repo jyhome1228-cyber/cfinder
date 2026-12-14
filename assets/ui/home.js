@@ -1,4 +1,4 @@
-import { letterArt } from './letter-art.js';
+import { letterArt, LETTER_IMAGES } from './letter-art.js';
 import { escapeHtml as e } from './html.js';
 import { REPORT_PAGES, reportPdfHref, reportPageSrc } from './report-data.js';
 // Official type descriptions from the client's latest revision request.
@@ -126,7 +126,7 @@ export function renderHome() {
      <span class="cf-hero-spark cf-hero-spark-two" aria-hidden="true"></span>
      <span class="cf-hero-spark cf-hero-spark-three" aria-hidden="true"></span>
      <button class="cf-hero-character" type="button" data-action="play-hero-character" aria-label="C-Finder 캐릭터와 인사하기">
-       ${letterArt('C', 'hero', true)}
+       ${letterArt('C', 'hero', true).replace(LETTER_IMAGES.C, './assets/brand/cfinder-official-mark.svg')}
        <span class="cf-hero-reaction" role="status" aria-live="polite" aria-atomic="true"></span>
      </button>
    </div>

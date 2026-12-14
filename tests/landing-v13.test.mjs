@@ -259,3 +259,16 @@ test('public entry HTML contains usable content before JavaScript runs', () => {
     assert.equal((html.match(/<h1\b/g) || []).length, 1, path);
   }
 });
+
+
+test('approved December 14 identity is shared without replacing the RIASEC C character', () => {
+  const logo = read('assets/brand/cfinder-official-logo.svg');
+  const mark = read('assets/brand/cfinder-official-mark.svg');
+  const loader = read('assets/brand/cfinder-loader.svg');
+  const shape = mark.match(/<path d="([^"]+)"/)?.[1];
+  assert.ok(shape && logo.includes(shape) && loader.includes(shape));
+  assert.ok(logo.includes('viewBox="0 0 164.36 43.39"'));
+  assert.ok(logo.includes('#214ff2') && mark.includes('#214ff2'));
+  assert.ok(home.includes('src="./assets/brand/cfinder-official-mark.svg"'));
+  assert.ok(types.includes('20261124-024618-0c11e54c-dd03-4f52-9700-318ed54c609f-a6a74dbc.webp'));
+});
