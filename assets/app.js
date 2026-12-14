@@ -1,9 +1,10 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
 import { legacyPublicDestination } from './core/public-routes.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261214-team';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261214-team';
+import { renderView, pageTitle } from './ui/views.js?v=20261214-intro';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261214-intro';
 import { letterArt } from './ui/letter-art.js';
+import { CHARACTER_INTROS } from './ui/character-cluster.js?v=20261214-intro';
 
 const app = document.querySelector('#app');
 const defaultPageTitle = document.title;
@@ -148,6 +149,36 @@ function openRiasecType(code, trigger) {
   else dialog.querySelector('[data-action="switch-riasec"][aria-pressed="true"]')?.focus({preventScroll:true});
 }
 
+function clearHeroIntroduction(team) {
+  const active = team.querySelector('.cf-character-hit[aria-pressed="true"]');
+  active?.setAttribute('aria-pressed','false');
+  team.querySelector('.cf-cluster-member.is-speaking')?.classList.remove('is-speaking');
+  const speech = team.querySelector('.cf-hero-speech');
+  speech?.removeAttribute('data-character');
+  if (speech) {
+    const inner=speech.querySelector('.cf-hero-speech-inner');
+    inner.hidden=true;
+    inner.querySelector('strong').textContent='';
+    inner.querySelector('span').textContent='';
+  }
+}
+function introduceHeroCharacter(button) {
+  const team = button.closest('.cf-hero-team');
+  const intro = CHARACTER_INTROS[button.dataset.character];
+  if (!team || !intro) return;
+  const wasActive = button.getAttribute('aria-pressed') === 'true';
+  clearHeroIntroduction(team);
+  if (wasActive) return;
+  button.setAttribute('aria-pressed','true');
+  button.closest('.cf-cluster-member').classList.add('is-speaking');
+  const speech=team.querySelector('.cf-hero-speech');
+  speech.dataset.character=button.dataset.character;
+  const inner=speech.querySelector('.cf-hero-speech-inner');
+  inner.hidden=false;
+  inner.querySelector('strong').textContent='안녕! 나는 '+intro[0]+'이야.';
+  inner.querySelector('span').textContent=intro[1];
+}
+
 app.addEventListener('click', event => {
   const toggle = event.target.closest('[data-action="toggle-menu"]');
   if (toggle) {
@@ -193,14 +224,9 @@ app.addEventListener('click', event => {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) backdrop.close();
     return;
   }
-  const character = event.target.closest('button[data-action="play-hero-character"]');
-  if (character && parseRoute(location.hash).page === 'home') {
-    const reaction = character.querySelector('.cf-hero-reaction');
-    if (reaction) reaction.textContent = '반가워요!';
-    character.classList.remove('is-reacting');
-    // Restart a short reaction each time, including on touch and keyboard activation.
-    void character.offsetWidth;
-    character.classList.add('is-reacting');
+  const character = event.target.closest('button[data-action="introduce-hero-character"]');
+  if (character) {
+    introduceHeroCharacter(character);
     return;
   }
   const button = event.target.closest('button[data-action]');
@@ -208,16 +234,10 @@ app.addEventListener('click', event => {
   const action = button.dataset.action;
   if (action === 'home-domain') selectHomeDomain(app, button.dataset.domain);
 });
-app.addEventListener('animationend', event => {
-  if (event.target instanceof HTMLButtonElement &&
-      event.target.matches('[data-action="play-hero-character"]') &&
-      event.animationName === 'cfHeroTap') {
-    event.target.classList.remove('is-reacting');
-  }
-});
-
 app.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
+    const team=app.querySelector('.cf-hero-team:has(.cf-character-hit[aria-pressed="true"])');
+    if (team) { clearHeroIntroduction(team); }
     const menu = app.querySelector('[data-action="toggle-menu"][aria-expanded="true"]');
     if (menu) {menu.click(); menu.focus();}
   }

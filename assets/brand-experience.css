@@ -116,3 +116,52 @@
     transition:none!important;transform:none!important;
   }
 }
+
+
+/* Independent character introductions: stable hit targets, no change to the art arrangement. */
+.shell-home .cf-editorial .cf-hero-character.cf-hero-team{cursor:default;touch-action:auto;display:block}
+.cf-hero-team .cf-cluster-member{pointer-events:none}
+.cf-hero-team .cf-character-hit{
+  appearance:none;-webkit-appearance:none;position:absolute;inset:14% 13% 12%;display:block;
+  padding:0;margin:0;width:auto;min-width:44px;min-height:44px;border:0;border-radius:24%;
+  box-shadow:none;background:transparent;color:inherit;cursor:pointer;pointer-events:auto;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.cf-hero-team .cf-member-I .cf-character-hit{inset:9% 30% 10%}
+.cf-hero-team .cf-character-hit:focus-visible{outline:2px solid #214ff2;outline-offset:4px}
+.cf-hero-team .cf-cluster-member img{transition:scale .24s ease,translate .24s ease,filter .24s ease}
+.cf-hero-team .cf-cluster-member.is-speaking img{scale:1.045;translate:0 -4px;filter:drop-shadow(0 9px 14px #2452ad25)}
+.cf-hero-team .cf-hero-speech{
+  position:absolute;z-index:8;left:50%;bottom:calc(100% - 12px);width:max-content;max-width:min(310px,100%);
+  transform:translateX(-50%);display:block;pointer-events:none;
+}
+.cf-hero-speech-inner{position:relative;display:grid;gap:5px;padding:12px 16px;border:1px solid #d9e5fc;
+  border-radius:12px;background:#fff;box-shadow:0 8px 24px #244b9b12;text-align:left;
+  word-break:keep-all;line-height:1.5;white-space:normal}
+.cf-hero-speech-inner[hidden]{display:none!important}
+.cf-hero-speech-inner strong{font-size:15px;font-weight:700;color:#214ff2}
+.cf-hero-speech-inner>span{font-size:14px;color:#354158}
+.cf-hero-speech-inner::after{content:"";position:absolute;width:10px;height:10px;left:calc(50% - 5px);bottom:-6px;
+  transform:rotate(45deg);background:#fff;border-right:1px solid #d9e5fc;border-bottom:1px solid #d9e5fc}
+.cf-hero-speech[data-character="R"],.cf-hero-speech[data-character="A"]{left:clamp(145px,28%,50%)}
+.cf-hero-speech[data-character="E"],.cf-hero-speech[data-character="C"]{left:clamp(50%,72%,calc(100% - 145px))}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cf-hero-team .cf-cluster-member:has(.cf-character-hit:hover) img{scale:1.04;translate:0 -4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .cf-hero-team .cf-cluster-member.is-speaking img{animation:cfCharacterHello .6s cubic-bezier(.2,.72,.3,1) 1}
+  .cf-hero-speech[data-character] .cf-hero-speech-inner{animation:cfSpeechIn .22s ease-out both}
+}
+@keyframes cfCharacterHello{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-8px) rotate(-3deg)}70%{transform:translateY(1px) rotate(2deg)}}
+@keyframes cfSpeechIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:899px){
+  .cf-hero-team .cf-hero-speech,.cf-hero-team .cf-hero-speech[data-character]{
+    left:50%;bottom:auto;top:calc(100% - 12px);max-width:100%;width: min(310px,100%);
+  }
+  .cf-hero-team:has(.cf-hero-speech[data-character]){margin-bottom:82px}
+  .cf-hero-speech-inner::after{bottom:auto;top:-6px;transform:rotate(225deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .cf-hero-team .cf-cluster-member img,.cf-hero-team .cf-cluster-member.is-speaking img{animation:none!important;transition:none!important;scale:1;translate:0}
+  .cf-hero-speech-inner{animation:none!important}
+}

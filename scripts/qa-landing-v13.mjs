@@ -476,6 +476,20 @@ try {
   try {
     await motionPage.goto(base,{waitUntil:'domcontentloaded'});
     await motionPage.locator('#brand-loader').waitFor({state:'detached'});
+    const heroTeam=motionPage.locator('.cf-hero-team');
+    const heroSpeech=heroTeam.locator('.cf-hero-speech-inner');
+    for(const code of ['R','I','A','S','E','C']){
+      const hit=heroTeam.locator('[data-action="introduce-hero-character"][data-character="'+code+'"]');
+      await hit.click();
+      assert.equal(await hit.getAttribute('aria-pressed'),'true');
+      assert.equal(await heroSpeech.isVisible(),true);
+      assert.equal(await heroTeam.locator('.cf-hero-speech').getAttribute('data-character'),code);
+      assert.equal(await heroTeam.locator('.cf-character-hit[aria-pressed="true"]').count(),1);
+    }
+    await motionPage.keyboard.press('Escape');
+    assert.equal(await heroSpeech.isVisible(),false);
+    // Reset cursor color by opening a fresh document before its original checks.
+    await motionPage.reload({waitUntil:'domcontentloaded'});
     await motionPage.mouse.move(180,220);
     const cursor=motionPage.locator('.cf-brand-cursor');
     await cursor.waitFor({state:'visible'});
@@ -551,8 +565,21 @@ try {
       const hero=page.locator('.cf-hero-character');
       assert.equal(await hero.locator('.cf-cluster-member img').count(),6);
       for(const img of await hero.locator('img').all()) await img.evaluate(el=>el.decode());
-      await hero.tap();
-      assert.equal(await hero.locator('.cf-hero-reaction').innerText(),'반가워요!');
+      const greetings={R:'현실형',I:'탐구형',A:'예술형',S:'사회형',E:'진취형',C:'관습형'};
+      const speech=hero.locator('.cf-hero-speech-inner');
+      assert.equal(await speech.isVisible(),false);
+      for(const [code,name] of Object.entries(greetings)){
+        const hit=hero.locator('[data-character="'+code+'"][data-action="introduce-hero-character"]');
+        await hit.tap();
+        assert.equal(await speech.locator('strong').innerText(),'안녕! 나는 '+name+'이야.');
+        assert.equal(await hit.getAttribute('aria-pressed'),'true');
+        assert.equal(await hero.locator('.cf-character-hit[aria-pressed="true"]').count(),1);
+        assert.equal(await speech.isVisible(),true);
+        await fitsViewport(page,'touch greeting '+width+' '+code);
+      }
+      await hero.locator('[data-action="introduce-hero-character"][data-character="C"]').tap();
+      assert.equal(await speech.isVisible(),false);
+      assert.equal(await hero.locator('.cf-character-hit[aria-pressed="true"]').count(),0);
       assert.equal(await page.locator('.cf-brand-cursor:visible').count(),0);
       await page.goto(base+'types/',{waitUntil:'domcontentloaded'});
       const gallery=page.locator('.cf-character-gallery');

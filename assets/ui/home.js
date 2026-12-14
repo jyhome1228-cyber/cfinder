@@ -1,5 +1,5 @@
 import { letterArt, LETTER_IMAGES } from './letter-art.js';
-import { characterCluster } from './character-cluster.js?v=20261214-team';
+import { interactiveCharacterCluster } from './character-cluster.js?v=20261214-intro';
 import { escapeHtml as e } from './html.js';
 import { REPORT_PAGES, reportPdfHref, reportPageSrc } from './report-data.js';
 // Official type descriptions from the client's latest revision request.
@@ -126,10 +126,10 @@ export function renderHome() {
      <span class="cf-hero-spark cf-hero-spark-one" aria-hidden="true"></span>
      <span class="cf-hero-spark cf-hero-spark-two" aria-hidden="true"></span>
      <span class="cf-hero-spark cf-hero-spark-three" aria-hidden="true"></span>
-     <button class="cf-hero-character" type="button" data-action="play-hero-character" aria-label="여섯 진로 유형 캐릭터와 인사하기">
-       ${characterCluster()}
-       <span class="cf-hero-reaction" role="status" aria-live="polite" aria-atomic="true"></span>
-     </button>
+     <div class="cf-hero-character cf-hero-team">
+       ${interactiveCharacterCluster()}
+       <span id="cf-hero-speech" class="cf-hero-speech" role="status" aria-live="polite" aria-atomic="true"><span class="cf-hero-speech-inner" hidden><strong></strong><span></span></span></span>
+     </div>
    </div>
  </section>
  <section id="cf-purpose" class="cf-purpose" aria-labelledby="cf-purpose-title"><style>

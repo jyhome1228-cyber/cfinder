@@ -38,7 +38,7 @@
     <link rel="stylesheet" href="./assets/entry-refinement.css?v=20261124-1710" />
     <link rel="stylesheet" href="./assets/riasec-modal.css?v=20261202-v07" />
     <link rel="stylesheet" href="./assets/qa-mobile-layout.css?v=20261127-1444" />
-    <script src="./assets/app.js?v=20261214-type-motion" type="module"></script>
+    <script src="./assets/app.js?v=20261214-intro" type="module"></script>
       <link rel="stylesheet" href="./assets/official-analysis.css?v=20261202-v05" />
     <link rel="stylesheet" href="./assets/report-programs.css?v=20261210-report-preview" />
     <link rel="stylesheet" href="./assets/maintenance-notice.css?v=20261202-1">
@@ -146,7 +146,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="./assets/brand-experience.css?v=20261214-type-motion">
+<link rel="stylesheet" href="./assets/brand-experience.css?v=20261214-intro">
 <script type="module" src="./assets/brand-experience.js?v=20261214-team"></script>
 </head>
   <body>
@@ -174,10 +174,10 @@
      <span class="cf-hero-spark cf-hero-spark-one" aria-hidden="true"></span>
      <span class="cf-hero-spark cf-hero-spark-two" aria-hidden="true"></span>
      <span class="cf-hero-spark cf-hero-spark-three" aria-hidden="true"></span>
-     <button class="cf-hero-character" type="button" data-action="play-hero-character" aria-label="여섯 진로 유형 캐릭터와 인사하기">
-       <span class="cf-character-cluster" aria-hidden="true"><span class="cf-cluster-member cf-member-R"><img src="./assets/characters/R.webp" alt="" width="1254" height="1254" decoding="async"></span><span class="cf-cluster-member cf-member-I"><img src="./assets/characters/I.webp" alt="" width="1254" height="1254" decoding="async"></span><span class="cf-cluster-member cf-member-A"><img src="./assets/characters/A.webp" alt="" width="1254" height="1254" decoding="async"></span><span class="cf-cluster-member cf-member-S"><img src="./assets/characters/S.webp" alt="" width="1254" height="1254" decoding="async"></span><span class="cf-cluster-member cf-member-E"><img src="./assets/characters/E.webp" alt="" width="1254" height="1254" decoding="async"></span><span class="cf-cluster-member cf-member-C"><img src="./assets/characters/C.webp" alt="" width="1254" height="1254" decoding="async"></span></span>
-       <span class="cf-hero-reaction" role="status" aria-live="polite" aria-atomic="true"></span>
-     </button>
+     <div class="cf-hero-character cf-hero-team">
+       <span class="cf-character-cluster" role="group" aria-label="진로 유형 캐릭터 소개"><span class="cf-cluster-member cf-member-R"><img src="./assets/characters/R.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="R" aria-label="현실형 R 소개 듣기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span><span class="cf-cluster-member cf-member-I"><img src="./assets/characters/I.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="I" aria-label="탐구형 I 소개 듣기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span><span class="cf-cluster-member cf-member-A"><img src="./assets/characters/A.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="A" aria-label="예술형 A 소개 듣기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span><span class="cf-cluster-member cf-member-S"><img src="./assets/characters/S.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="S" aria-label="사회형 S 소개 듣기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span><span class="cf-cluster-member cf-member-E"><img src="./assets/characters/E.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="E" aria-label="진취형 E 소개 듣기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span><span class="cf-cluster-member cf-member-C"><img src="./assets/characters/C.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="C" aria-label="관습형 C 소개 듣기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span></span>
+       <span id="cf-hero-speech" class="cf-hero-speech" role="status" aria-live="polite" aria-atomic="true"><span class="cf-hero-speech-inner" hidden><strong></strong><span></span></span></span>
+     </div>
    </div>
  </section>
  <section id="cf-purpose" class="cf-purpose" aria-labelledby="cf-purpose-title"><style>

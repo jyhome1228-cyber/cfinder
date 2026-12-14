@@ -311,3 +311,11 @@ test('RIASEC motions are scoped to artwork, staggered, finite and motion-prefere
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /animation:none!important/);
 });
+
+test('hero introductions use six separate accessible buttons without changing the group art', () => {
+  assert.equal((home.match(/data-action="introduce-hero-character"/g)||[]).length,6);
+  assert.equal((home.match(/aria-controls="cf-hero-speech"/g)||[]).length,6);
+  assert.match(home,/id="cf-hero-speech"[^>]*aria-live="polite"/);
+  assert.match(read('assets/app.js'), /function introduceHeroCharacter/);
+  assert.match(read('assets/brand-experience.css'), /cfCharacterHello/);
+});
