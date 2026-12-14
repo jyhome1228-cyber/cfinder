@@ -339,3 +339,34 @@ test('main introduction follows the approved four semantic lines', () => {
   ]);
   assert.match(read('assets/design-refinement.css'), /@media\(max-width:1199px\)\{\s*body #main \.cf-copy-break\{display:none\}/);
 });
+
+
+test('public SEO entities and visible page answers agree, with verified URLs and protected utility pages', () => {
+  const paths=['index.html','overview/index.html','types/index.html','research/index.html','programs/index.html','about/index.html','contact/index.html'];
+  const expected={'overview/index.html':3,'types/index.html':7,'research/index.html':3,'programs/index.html':3};
+  const titles=new Set(), descriptions=new Set();
+  for(const path of paths){
+    const html=read(path), url='https://cfinder.co.kr/'+path.replace('index.html','');
+    const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(title && description); titles.add(title);descriptions.add(description);
+    assert.ok(html.includes('rel="canonical" href="'+url+'"'));
+    const data=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+    const entities=data.flatMap(x=>x['@graph']||[]);
+    assert.ok(entities.some(x=>x['@id']===url+'#webpage'));
+    if(path!=='index.html')assert.ok(entities.some(x=>x['@type']==='BreadcrumbList'));
+    if(expected[path]){
+      const schema=data.find(x=>x['@type']==='FAQPage');
+      assert.equal(schema.mainEntity.length,expected[path]);
+      for(const item of schema.mainEntity){
+        const details=[...html.matchAll(/<details><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)];
+        assert.ok(details.some(m=>text(m[1])===item.name && text(m[2])===item.acceptedAnswer.text));
+      }
+    }
+    assert.ok(read('sitemap.xml').includes('<loc>'+url+'</loc>'));
+  }
+  assert.equal(titles.size,7);assert.equal(descriptions.size,7);
+  assert.match(read('index.html'),/name="naver-site-verification"/);
+  assert.match(read('robots.txt'),/Disallow: \/admin\//);
+  assert.match(read('share-card/index.html'),/name="robots" content="noindex,follow"/);
+});

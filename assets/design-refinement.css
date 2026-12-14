@@ -826,3 +826,14 @@ body #main .cf-copy-break{display:none}
   body #main p:has(> .cf-copy-break){text-wrap:pretty}
 }
 body #main .cf-purpose p{min-width:0;line-height:1.75;word-break:keep-all;overflow-wrap:break-word}
+
+/* Search-friendly questions use the same visible content for readers and crawlers. */
+body #main .cf-answer-guide{margin:clamp(40px,5vw,72px) 0;min-width:0;word-break:keep-all}
+body #main .cf-answer-guide h2{font-size:var(--cf-section-title,26px);font-weight:730;margin:0 0 18px;line-height:1.4}
+body #main .cf-answer-guide details{border-top:1px solid #dce3ef;padding:0}
+body #main .cf-answer-guide details:last-of-type{border-bottom:1px solid #dce3ef}
+body #main .cf-answer-guide summary{cursor:pointer;font-size:16px;font-weight:650;padding:16px 0;min-height:44px;line-height:1.6}
+body #main .cf-answer-guide details p{margin:0 0 18px;font-size:15px;line-height:1.75;color:#354158}
+body #main .cf-answer-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin:18px 0 0;font-size:14px}
+body #main .cf-answer-links a{color:#214ff2;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){body #main .cf-answer-guide summary{font-size:15px}body #main .cf-answer-guide details p{font-size:14px}}

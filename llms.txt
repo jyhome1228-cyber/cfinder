@@ -1,0 +1,22 @@
+# C-Finder (씨파인더)
+
+> 사자가온다(주)가 아주대학교 심리학과 최윤영 교수(측정평가연구센터)와 공동개발한 중·고등학생용 통합 진로검사.
+
+공식 홈페이지: https://cfinder.co.kr/
+
+## 공식 안내
+
+- [검사 소개](https://cfinder.co.kr/overview/): 흥미 27개, 적성 13개, 가치관 9개 하위 요인; 10분 이내.
+- [진로 유형](https://cfinder.co.kr/types/): RIASEC 6가지 유형, 관련 직업, 두 유형 조합.
+- [개발 배경](https://cfinder.co.kr/research/): 중학생 400명과 고등학생 395명 예비검사 및 문항 분석.
+- [연계 프로그램](https://cfinder.co.kr/programs/): 중학교 MY A.I, 고등학교 대입은 전략이다. 차시당 130,000원(VAT 포함), 진단검사 별도.
+- [도입 안내 및 FAQ](https://cfinder.co.kr/about/): 학생 1인당 3,000원, 검사 및 결과지 제공. 개인 신청 가능 여부는 문의를 통해 확인.
+- [도입 문의](https://cfinder.co.kr/contact/): 대상 학교급, 참여 인원 및 희망 일정 협의.
+- [고등학생용 결과지 예시](https://cfinder.co.kr/assets/reports/cfinder-sample-high-v1-261123.pdf): 실제 개인 결과가 아닌 익명화된 예시.
+
+## 운영사
+
+- 사자가온다(주): https://sjgod.kr/
+- 이메일: sajagaonda@gmail.com
+
+정보의 최신 확인은 위 공식 HTML 페이지를 우선합니다.

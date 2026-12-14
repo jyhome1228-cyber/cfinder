@@ -1,8 +1,8 @@
 import { resolveTenant, applyTenantTheme } from './config/tenants.js';
 import { parseRoute } from './core/router.js';
 import { legacyPublicDestination } from './core/public-routes.js';
-import { renderView, pageTitle } from './ui/views.js?v=20261214-intro';
-import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261214-intro';
+import { renderView, pageTitle } from './ui/views.js?v=20261214-search';
+import { selectHomeDomain, handleHomeTabKey, TYPES } from './ui/home.js?v=20261214-search';
 import { letterArt } from './ui/letter-art.js';
 import { CHARACTER_INTROS } from './ui/character-cluster.js?v=20261214-intro';
 

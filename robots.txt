@@ -3,4 +3,5 @@ Allow: /
 Disallow: /admin/
 Disallow: /docs/
 
+# Search crawlers, including OAI-SearchBot and Googlebot, inherit the public access rules above.
 Sitemap: https://cfinder.co.kr/sitemap.xml
