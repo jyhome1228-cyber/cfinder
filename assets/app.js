@@ -93,7 +93,7 @@ function render() {
         if (isIntersecting || !target.isConnected) revealObserver.unobserve(target);
       }
     }, { threshold: 0.25 });
-    for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline, .cf-program-method .cf-education-flow, .school-links dl')) {
+    for (const target of app.querySelectorAll('.cf-integration-diagram, .cf-sample-bar, .cf-research-timeline, .cf-program-method .cf-education-flow, .school-links dl, .cf-character-gallery, .cf-pair-layout')) {
       revealObserver.observe(target);
     }
   }

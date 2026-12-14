@@ -299,3 +299,15 @@ test('six original illustrations and dedicated brand icon are present in the her
   assert.match(read('assets/brand-experience.css'), /pointer-events:none!important/);
   assert.match(read('assets/brand-experience.js'), /event.pointerType/);
 });
+
+test('RIASEC motions are scoped to artwork, staggered, finite and motion-preference aware', () => {
+  const css = read('assets/brand-experience.css');
+  const app = read('assets/app.js');
+  assert.match(app, /\.cf-character-gallery, \.cf-pair-layout/);
+  assert.match(css, /\.cf-character-gallery\.is-in-view/);
+  assert.match(css, /cfTypeGreeting 2\.15s[^;]+ 2;/);
+  assert.match(css, /cfPairGreeting 850ms/);
+  assert.match(css, /cfModalGreeting 520ms/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /animation:none!important/);
+});

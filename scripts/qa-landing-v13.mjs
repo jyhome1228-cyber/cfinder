@@ -501,6 +501,24 @@ try {
       } else {
         await motionPage.waitForFunction(() => document.activeElement.id === 'page-heading');
       }
+      if (destination === '/types/') {
+        const gallery = motionPage.locator('.cf-character-gallery');
+        await gallery.scrollIntoViewIfNeeded();
+        await gallery.evaluate(el => { el.scrollIntoView({block:'center',behavior:'instant'}); });
+        await motionPage.waitForFunction(() => document.querySelector('.cf-character-gallery')?.classList.contains('is-in-view'));
+        const first = gallery.locator('.cf-letter-img').first();
+        assert.equal(await first.evaluate(el=>getComputedStyle(el).animationName),'cfTypeGreeting');
+        assert.equal(await first.evaluate(el=>getComputedStyle(el).animationIterationCount),'2');
+        assert.equal(await gallery.locator('.cf-letter-img').nth(5).evaluate(el=>getComputedStyle(el).animationDelay),'0.45s');
+        const pair = motionPage.locator('.cf-pair-layout');
+        await pair.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await motionPage.waitForFunction(()=>document.querySelector('.cf-pair-layout')?.classList.contains('is-in-view'));
+        assert.equal(await pair.locator('.cf-pair-code').evaluate(el=>getComputedStyle(el).animationName),'cfPairCode');
+        await motionPage.emulateMedia({reducedMotion:'reduce'});
+        assert.equal(await first.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await pair.locator('.cf-pair-code').evaluate(el=>getComputedStyle(el).animationName),'none');
+        await motionPage.emulateMedia({reducedMotion:'no-preference'});
+      }
       if (destination === '/programs/') await checkCampPhotos(motionPage, motionImages, 'normal-motion programs');
     }
     assert.deepEqual(motionErrors, [], 'uncaught page errors during normal-motion navigation');
