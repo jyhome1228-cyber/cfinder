@@ -33,5 +33,5 @@ export const CHARACTER_INTROS = Object.freeze({
   ]
 });
 export function interactiveCharacterCluster(root = './') {
-  return `<span class="cf-character-cluster" role="group" aria-label="진로 유형 캐릭터 소개">${CLUSTER_CODES.map(code=>`<span class="cf-cluster-member cf-member-${code}"><img src="${root}assets/characters/${code}.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="${code}" aria-label="${CHARACTER_INTROS[code][0]} ${code} 소개 듣기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span>`).join('')}</span>`;
+  return `<span class="cf-character-cluster" role="group" aria-label="진로 유형 캐릭터 소개">${CLUSTER_CODES.map(code=>`<span class="cf-cluster-member cf-member-${code}"><img src="${root}assets/characters/${code}.webp" alt="" width="1254" height="1254" decoding="async"><button type="button" class="cf-character-hit" data-action="introduce-hero-character" data-character="${code}" aria-label="${CHARACTER_INTROS[code][0]} ${code} 소개 보기" aria-pressed="false" aria-controls="cf-hero-speech"></button></span>`).join('')}</span>`;
 }
